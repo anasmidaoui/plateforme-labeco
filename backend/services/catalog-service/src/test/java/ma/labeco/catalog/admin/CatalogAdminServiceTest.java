@@ -1,0 +1,113 @@
+package ma.labeco.catalog.admin;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Optional;
+import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
+import ma.labeco.catalog.admin.AdminDtos.NewProduct;
+import ma.labeco.catalog.admin.AdminDtos.ProductUpdate;
+import ma.labeco.catalog.admin.CatalogAdminRepository.ProductFields;
+import ma.labeco.catalog.admin.CatalogAdminRepository.ProductKey;
+import ma.labeco.common.core.BusinessException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+class CatalogAdminServiceTest {
+
+    private CatalogAdminRepository repo;
+    private CatalogAdminService service;
+
+    private static ProductUpdate update(String cas) {
+        return new ProductUpdate(" Gants nitrile ", "Gants", "VWR", "gants", cas, null, null, "  ",
+                List.of("Sans poudre", " "), List.of("nitrile"), false, true);
+    }
+
+    @BeforeEach
+    void setUp() {
+        repo = mock(CatalogAdminRepository.class);
+        service = new CatalogAdminService(repo);
+        when(repo.productCategoryId("gants")).thenReturn(Optional.of(12L));
+        when(repo.brandId("VWR")).thenReturn(3L);
+        when(repo.find(any())).thenReturn(Optional.of(new AdminProduct("5", "gants-nitrile", "Gants nitrile",
+                "Gants", "VWR", "gants", "Gants", "epi", null, null, null, null, List.of(), List.of(), false, true,
+                true, null, List.of())));
+    }
+
+    @Test
+    void enregistreUneFicheNettoyee() {
+        when(repo.findKey("gants-nitrile")).thenReturn(Optional.of(new ProductKey(5L, null)));
+
+        service.update("gants-nitrile", update("9002-88-4"));
+
+        ArgumentCaptor<ProductFields> saved = ArgumentCaptor.forClass(ProductFields.class);
+        verify(repo).update(eq(5L), saved.capture());
+        assertThat(saved.getValue().name()).isEqualTo("Gants nitrile");
+        assertThat(saved.getValue().categoryId()).isEqualTo(12L);
+        assertThat(saved.getValue().brandId()).isEqualTo(3L);
+        assertThat(saved.getValue().cas()).isEqualTo("9002-88-4");
+        assertThat(saved.getValue().description()).isNull();
+        assertThat(saved.getValue().highlights()).containsExactly("Sans poudre");
+        assertThat(saved.getValue().isPromo()).isTrue();
+    }
+
+    @Test
+    void unCasDejaEnBaseNEstPasReverifie() {
+        // CAS importe avec un chiffre de controle faux : la fiche reste modifiable.
+        when(repo.findKey("gants-nitrile")).thenReturn(Optional.of(new ProductKey(5L, "75-05-9")));
+
+        service.update("gants-nitrile", update("75-05-9"));
+
+        verify(repo).update(eq(5L), any());
+    }
+
+    @Test
+    void unNouveauCasFauxEstRefuse() {
+        when(repo.findKey("gants-nitrile")).thenReturn(Optional.of(new ProductKey(5L, null)));
+
+        assertThatThrownBy(() -> service.update("gants-nitrile", update("75-05-9")))
+                .isInstanceOf(BusinessException.class);
+        verify(repo, never()).update(anyLong(), any());
+    }
+
+    @Test
+    void refuseUneCategorieInconnue() {
+        when(repo.findKey("gants-nitrile")).thenReturn(Optional.of(new ProductKey(5L, null)));
+        when(repo.productCategoryId("gants")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.update("gants-nitrile", update(null)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("Catégorie inconnue");
+    }
+
+    @Test
+    void laCreationRefuseUneReferenceExistante() {
+        when(repo.refTaken("112-4193")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.create(new NewProduct("Gants", "Gants", null, "gants", null, null, null,
+                " 112-4193 ", "Boîte de 100", null)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("existe déjà");
+        verify(repo, never()).insert(any(), any());
+    }
+
+    @Test
+    void laCreationAjouteLaFicheEtSonPremierConditionnement() {
+        when(repo.uniqueProductSlug("Gants nitrile bleus")).thenReturn("gants-nitrile-bleus");
+        when(repo.insert(eq("gants-nitrile-bleus"), any())).thenReturn(77L);
+
+        service.create(new NewProduct("Gants nitrile bleus", "Gants bleus", "VWR", "gants", null, null, null,
+                "NEW-001", "Boîte de 100", "boîte"));
+
+        verify(repo).insertVariant(77L, "NEW-001", "Boîte de 100", "boîte");
+    }
+}

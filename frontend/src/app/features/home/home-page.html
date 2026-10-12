@@ -1,0 +1,237 @@
+<div class="flex flex-col w-full">
+  <!-- 1. Hero B2B -->
+  <section class="max-w-7xl mx-auto px-gutter w-full mb-space-xl">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-stretch">
+      <div class="lg:col-span-7 bg-inverse-surface text-inverse-on-surface rounded-xl p-space-xl md:p-12 flex flex-col justify-between relative overflow-hidden shadow-xl">
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-tertiary-container/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-80 h-80 bg-primary/20 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-surface-container-highest/10 rounded-full mb-space-md text-tertiary-fixed font-code-sm text-code-sm">
+            <span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim animate-ping"></span>
+            <span>RÉFÉRENT NATIONAL SCIENCES &amp; MÉDECINE • MAROC</span>
+          </div>
+          <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-surface-container-lowest font-bold tracking-tight mb-space-md leading-tight">
+            Votre partenaire de référence pour l'équipement et les réactifs de laboratoire au Maroc.
+          </h1>
+          <p class="font-body-lg text-body-lg text-outline-variant max-w-xl mb-space-xl leading-relaxed">
+            Plus de <strong class="text-surface-container-lowest font-semibold">45 000 références</strong> certifiées ISO
+            et accréditées pour l'analyse médicale, la recherche académique, l'agroalimentaire et l'industrie pharmaceutique.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-space-sm">
+            <a routerLink="/divisions"
+               class="inline-flex items-center justify-center gap-space-xs px-6 py-3 bg-tertiary-container hover:bg-tertiary text-on-tertiary rounded font-label-lg text-label-lg font-semibold transition-colors shadow-lg">
+              <span>Explorer le catalogue</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </a>
+            <a routerLink="/devis"
+               class="inline-flex items-center justify-center gap-space-xs px-6 py-3 bg-surface-container-highest/10 hover:bg-surface-container-highest/20 text-surface-container-lowest ring-1 ring-outline rounded font-label-lg text-label-lg font-semibold transition-colors">
+              <span class="material-symbols-outlined text-[18px]">description</span>
+              <span>Demander un devis en ligne</span>
+            </a>
+          </div>
+        </div>
+        <div class="relative z-10 grid grid-cols-3 gap-space-md mt-space-xl pt-space-lg border-t border-secondary">
+          <div>
+            <div class="font-headline-lg text-headline-lg text-tertiary-fixed font-bold">45K+</div>
+            <div class="font-code-sm text-code-sm text-outline-variant uppercase tracking-wider">Produits en stock</div>
+          </div>
+          <div>
+            <div class="font-headline-lg text-headline-lg text-tertiary-fixed font-bold">48h</div>
+            <div class="font-code-sm text-code-sm text-outline-variant uppercase tracking-wider">Livraison Maroc</div>
+          </div>
+          <div>
+            <div class="font-headline-lg text-headline-lg text-tertiary-fixed font-bold">99.8%</div>
+            <div class="font-code-sm text-code-sm text-outline-variant uppercase tracking-wider">Pureté garantie</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 relative rounded-xl overflow-hidden min-h-[320px] bg-surface-container-low">
+        <img src="assets/img/laboratoire-analyse-medicale-hero.jpg"
+             alt="Biologistes en blouse blanche analysant des séquences ADN sur écran, à côté d'un microscope, dans un laboratoire d'analyses médicales."
+             class="absolute inset-0 w-full h-full object-cover">
+        <div class="absolute top-space-md left-space-md right-space-md bg-surface-container-lowest/95 backdrop-blur-sm rounded-lg p-space-sm shadow-lg">
+          <div class="flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-[18px] text-tertiary">verified</span>
+            <div>
+              <div class="font-code-sm text-code-sm text-tertiary uppercase tracking-wider font-bold">Traçabilité lot B2B</div>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Conformité ISO 17025 avec CoA téléchargeable par lot analytique.</p>
+            </div>
+          </div>
+        </div>
+        <div class="absolute bottom-space-md right-space-md bg-inverse-surface/95 text-inverse-on-surface rounded-lg px-space-md py-space-sm shadow-lg">
+          <div class="flex items-center gap-space-sm">
+            <span class="material-symbols-outlined text-[18px] text-tertiary-fixed">science</span>
+            <div>
+              <div class="font-code-sm text-code-sm text-tertiary-fixed uppercase tracking-wider">Qualité gradient HPLC</div>
+              <div class="font-label-lg text-label-lg text-surface-container-lowest font-bold">Pureté 99.8%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Engagements de service -->
+  <section class="max-w-7xl mx-auto px-gutter w-full mb-space-xl">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+      @for (service of services; track service.title) {
+        <div class="bg-surface-container-lowest rounded-lg p-space-md ring-1 ring-surface-container-high flex gap-space-sm group hover:shadow-md transition-all">
+          <div class="w-10 h-10 rounded bg-surface-container-low text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors shrink-0">
+            <span class="material-symbols-outlined text-[20px]">{{ service.icon }}</span>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">{{ service.title }}</h3>
+            <div class="font-code-sm text-code-sm text-tertiary uppercase tracking-wider mb-1">{{ service.kicker }}</div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">{{ service.text }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- 3. Divisions du catalogue -->
+  <section class="max-w-7xl mx-auto px-gutter w-full mb-space-xl">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-space-lg gap-space-sm">
+      <div>
+        <span class="font-code-sm text-code-sm text-tertiary uppercase tracking-wider font-bold">Divisions du catalogue</span>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Catégories d'équipements &amp; fournitures</h2>
+      </div>
+      <a routerLink="/divisions" class="inline-flex items-center gap-1 font-label-lg text-label-lg text-primary hover:text-primary-container transition-colors">
+        <span>Voir toutes les divisions</span>
+        <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+      </a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+      @for (category of catalog.categories(); track category.id) {
+        <div class="bg-surface-container-lowest rounded-lg overflow-hidden ring-1 ring-surface-container-high hover:shadow-md transition-all flex flex-col group">
+          <div class="h-0.5 bg-tertiary-container w-full"></div>
+          <div class="p-space-md flex-1 flex flex-col">
+            <div class="w-10 h-10 rounded bg-surface-container-low text-primary flex items-center justify-center mb-space-sm group-hover:bg-primary group-hover:text-on-primary transition-colors">
+              <span class="material-symbols-outlined text-[20px]">{{ category.icon }}</span>
+            </div>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-sm leading-tight">{{ category.name }}</h3>
+            <ul class="flex flex-col gap-1 font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+              @for (bullet of category.bullets; track bullet) {
+                <li class="flex items-start gap-1.5">
+                  <span class="w-1 h-1 rounded-full bg-outline mt-2 shrink-0"></span>
+                  <span>{{ bullet }}</span>
+                </li>
+              }
+            </ul>
+            <a [routerLink]="['/catalogue']" [queryParams]="{ categorie: category.id }"
+               class="mt-auto inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:text-primary-container transition-colors">
+              <span>Explorer</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- 4. Campagne commerciale -->
+  <section class="w-full bg-inverse-surface mb-space-xl">
+    <div class="max-w-7xl mx-auto px-gutter py-space-xl flex flex-col lg:flex-row lg:items-center gap-space-lg">
+      <div class="w-12 h-12 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[26px]">offline_bolt</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-space-sm mb-space-sm">
+          <span class="px-2 py-0.5 bg-tertiary-fixed text-on-tertiary-fixed font-code-sm text-code-sm rounded font-bold">OFFRE GRAND COMPTE 2026</span>
+          <span class="font-code-sm text-code-sm text-outline-variant">Jusqu'au 31 mars</span>
+        </div>
+        <h2 class="font-headline-lg text-headline-lg text-surface-container-lowest font-bold tracking-tight mb-space-sm">
+          Campagne Équipements 2026 : jusqu'à -25% sur les centrifugeuses &amp; agitateurs
+        </h2>
+        <p class="font-body-md text-body-md text-outline-variant max-w-3xl">
+          Profitez de remises tarifaires exclusives pour le renouvellement ou l'équipement de vos plateformes techniques universitaires et industrielles.
+        </p>
+      </div>
+      <a [routerLink]="['/catalogue']" [queryParams]="{ categorie: 'equipements-et-instruments' }"
+         class="inline-flex items-center justify-center gap-space-xs px-6 py-3 bg-tertiary-container hover:bg-tertiary text-on-tertiary rounded font-label-lg text-label-lg font-semibold transition-colors shrink-0">
+        <span>Découvrir les offres matériels</span>
+        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 5. Recherches rapides -->
+  <section class="max-w-7xl mx-auto px-gutter w-full mb-space-xl">
+    <div class="mb-space-lg">
+      <span class="font-code-sm text-code-sm text-tertiary uppercase tracking-wider font-bold">Accès direct</span>
+      <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Recherches rapides par typologie</h2>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-space-md">
+      @for (item of catalog.quickAccess(); track item.label) {
+        <a [routerLink]="['/recherche']" [queryParams]="{ q: item.query }"
+           class="bg-surface-container-lowest rounded-lg p-space-md ring-1 ring-surface-container-high hover:shadow-md transition-all flex flex-col items-center text-center group">
+          <div class="w-20 h-20 rounded-full bg-surface-container-low flex items-center justify-center mb-space-sm group-hover:scale-105 transition-transform overflow-hidden">
+            <img [src]="item.image" [alt]="item.imageAlt" loading="lazy" class="w-full h-full object-cover">
+          </div>
+          <span class="font-label-lg text-label-lg text-on-surface font-semibold group-hover:text-primary transition-colors">{{ item.label }}</span>
+          <span class="font-code-sm text-code-sm text-outline mt-1">{{ item.detail }}</span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <!-- 6. Marques -->
+  <section class="max-w-7xl mx-auto px-gutter w-full mb-space-xl">
+    <div class="mb-space-lg">
+      <span class="font-code-sm text-code-sm text-tertiary uppercase tracking-wider font-bold">Fabricants référencés</span>
+      <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Nos marques en stock</h2>
+    </div>
+    <!-- Flex centré plutôt qu'une grille : la dernière rangée, incomplète, reste centrée.
+         Chaque largeur retire sa part des espacements (gap-space-md = 1rem). -->
+    <ul role="list" class="flex flex-wrap justify-center gap-space-md">
+      @for (brand of brands; track brand.name) {
+        <li class="group basis-[calc(50%_-_0.5rem)] sm:basis-[calc((100%_-_2rem)/3)] md:basis-[calc((100%_-_3rem)/4)] lg:basis-[calc((100%_-_5rem)/6)] bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-md hover:shadow-md transition-all">
+          <img [src]="brand.logo" [alt]="brand.name" width="360" height="160" loading="lazy" decoding="async"
+               class="w-full h-auto transition duration-300 motion-safe:group-hover:scale-105">
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- 7. Programme institutionnel -->
+  <section class="max-w-7xl mx-auto px-gutter w-full mb-space-xl">
+    <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-xl md:p-12 grid grid-cols-1 lg:grid-cols-3 gap-space-xl">
+      <div class="lg:col-span-2">
+        <span class="inline-flex items-center gap-2 px-3 py-1 bg-surface-container-high text-primary font-code-sm text-code-sm rounded-full mb-space-sm font-semibold">
+          <span class="material-symbols-outlined text-[15px]">domain</span>
+          <span>PROGRAMME INSTITUTIONNEL &amp; INDUSTRIEL</span>
+        </span>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mb-space-sm">
+          Vous représentez un laboratoire d'analyses, une université ou une industrie ?
+        </h2>
+        <p class="font-body-md text-body-md text-on-surface-variant mb-space-lg max-w-2xl">
+          Accédez à une convention cadre LabEco Maroc et automatisez vos réapprovisionnements en toute sérénité budgétaire.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+          @for (perk of institutionalPerks; track perk.title) {
+            <div class="flex items-start gap-space-sm">
+              <span class="material-symbols-outlined text-[20px] text-tertiary shrink-0">{{ perk.icon }}</span>
+              <div>
+                <div class="font-label-lg text-label-lg text-on-surface font-semibold">{{ perk.title }}</div>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">{{ perk.text }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="flex flex-col justify-center gap-space-sm">
+        <a routerLink="/inscription"
+           class="inline-flex items-center justify-center gap-space-xs px-8 py-3.5 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[18px]">badge</span>
+          <span>Créer un compte Pro B2B</span>
+        </a>
+        <a routerLink="/devis"
+           class="inline-flex items-center justify-center gap-space-xs px-8 py-3.5 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-lg text-label-lg font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[18px]">event</span>
+          <span>Prendre RDV avec un délégué</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

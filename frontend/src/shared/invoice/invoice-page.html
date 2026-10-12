@@ -1,0 +1,157 @@
+<div class="min-h-screen bg-surface py-space-lg px-gutter">
+  <div class="no-print max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-space-sm mb-space-md">
+    <a [routerLink]="backLink" [queryParams]="onConsole ? {} : { section: 'factures' }"
+       class="inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline">
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+      <span>{{ onConsole ? 'Retour aux factures' : 'Retour à mon espace' }}</span>
+    </a>
+    @if (invoice()) {
+      <button type="button" (click)="print()"
+              class="inline-flex items-center gap-space-xs px-4 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors">
+        <span class="material-symbols-outlined text-[18px]">download</span>
+        <span>Imprimer / enregistrer en PDF</span>
+      </button>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <div class="max-w-4xl mx-auto bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-lg text-center">
+      <span class="material-symbols-outlined text-[32px] text-outline">receipt_long</span>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-space-sm">{{ message }}</p>
+    </div>
+  } @else if (invoice(); as invoice) {
+    <article class="print-sheet max-w-4xl mx-auto bg-white rounded-xl ring-1 ring-surface-container-high shadow-sm p-space-lg md:p-space-xl text-on-surface">
+      <!-- En-tête : émetteur et numéro -->
+      <header class="flex flex-col sm:flex-row justify-between gap-space-md pb-space-md border-b border-surface-container-high">
+        <div class="flex flex-col gap-1">
+          <img src="assets/img/logo-labeco-mark.png" alt="LabEco Maroc" class="h-11 w-auto object-contain self-start mb-space-xs">
+          <span class="font-label-lg text-label-lg font-bold">{{ company.legalName }}</span>
+          <span class="font-body-sm text-body-sm text-on-surface-variant">Siège : {{ company.headOffice }}</span>
+          <span class="font-body-sm text-body-sm text-on-surface-variant">{{ company.phone }} · {{ company.email }}</span>
+        </div>
+        <div class="sm:text-right flex flex-col gap-1">
+          <span class="font-headline-md text-headline-md font-bold tracking-tight">Facture</span>
+          <span class="font-code-md text-code-md text-primary font-semibold">{{ invoice.number }}</span>
+          <span class="font-body-sm text-body-sm text-on-surface-variant">Émise le {{ invoice.issuedAt }}</span>
+          @if (invoice.dueAt) {
+            <span class="font-body-sm text-body-sm text-on-surface-variant">
+              Échéance : {{ invoice.dueAt === invoice.issuedAt ? 'à réception' : invoice.dueAt }}
+            </span>
+          }
+          @if (invoice.status !== 'emise') {
+            <span class="self-start sm:self-end px-2 py-0.5 rounded font-label-md text-label-md"
+                  [class]="invoice.status === 'payee' ? 'bg-emerald-500/10 text-emerald-700' : 'bg-red-500/10 text-red-700'">
+              {{ statusLabels[invoice.status] }}@if (invoice.paidAt) { le {{ invoice.paidAt }} }
+            </span>
+          }
+        </div>
+      </header>
+
+      <!-- Client et références -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 gap-space-md py-space-md">
+        <div>
+          <h2 class="font-label-md text-label-md text-outline uppercase tracking-wider mb-1">Facturé à</h2>
+          <p class="font-label-lg text-label-lg font-semibold">{{ invoice.customerCompany }}</p>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">{{ invoice.billingAddress }}</p>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">{{ invoice.billingCity }}</p>
+          @if (invoice.customerIce) {
+            <p class="font-code-sm text-code-sm text-on-surface-variant mt-1">ICE {{ invoice.customerIce }}</p>
+          }
+        </div>
+        <div class="sm:text-right flex flex-col gap-0.5 font-body-sm text-body-sm">
+          <span><span class="text-outline">Commande</span><span class="ml-1 font-code-sm text-code-sm">{{ invoice.orderReference }}</span></span>
+          @if (invoice.purchaseOrderNumber) {
+            <span><span class="text-outline">Bon de commande client</span><span class="ml-1 font-code-sm text-code-sm">{{ invoice.purchaseOrderNumber }}</span></span>
+          }
+          <span><span class="text-outline">Règlement</span> {{ paymentLabels[invoice.paymentMethod] }}</span>
+          @if (invoice.paymentReference) {
+            <span><span class="text-outline">Réf. du règlement</span><span class="ml-1 font-code-sm text-code-sm">{{ invoice.paymentReference }}</span></span>
+          }
+        </div>
+      </section>
+
+      @if (invoice.status === 'annulee') {
+        <p class="mb-space-md p-space-sm rounded-lg bg-red-500/10 text-red-700 font-body-sm text-body-sm">
+          Facture annulée@if (invoice.cancelReason) { : {{ invoice.cancelReason }} }. Elle ne vaut pas titre de paiement.
+        </p>
+      }
+
+      <!-- Lignes -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left min-w-[560px]">
+          <thead>
+            <tr class="border-y border-surface-container-high">
+              <th class="py-2 pr-2 font-label-md text-label-md text-outline uppercase tracking-wider">Référence</th>
+              <th class="py-2 pr-2 font-label-md text-label-md text-outline uppercase tracking-wider">Désignation</th>
+              <th class="py-2 px-2 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Qté</th>
+              <th class="py-2 px-2 font-label-md text-label-md text-outline uppercase tracking-wider text-right">P.U. HT</th>
+              <th class="py-2 px-2 font-label-md text-label-md text-outline uppercase tracking-wider text-right">TVA</th>
+              <th class="py-2 pl-2 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Total HT</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of invoice.lines; track $index) {
+              <tr class="border-b border-surface-container-low">
+                <td class="py-2 pr-2 font-code-sm text-code-sm text-on-surface-variant">{{ line.ref }}</td>
+                <td class="py-2 pr-2 font-body-sm text-body-sm">{{ line.name }}</td>
+                <td class="py-2 px-2 font-code-sm text-code-sm text-right">{{ line.quantity }}</td>
+                <td class="py-2 px-2 font-code-sm text-code-sm text-right">{{ line.unitPriceHt | dh: 'exact' }}</td>
+                <td class="py-2 px-2 font-code-sm text-code-sm text-right">{{ percent(line.taxRate) }}</td>
+                <td class="py-2 pl-2 font-code-sm text-code-sm text-right">{{ line.lineTotalHt | dh: 'exact' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Totaux -->
+      <section class="flex justify-end pt-space-md">
+        <dl class="w-full sm:w-80 grid grid-cols-[1fr_auto] gap-x-space-md gap-y-1 font-body-sm text-body-sm">
+          @if (invoice.volumeDiscount > 0) {
+            <dt class="text-on-surface-variant">Sous-total brut HT</dt>
+            <dd class="font-code-sm text-code-sm text-right">{{ invoice.subtotalHt | dh: 'exact' }} DH</dd>
+            <dt class="text-on-surface-variant">Remise de volume</dt>
+            <dd class="font-code-sm text-code-sm text-right">-{{ invoice.volumeDiscount | dh: 'exact' }} DH</dd>
+          }
+          <dt class="text-on-surface-variant">Transport</dt>
+          <dd class="font-code-sm text-code-sm text-right">{{ invoice.shippingHt > 0 ? (invoice.shippingHt | dh: 'exact') + ' DH' : 'Offert' }}</dd>
+          <dt class="text-on-surface-variant font-semibold">Total HT</dt>
+          <dd class="font-code-sm text-code-sm text-right font-semibold">{{ invoice.totalHt | dh: 'exact' }} DH</dd>
+          <dt class="text-on-surface-variant">TVA 20 %</dt>
+          <dd class="font-code-sm text-code-sm text-right">{{ invoice.vatAmount | dh: 'exact' }} DH</dd>
+          <dt class="font-label-lg text-label-lg font-bold pt-1 border-t border-surface-container-high">Total TTC</dt>
+          <dd class="font-code-md text-code-md text-right font-bold text-primary pt-1 border-t border-surface-container-high">{{ invoice.totalTtc | dh: 'exact' }} DH</dd>
+        </dl>
+      </section>
+
+      <p class="mt-space-md font-body-sm text-body-sm">
+        Arrêtée la présente facture à la somme de <strong>{{ amountInWords() }}</strong> toutes taxes comprises.
+      </p>
+
+      @if (invoice.paymentMethod === 'virement' || invoice.paymentMethod === 'compte-30j' || invoice.paymentMethod === 'bon-de-commande') {
+        <p class="mt-space-sm font-body-sm text-body-sm text-on-surface-variant">
+          Règlement par virement : {{ company.bank }} — RIB <span class="font-code-sm text-code-sm">{{ company.rib }}</span>.
+          Rappelez le numéro {{ invoice.number }} dans le libellé.
+        </p>
+      }
+
+      <!-- Mentions légales de l'émetteur -->
+      <footer class="mt-space-lg pt-space-sm border-t border-surface-container-high font-code-sm text-code-sm text-outline flex flex-wrap gap-x-space-md gap-y-1">
+        <span>{{ company.legalName }} — {{ company.legalForm }} au capital de {{ company.capital }}</span>
+        <span>RC {{ company.rc }}</span>
+        <span>ICE {{ company.ice }}</span>
+        <span>IF {{ company.taxId }}</span>
+        <span>Patente {{ company.patente }}</span>
+        <span>CNSS {{ company.cnss }}</span>
+      </footer>
+      @if (isToFill(company.ice)) {
+        <p class="no-print mt-space-sm font-body-sm text-body-sm text-amber-700">
+          Les identifiants légaux de LabEco Maroc ne sont pas encore renseignés (frontend/src/app/core/data/company.ts) :
+          cette facture n'est pas encore conforme pour un envoi réel.
+        </p>
+      }
+    </article>
+  } @else {
+    <p class="max-w-4xl mx-auto font-body-md text-body-md text-on-surface-variant">Chargement de la facture…</p>
+  }
+</div>

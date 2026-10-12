@@ -1,0 +1,6 @@
+ma\labeco\inventory\infrastructure\StockRepository.class
+ma\labeco\inventory\InventoryServiceApplication.class
+ma\labeco\inventory\api\AvailabilityController$AvailabilityRequest.class
+ma\labeco\inventory\domain\AvailabilityStatus.class
+ma\labeco\inventory\api\AvailabilityController$Availability.class
+ma\labeco\inventory\api\AvailabilityController.class

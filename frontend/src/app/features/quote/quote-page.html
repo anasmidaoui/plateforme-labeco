@@ -1,0 +1,293 @@
+<div class="max-w-7xl mx-auto px-gutter w-full py-space-lg">
+  <nav class="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant mb-space-md" aria-label="Fil d'Ariane">
+    <a routerLink="/" class="flex items-center gap-1 hover:text-primary transition-colors">
+      <span class="material-symbols-outlined text-[16px]">home</span><span>Accueil</span>
+    </a>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <span>Services B2B</span>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <span class="text-on-surface font-semibold">Demande de devis proforma</span>
+  </nav>
+
+  @if (submitted(); as quote) {
+    <div class="max-w-2xl mx-auto bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-xl text-center">
+      <div class="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-700 flex items-center justify-center mx-auto mb-space-md">
+        <span class="material-symbols-outlined text-[32px]">task_alt</span>
+      </div>
+      <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold mb-space-sm">Demande enregistrée</h1>
+      <p class="font-body-md text-body-md text-on-surface-variant mb-space-md">
+        Votre demande de cotation porte le numéro
+        <strong class="font-code-md text-code-md text-primary">{{ quote.reference }}</strong>.
+        Un ingénieur commercial vous transmet le devis proforma officiel sous 2 heures ouvrées à l'adresse indiquée.
+      </p>
+      <div class="bg-surface-container-low rounded-lg p-space-md text-left mb-space-lg">
+        <div class="font-label-md text-label-md text-outline uppercase tracking-wider mb-space-xs">Récapitulatif</div>
+        <ul class="flex flex-col gap-1 font-body-sm text-body-sm text-on-surface-variant">
+          @for (line of quote.lines; track line.ref + line.name) {
+            <li class="flex items-center justify-between gap-space-md">
+              <span class="truncate">{{ line.name }}</span>
+              <span class="font-code-sm text-code-sm shrink-0">× {{ line.quantity }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-space-sm">
+        <a routerLink="/catalogue" class="px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold transition-colors">
+          Poursuivre sur le catalogue
+        </a>
+        <a routerLink="/compte" class="px-6 py-3 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-lg text-label-lg font-semibold transition-colors">
+          Suivre mes devis
+        </a>
+      </div>
+    </div>
+  } @else {
+    <!-- En-tête -->
+    <div class="bg-inverse-surface text-inverse-on-surface rounded-xl p-space-lg md:p-space-xl mb-space-lg relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-80 h-80 bg-tertiary-container/25 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
+        <div class="max-w-2xl">
+          <div class="flex flex-wrap items-center gap-space-sm mb-space-sm">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-container-highest/10 text-tertiary-fixed font-code-sm text-code-sm rounded">
+              <span class="material-symbols-outlined text-[14px]">verified</span>
+              Portail marchés publics &amp; grands comptes
+            </span>
+            <span class="font-code-sm text-code-sm text-outline-variant">Guichet B2B N° NL-RFQ-MA</span>
+          </div>
+          <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-surface-container-lowest font-bold tracking-tight mb-space-sm">
+            Demande de cotation &amp; devis proforma B2B
+          </h1>
+          <p class="font-body-md text-body-md text-outline-variant">
+            Obtenez un devis officiel certifié sous 2h ouvrées, adapté à vos marchés publics, conventions d'établissement
+            ou commandes groupées à tarif dégressif.
+          </p>
+        </div>
+        <div class="flex gap-space-lg shrink-0">
+          <div>
+            <span class="material-symbols-outlined text-[20px] text-tertiary-fixed">timer</span>
+            <div class="font-code-sm text-code-sm text-outline-variant uppercase tracking-wider">Délai moyen</div>
+            <div class="font-label-lg text-label-lg text-surface-container-lowest font-bold">Moins de 2h</div>
+          </div>
+          <div>
+            <span class="material-symbols-outlined text-[20px] text-tertiary-fixed">verified_user</span>
+            <div class="font-code-sm text-code-sm text-outline-variant uppercase tracking-wider">Conformité</div>
+            <div class="font-label-lg text-label-lg text-surface-container-lowest font-bold">ICE &amp; CNDP</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+      <div class="lg:col-span-8 flex flex-col gap-space-md">
+        <!-- Bloc 1 : établissement -->
+        <section class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+          <div class="flex items-center gap-space-sm mb-space-md">
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-lg text-label-lg font-bold">01</span>
+            <div>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Établissement &amp; identification</h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Détails requis pour l'établissement de la cotation fiscale officielle.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+            <div class="sm:col-span-2 flex flex-col gap-1">
+              <label for="laboratoryType" class="font-label-md text-label-md text-on-surface">Type de structure *</label>
+              <select id="laboratoryType" formControlName="laboratoryType"
+                      class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                @for (structure of structures; track structure.value) {
+                  <option [value]="structure.value">{{ structure.value }} — {{ structure.hint }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="company" class="font-label-md text-label-md text-on-surface">Raison sociale / organisme *</label>
+              <input id="company" type="text" formControlName="company" placeholder="Laboratoire Al Madina Analyses"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.company.touched && form.controls.company.invalid) {
+                <span class="font-body-sm text-body-sm text-error">La raison sociale est obligatoire.</span>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="ice" class="font-label-md text-label-md text-on-surface">Numéro ICE Maroc (15 chiffres) *</label>
+              <input id="ice" type="text" inputmode="numeric" formControlName="ice" placeholder="001842697000054"
+                     class="h-10 px-3 bg-surface-container-low rounded font-code-md text-code-md outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.ice.touched && form.controls.ice.invalid) {
+                <span class="font-body-sm text-body-sm text-error">L'ICE doit comporter exactement 15 chiffres.</span>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="deliveryCity" class="font-label-md text-label-md text-on-surface">Ville de facturation *</label>
+              <input id="deliveryCity" type="text" formControlName="deliveryCity" placeholder="Casablanca"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.deliveryCity.touched && form.controls.deliveryCity.invalid) {
+                <span class="font-body-sm text-body-sm text-error">Indiquez la ville de facturation.</span>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="depot" class="font-label-md text-label-md text-on-surface">Dépôt de livraison souhaité *</label>
+              <select id="depot" formControlName="depot"
+                      class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                @for (depot of depots; track depot) {
+                  <option [value]="depot">{{ depot }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bloc 2 : interlocuteur -->
+        <section class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+          <div class="flex items-center gap-space-sm mb-space-md">
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-lg text-label-lg font-bold">02</span>
+            <div>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Interlocuteur responsable de la demande</h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Le devis proforma sera adressé nominativement à ce contact.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+            <div class="flex flex-col gap-1">
+              <label for="contactName" class="font-label-md text-label-md text-on-surface">Nom et prénom *</label>
+              <input id="contactName" type="text" formControlName="contactName"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.contactName.touched && form.controls.contactName.invalid) {
+                <span class="font-body-sm text-body-sm text-error">Champ obligatoire.</span>
+              }
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="email" class="font-label-md text-label-md text-on-surface">E-mail professionnel *</label>
+              <input id="email" type="email" formControlName="email" placeholder="contact@laboratoire.ma"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.email.touched && form.controls.email.invalid) {
+                <span class="font-body-sm text-body-sm text-error">Adresse e-mail invalide.</span>
+              }
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="phone" class="font-label-md text-label-md text-on-surface">Téléphone *</label>
+              <input id="phone" type="tel" formControlName="phone" placeholder="+212 6 00 00 00 00"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.phone.touched && form.controls.phone.invalid) {
+                <span class="font-body-sm text-body-sm text-error">Numéro invalide.</span>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- Bloc 3 : références -->
+        <section class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md" formArrayName="lines">
+          <div class="flex items-center justify-between gap-space-sm mb-space-md">
+            <div class="flex items-center gap-space-sm">
+              <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-lg text-label-lg font-bold">03</span>
+              <div>
+                <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Références à coter</h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Saisissez une référence LabEco ou décrivez le produit recherché.</p>
+              </div>
+            </div>
+            <button type="button" (click)="addLine()"
+                    class="inline-flex items-center gap-1 px-3 py-2 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-md text-label-md font-semibold transition-colors shrink-0">
+              <span class="material-symbols-outlined text-[16px]">add</span>
+              <span class="hidden sm:inline">Ajouter une ligne</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-space-sm">
+            @for (line of lines.controls; track $index; let i = $index) {
+              <div [formGroupName]="i" class="grid grid-cols-12 gap-space-sm items-start">
+                <div class="col-span-12 sm:col-span-3 flex flex-col gap-1">
+                  <label [for]="'ref' + i" class="font-label-md text-label-md text-outline sm:sr-only">Référence</label>
+                  <input [id]="'ref' + i" type="text" formControlName="ref" (blur)="resolveRef(i)" placeholder="REF-XXXX"
+                         class="h-10 px-3 bg-surface-container-low rounded font-code-md text-code-md outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                </div>
+                <div class="col-span-8 sm:col-span-7 flex flex-col gap-1">
+                  <label [for]="'label' + i" class="font-label-md text-label-md text-outline sm:sr-only">Désignation</label>
+                  <input [id]="'label' + i" type="text" formControlName="label" placeholder="Désignation du produit recherché"
+                         class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                </div>
+                <div class="col-span-3 sm:col-span-1 flex flex-col gap-1">
+                  <label [for]="'qty' + i" class="font-label-md text-label-md text-outline sm:sr-only">Qté</label>
+                  <input [id]="'qty' + i" type="number" min="1" formControlName="quantity" aria-label="Quantité"
+                         class="h-10 px-2 bg-surface-container-low rounded font-code-md text-code-md text-center outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                </div>
+                <div class="col-span-1 flex items-start justify-end pt-1">
+                  <button type="button" (click)="removeLine(i)" [disabled]="lines.length === 1" aria-label="Supprimer la ligne"
+                          class="p-2 text-outline hover:text-error disabled:opacity-30 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Bloc 4 : contexte -->
+        <section class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+          <div class="flex items-center gap-space-sm mb-space-md">
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-lg text-label-lg font-bold">04</span>
+            <div>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Contexte de la consultation</h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Ces informations orientent la remise et le délai proposés.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+            <div class="flex flex-col gap-1">
+              <label for="deadline" class="font-label-md text-label-md text-on-surface">Échéance souhaitée</label>
+              <input id="deadline" type="date" formControlName="deadline"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="budget" class="font-label-md text-label-md text-on-surface">Enveloppe budgétaire indicative (DH HT)</label>
+              <input id="budget" type="text" formControlName="budget" placeholder="Ex. 150 000"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            </div>
+            <div class="sm:col-span-2 flex flex-col gap-1">
+              <label for="comment" class="font-label-md text-label-md text-on-surface">Précisions techniques</label>
+              <textarea id="comment" rows="4" formControlName="comment"
+                        placeholder="Contraintes d'installation, normes exigées, conditions de stockage, numéro d'appel d'offres…"
+                        class="px-3 py-2 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary resize-y"></textarea>
+            </div>
+            <label class="sm:col-span-2 flex items-center gap-space-sm cursor-pointer">
+              <input type="checkbox" formControlName="needsTechnicalVisit" class="w-4 h-4 rounded accent-primary">
+              <span class="font-body-sm text-body-sm text-on-surface">Je souhaite une visite technique préalable d'un ingénieur d'application.</span>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <!-- Panneau latéral -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-44 flex flex-col gap-space-md">
+        <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-md">
+          <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Estimation indicative</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Calculée sur les références reconnues au catalogue, hors remise négociée. Le devis officiel fait foi.
+          </p>
+          <div class="flex items-baseline gap-1">
+            <span class="font-headline-lg text-headline-lg text-primary font-bold">{{ estimate() ? (estimate() | dh: 'entier') : '—' }}</span>
+            <span class="font-label-md text-label-md text-on-surface font-semibold">DH HT</span>
+          </div>
+          <button type="submit"
+                  class="w-full py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold flex items-center justify-center gap-space-xs transition-colors">
+            <span class="material-symbols-outlined text-[20px]">send</span>
+            <span>Envoyer la demande</span>
+          </button>
+          @if (form.invalid && form.touched) {
+            <p class="font-body-sm text-body-sm text-error">Certains champs obligatoires sont incomplets.</p>
+          }
+          <p class="font-body-sm text-body-sm text-outline">
+            Données traitées conformément à la loi 09-08 (CNDP). Aucune information n'est transmise à des tiers.
+          </p>
+        </div>
+
+        <div class="bg-inverse-surface text-inverse-on-surface rounded-xl p-space-md flex flex-col gap-space-sm">
+          <span class="material-symbols-outlined text-[22px] text-tertiary-fixed">support_agent</span>
+          <h2 class="font-label-lg text-label-lg text-surface-container-lowest font-semibold">Besoin d'un échange direct ?</h2>
+          <p class="font-body-sm text-body-sm text-outline-variant">
+            Nos ingénieurs commerciaux répondent du lundi au vendredi, de 8h30 à 18h.
+          </p>
+          <a href="tel:+212537001122" class="font-code-md text-code-md text-tertiary-fixed">+212 5 37 00 11 22</a>
+        </div>
+      </aside>
+    </form>
+  }
+</div>

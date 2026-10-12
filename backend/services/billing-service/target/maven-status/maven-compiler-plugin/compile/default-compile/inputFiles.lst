@@ -1,0 +1,13 @@
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\api\ApiErrorHandler.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\api\dto\InvoiceDtos.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\api\InvoiceController.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\application\InvoiceService.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\application\port\OrderPort.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\BillingServiceApplication.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\config\HttpClientsConfig.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\config\SecurityConfig.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\domain\InvoiceRules.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\domain\InvoiceStatus.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\domain\PaymentTerms.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\infrastructure\http\OrderHttpAdapter.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\billing-service\src\main\java\ma\labeco\billing\infrastructure\InvoiceRepository.java

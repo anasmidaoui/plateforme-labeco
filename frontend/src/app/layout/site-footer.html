@@ -1,0 +1,81 @@
+<footer class="w-full bg-inverse-surface text-inverse-on-surface mt-space-xl pt-space-xl pb-space-lg">
+  <div class="max-w-7xl mx-auto px-gutter">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-xl pb-space-xl">
+      <div class="flex flex-col gap-space-md">
+        <h3 class="font-headline-sm text-headline-sm text-surface-container-lowest font-semibold tracking-tight">Catalogue &amp; Produits</h3>
+        <!-- Liste tirée des divisions réelles : des identifiants écrits à la main
+             (chimie, verrerie…) menaient à des pages vides. -->
+        <ul class="flex flex-col gap-2 font-body-sm text-body-sm text-outline-variant">
+          @for (category of catalog.categories(); track category.id) {
+            <li class="hover:text-tertiary-fixed transition-colors">
+              <a [routerLink]="['/catalogue']" [queryParams]="{ categorie: category.id }">{{ category.name }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="flex flex-col gap-space-md">
+        <h3 class="font-headline-sm text-headline-sm text-surface-container-lowest font-semibold tracking-tight">Aide &amp; Support B2B</h3>
+        <ul class="flex flex-col gap-2 font-body-sm text-body-sm text-outline-variant">
+          <li class="hover:text-tertiary-fixed transition-colors"><a routerLink="/contact">Assistance &amp; Contact</a></li>
+          <li class="hover:text-tertiary-fixed transition-colors"><a routerLink="/devis">Cotations Grandes Séries &amp; Devis Proforma</a></li>
+          <li class="hover:text-tertiary-fixed transition-colors"><a routerLink="/compte">Suivi d'Expédition Logistique Maroc</a></li>
+          <li class="hover:text-tertiary-fixed transition-colors"><a routerLink="/contact" [queryParams]="{ sujet: 'sav' }">Étalonnage, Qualification IQ/OQ &amp; SAV</a></li>
+          <li class="hover:text-tertiary-fixed transition-colors"><a routerLink="/contact" [queryParams]="{ sujet: 'catalogue' }">Demander le Catalogue Officiel PDF {{ year }}</a></li>
+        </ul>
+      </div>
+
+      <div class="flex flex-col gap-space-md">
+        <h3 class="font-headline-sm text-headline-sm text-surface-container-lowest font-semibold tracking-tight">LabEco Entreprise</h3>
+        <ul class="flex flex-col gap-2 font-body-sm text-body-sm text-outline-variant">
+          <li class="hover:text-tertiary-fixed transition-colors"><a routerLink="/a-propos">À propos de LabEco Maroc</a></li>
+          <li class="hover:text-tertiary-fixed transition-colors"><a routerLink="/partenaires">Partenaires &amp; Fabricants Distribués</a></li>
+          <li class="hover:text-tertiary-fixed transition-colors"><a routerLink="/accreditations">Accréditations ISO 9001:2015 &amp; ISO 17025</a></li>
+          <li class="hover:text-tertiary-fixed transition-colors"><a routerLink="/depots">Dépôts Régionaux : Casablanca &amp; Tanger</a></li>
+          <li class="hover:text-tertiary-fixed transition-colors"><a routerLink="/recrutement">Recrutement Ingénieurs &amp; Chimistes</a></li>
+        </ul>
+      </div>
+
+      <div class="flex flex-col gap-space-md">
+        <h3 class="font-headline-sm text-headline-sm text-surface-container-lowest font-semibold tracking-tight">Veille Scientifique B2B</h3>
+        <p class="font-body-sm text-body-sm text-outline-variant">
+          Recevez mensuellement nos alertes de sécurité réactifs, évolutions normatives et cotations spéciales labo.
+        </p>
+        <form class="flex flex-col gap-2" (submit)="$event.preventDefault(); subscribe()">
+          <div class="flex gap-1">
+            <input type="email" name="newsletter" [ngModel]="email()" (ngModelChange)="email.set($event)"
+                   placeholder="votre.email@laboratoire.ma" aria-label="Votre adresse e-mail professionnelle"
+                   class="h-10 px-3 flex-1 min-w-0 bg-surface-container-highest/20 font-body-sm text-body-sm text-surface-container-lowest placeholder:text-outline-variant rounded outline-none ring-1 ring-outline focus:ring-2 focus:ring-tertiary-fixed transition-all">
+            <button type="submit"
+                    class="h-10 px-4 bg-tertiary-container hover:bg-tertiary text-on-tertiary rounded font-label-md text-label-md font-semibold transition-colors shrink-0">S'abonner</button>
+          </div>
+          @if (subscribed()) {
+            <span class="text-[11px] font-body-sm text-tertiary-fixed">Inscription enregistrée. Vous recevrez la prochaine veille mensuelle.</span>
+          } @else {
+            <span class="text-[11px] font-body-sm text-outline-variant">Traitement conforme à la loi 09-08 (<a routerLink="/confidentialite" class="underline hover:text-tertiary-fixed">confidentialité</a>). Aucun spam.</span>
+          }
+        </form>
+        <div class="flex items-center gap-space-sm pt-2">
+          <span class="px-2 py-1 bg-surface-container-high/10 text-tertiary-fixed font-code-sm text-code-sm rounded">ISO 9001</span>
+          <span class="px-2 py-1 bg-surface-container-high/10 text-tertiary-fixed font-code-sm text-code-sm rounded">ISO 17025</span>
+          <span class="px-2 py-1 bg-surface-container-high/10 text-tertiary-fixed font-code-sm text-code-sm rounded">ADR Transport</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-secondary pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-md font-body-sm text-body-sm text-outline-variant">
+      <div class="flex items-center gap-space-md">
+        <img src="assets/img/logo-labeco-mark-light.png" alt="LabEco" class="h-8 w-auto object-contain">
+        <span class="font-code-sm text-code-sm text-outline-variant">© {{ year }} LabEco Maroc S.A.R.L. Tous droits réservés.</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-space-md font-body-sm text-body-sm">
+        <a routerLink="/mentions-legales" class="hover:text-surface-container-lowest transition-colors">Mentions Légales</a>
+        <a routerLink="/cgv" class="hover:text-surface-container-lowest transition-colors">CGV B2B Labo</a>
+        <a routerLink="/confidentialite" class="hover:text-surface-container-lowest transition-colors">Confidentialité</a>
+        <a routerLink="/transport-matieres-dangereuses" class="hover:text-surface-container-lowest transition-colors">Transport Matières Dangereuses</a>
+        <span class="text-outline hidden md:inline">|</span>
+        <span class="text-tertiary-fixed font-code-sm text-code-sm">Paiement : Virement B2B • Bon de Commande Administratif • CMI</span>
+      </div>
+    </div>
+  </div>
+</footer>

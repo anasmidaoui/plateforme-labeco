@@ -1,0 +1,178 @@
+<header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+  <!-- Barre utilitaire : support, livraison, devis rapide, langue -->
+  <div class="bg-inverse-surface text-inverse-on-surface text-body-sm font-body-sm">
+    <div class="max-w-7xl mx-auto px-gutter flex items-center justify-between h-9">
+      <div class="flex items-center gap-space-md">
+        <span class="flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[15px] text-tertiary-fixed">call</span>
+          <span class="hidden sm:inline">Support technique direct :</span>
+          <strong class="text-surface-container-lowest font-semibold">+212 5 37 00 11 22</strong>
+        </span>
+        <span class="hidden md:inline-block text-outline-variant">|</span>
+        <span class="hidden md:flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[15px] text-tertiary-fixed">local_shipping</span>
+          <span>Livraison certifiée partout au Maroc sous 48h</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-space-lg">
+        <a routerLink="/devis"
+           class="hidden sm:flex text-inverse-on-surface hover:text-tertiary-fixed items-center gap-space-xs transition-colors font-label-md text-label-md">
+          <span class="material-symbols-outlined text-[15px]">request_quote</span>
+          <span>Portail Devis Rapide</span>
+        </a>
+        <div class="flex items-center gap-1 font-label-md text-label-md pl-space-sm">
+          <button type="button" class="text-tertiary-fixed font-bold">FR</button>
+          <span class="text-outline-variant">/</span>
+          <button type="button" class="text-inverse-on-surface hover:text-tertiary-fixed transition-colors">AR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bandeau principal : logo, recherche, compte, panier -->
+  <div class="bg-surface-container-lowest">
+    <div class="max-w-7xl mx-auto px-gutter h-20 flex items-center justify-between gap-space-lg">
+      <a routerLink="/" class="flex items-center shrink-0" aria-label="LabEco — accueil">
+        <img src="assets/img/logo-labeco-mark.png"
+             alt="LabEco — fournisseur d'équipements &amp; consommables de laboratoire"
+             class="h-11 w-auto object-contain">
+      </a>
+
+      <div class="flex-1 max-w-2xl mx-space-sm hidden md:block">
+        <app-search-box [showAssistant]="true" />
+      </div>
+
+      <div class="flex items-center gap-space-md shrink-0">
+        @if (auth.isAuthenticated()) {
+          <a routerLink="/compte"
+             class="hidden sm:flex items-center gap-space-xs text-on-surface-variant hover:text-primary transition-colors text-left">
+            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+              <span class="font-label-md text-label-md text-on-primary">{{ auth.initials() }}</span>
+            </div>
+            <div class="flex flex-col leading-tight">
+              <span class="font-label-md text-[11px] text-outline">Espace B2B</span>
+              <span class="font-label-md text-label-md text-on-surface font-semibold">{{ auth.user()?.firstName }}</span>
+            </div>
+          </a>
+          <button type="button" (click)="logout()" aria-label="Se déconnecter"
+                  class="hidden sm:block p-2 text-on-surface-variant hover:text-error hover:bg-surface-container-low rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-[20px]">logout</span>
+          </button>
+        } @else {
+          <a routerLink="/connexion"
+             class="hidden sm:flex items-center gap-space-xs text-on-surface-variant hover:text-primary transition-colors text-left">
+            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+            </div>
+            <div class="flex flex-col leading-tight">
+              <span class="font-label-md text-[11px] text-outline">Espace B2B</span>
+              <span class="font-label-md text-label-md text-on-surface font-semibold">Mon Compte</span>
+            </div>
+          </a>
+        }
+
+        <div class="h-6 w-px bg-surface-container-high hidden sm:block"></div>
+
+        <a routerLink="/compte" fragment="favoris" aria-label="Favoris"
+           class="relative p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-lg transition-colors hidden sm:block">
+          <span class="material-symbols-outlined text-[22px]">bookmark</span>
+          <span class="absolute top-1 right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold bg-secondary text-on-secondary rounded-full">3</span>
+        </a>
+
+        <a routerLink="/panier"
+           class="relative flex items-center gap-space-xs px-3 py-2 bg-surface-container-low hover:bg-surface-container text-primary rounded-lg transition-colors">
+          <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+          <span class="hidden lg:inline font-label-md text-label-md font-semibold text-on-surface">Devis &amp; Panier</span>
+          <span class="flex items-center justify-center min-w-5 h-5 px-1 text-code-sm font-bold bg-tertiary-container text-on-tertiary rounded-full">{{ cart.count() }}</span>
+        </a>
+
+        <button type="button" (click)="toggleMobileMenu()" aria-label="Ouvrir le menu"
+                class="md:hidden p-2 text-on-surface-variant hover:text-primary rounded-lg transition-colors">
+          <span class="material-symbols-outlined text-[24px]">{{ mobileMenuOpen() ? 'close' : 'menu' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation principale (desktop) -->
+  <div class="bg-surface-container-low shadow-[0_1px_4px_rgba(0,0,0,0.03)] hidden md:block">
+    <div class="max-w-7xl mx-auto px-gutter flex items-center justify-between h-11">
+      <nav class="flex items-center gap-1 font-label-md text-label-md overflow-x-auto py-1 no-scrollbar">
+        <div class="relative shrink-0">
+          <button type="button" (click)="categoriesOpen.set(!categoriesOpen())"
+                  class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-high text-primary font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors">
+            <span>Catalogue Produits</span>
+            <span class="material-symbols-outlined text-[16px]">{{ categoriesOpen() ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+          @if (categoriesOpen()) {
+            <div class="absolute top-full left-0 mt-1 w-[560px] bg-surface-container-lowest rounded-xl ring-1 ring-outline-variant shadow-[0_10px_25px_-5px_rgba(11,37,69,0.12)] p-space-md grid grid-cols-2 gap-1 z-50">
+              @for (category of catalog.categories(); track category.id) {
+                <a [routerLink]="['/catalogue']" [queryParams]="{ categorie: category.id }"
+                   (click)="categoriesOpen.set(false)"
+                   class="flex items-start gap-space-sm p-2 rounded-lg hover:bg-surface-container-low transition-colors">
+                  <span class="material-symbols-outlined text-[20px] text-primary mt-0.5">{{ category.icon }}</span>
+                  <span class="min-w-0">
+                    <span class="block font-label-md text-label-md text-on-surface">{{ category.name }}</span>
+                    <span class="block font-code-sm text-code-sm text-outline">{{ category.productCount }} références</span>
+                  </span>
+                </a>
+              }
+            </div>
+          }
+        </div>
+        <a routerLink="/" routerLinkActive #accueilLink="routerLinkActive" [routerLinkActiveOptions]="{ exact: true }"
+           [class]="accueilLink.isActive
+             ? 'px-3 py-1.5 rounded-lg bg-primary text-on-primary font-semibold shrink-0'
+             : 'px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors shrink-0'">Accueil</a>
+        <!-- Slugs réels des divisions (table category de catalog-service). -->
+        <a [routerLink]="['/catalogue']" [queryParams]="{ categorie: 'consommables-de-laboratoire' }"
+           class="px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors shrink-0">Réactifs &amp; Consommables</a>
+        <a [routerLink]="['/catalogue']" [queryParams]="{ categorie: 'equipements-et-instruments' }"
+           class="px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors shrink-0">Solutions Labo</a>
+        <a [routerLink]="['/catalogue']" [queryParams]="{ categorie: 'mobilier-de-laboratoire' }"
+           class="px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors shrink-0">Mobilier de laboratoire</a>
+        <a routerLink="/contact" routerLinkActive #devisLink="routerLinkActive"
+           [class]="devisLink.isActive
+             ? 'px-3 py-1.5 rounded-lg bg-primary text-on-primary font-semibold shrink-0'
+             : 'px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors shrink-0'">Assistance &amp; Contact</a>
+      </nav>
+      <div class="shrink-0 pl-space-md">
+        <a routerLink="/devis"
+           class="inline-flex items-center gap-space-xs px-3 py-1.5 bg-primary hover:bg-primary-container text-on-primary rounded font-label-md text-label-md transition-all shadow-sm">
+          <span class="material-symbols-outlined text-[16px]">bolt</span>
+          <span class="font-semibold">Devis Express B2B</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu mobile -->
+  @if (mobileMenuOpen()) {
+    <div class="md:hidden bg-surface-container-lowest border-t border-surface-container-high px-gutter py-space-md flex flex-col gap-space-md max-h-[70vh] overflow-y-auto">
+      <app-search-box [compact]="true" (navigated)="closeMobileMenu()" />
+      <nav class="flex flex-col">
+        <a routerLink="/" (click)="closeMobileMenu()" class="py-2 font-label-lg text-label-lg text-on-surface">Accueil</a>
+        <a routerLink="/catalogue" (click)="closeMobileMenu()" class="py-2 font-label-lg text-label-lg text-on-surface">Catalogue produits</a>
+        <a routerLink="/devis" (click)="closeMobileMenu()" class="py-2 font-label-lg text-label-lg text-on-surface">Demander un devis</a>
+        <a routerLink="/contact" (click)="closeMobileMenu()" class="py-2 font-label-lg text-label-lg text-on-surface">Assistance &amp; contact</a>
+        <a routerLink="/panier" (click)="closeMobileMenu()" class="py-2 font-label-lg text-label-lg text-on-surface">Panier ({{ cart.count() }})</a>
+        @if (auth.isAuthenticated()) {
+          <a routerLink="/compte" (click)="closeMobileMenu()"
+             class="py-2 font-label-lg text-label-lg text-on-surface">Mon espace B2B</a>
+          <button type="button" (click)="logout(); closeMobileMenu()" class="py-2 text-left font-label-lg text-label-lg text-error">Se déconnecter</button>
+        } @else {
+          <a routerLink="/connexion" (click)="closeMobileMenu()" class="py-2 font-label-lg text-label-lg text-primary">Connexion / Inscription</a>
+        }
+      </nav>
+      <div class="pt-space-sm border-t border-surface-container-high">
+        <p class="font-label-md text-[11px] text-outline uppercase tracking-wider mb-2">Divisions</p>
+        <div class="flex flex-wrap gap-1.5">
+          @for (category of catalog.categories(); track category.id) {
+            <a [routerLink]="['/catalogue']" [queryParams]="{ categorie: category.id }" (click)="closeMobileMenu()"
+               class="px-2.5 py-1 bg-surface-container-low text-primary font-label-md text-label-md rounded ring-1 ring-outline-variant">{{ category.name }}</a>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</header>

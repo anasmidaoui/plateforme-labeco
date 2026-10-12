@@ -1,0 +1,14 @@
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\api\ApiErrorHandler.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\api\dto\OrderDtos.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\api\OrderController.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\application\OrderService.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\application\port\CatalogPort.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\config\HttpClientsConfig.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\config\SecurityConfig.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\domain\LinePricing.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\domain\OrderStatus.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\domain\OrderTotals.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\domain\OrderTotalsCalculator.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\infrastructure\http\CatalogHttpAdapter.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\infrastructure\OrderRepository.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\order-service\src\main\java\ma\labeco\order\OrderServiceApplication.java

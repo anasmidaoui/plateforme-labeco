@@ -1,0 +1,10 @@
+C:\Users\anasm\Desktop\work\testeangular\backend\services\pricing-service\src\main\java\ma\labeco\pricing\api\AdminPricingController.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\pricing-service\src\main\java\ma\labeco\pricing\api\PricingController.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\pricing-service\src\main\java\ma\labeco\pricing\config\SecurityConfig.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\pricing-service\src\main\java\ma\labeco\pricing\domain\DiscountScale.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\pricing-service\src\main\java\ma\labeco\pricing\domain\DiscountTier.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\pricing-service\src\main\java\ma\labeco\pricing\domain\PriceCalculator.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\pricing-service\src\main\java\ma\labeco\pricing\domain\PriceRules.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\pricing-service\src\main\java\ma\labeco\pricing\infrastructure\PriceAdminRepository.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\pricing-service\src\main\java\ma\labeco\pricing\infrastructure\PriceRepository.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\pricing-service\src\main\java\ma\labeco\pricing\PricingServiceApplication.java

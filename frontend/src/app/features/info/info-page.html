@@ -1,0 +1,117 @@
+@if (page(); as page) {
+  <div class="max-w-7xl mx-auto px-gutter w-full py-space-lg">
+    <nav class="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant mb-space-md" aria-label="Fil d'Ariane">
+      <a routerLink="/" class="flex items-center gap-1 hover:text-primary transition-colors">
+        <span class="material-symbols-outlined text-[16px]">home</span><span>Accueil</span>
+      </a>
+      <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+      <span>{{ page.kicker }}</span>
+      <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+      <span class="text-on-surface font-semibold">{{ page.title }}</span>
+    </nav>
+
+    <header class="max-w-3xl mb-space-lg">
+      <div class="font-code-sm text-code-sm text-tertiary uppercase tracking-wider mb-1">{{ page.kicker }}</div>
+      <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">{{ page.title }}</h1>
+      <p class="font-body-lg text-body-lg text-on-surface-variant mt-space-sm">{{ page.intro }}</p>
+      @if (page.updatedAt) {
+        <p class="font-code-sm text-code-sm text-outline mt-space-sm">Dernière mise à jour : {{ page.updatedAt }}</p>
+      }
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+      <article class="lg:col-span-8 flex flex-col gap-space-md">
+        @switch (page.extra) {
+          @case ('brands') {
+            <section class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-space-sm" aria-label="Marques distribuées">
+              @for (brand of brands; track brand.name) {
+                <a [routerLink]="['/recherche']" [queryParams]="{ q: brand.name }" [title]="'Produits ' + brand.name"
+                   class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-sm flex items-center justify-center hover:shadow-md transition-shadow">
+                  <img [src]="brand.logo" [alt]="brand.name" loading="lazy" class="max-h-16 w-auto object-contain">
+                </a>
+              }
+            </section>
+          }
+          @case ('sites') {
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-space-md" aria-label="Dépôts">
+              @for (site of company.sites; track site.city) {
+                <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex gap-space-sm">
+                  <span class="material-symbols-outlined text-[24px] text-primary shrink-0">warehouse</span>
+                  <div class="min-w-0">
+                    <div class="font-label-lg text-label-lg text-on-surface font-semibold">{{ site.label }} — {{ site.city }}</div>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">{{ site.role }}</p>
+                    <p class="font-body-sm text-body-sm mt-1" [class]="isToFill(site.address) ? 'text-amber-700' : 'text-outline'">
+                      {{ site.address }}
+                    </p>
+                  </div>
+                </div>
+              }
+            </section>
+          }
+        }
+
+        @if (page.legal) {
+          <nav class="bg-surface-container-low rounded-lg p-space-md" aria-label="Sommaire">
+            <div class="font-label-md text-label-md text-outline uppercase tracking-wider mb-space-xs">Sommaire</div>
+            <ol class="flex flex-col gap-1 font-body-sm text-body-sm">
+              @for (section of page.sections; track section.heading) {
+                <li><a [routerLink]="[]" [fragment]="anchor(section.heading)" class="text-primary hover:underline">{{ section.heading }}</a></li>
+              }
+            </ol>
+          </nav>
+        }
+
+        @for (section of page.sections; track section.heading) {
+          <section [id]="anchor(section.heading)"
+                   class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md md:p-space-lg scroll-mt-[180px]">
+            <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-sm">{{ section.heading }}</h2>
+            @for (paragraph of section.paragraphs ?? []; track $index) {
+              <p class="font-body-md text-body-md text-on-surface-variant mb-space-sm last:mb-0"
+                 [class.text-amber-700]="incomplete(paragraph)">{{ paragraph }}</p>
+            }
+            @if (section.items?.length) {
+              <ul class="flex flex-col gap-space-xs mt-space-xs">
+                @for (item of section.items; track $index) {
+                  <li class="flex items-start gap-space-sm font-body-md text-body-md"
+                      [class]="incomplete(item) ? 'text-amber-700' : 'text-on-surface-variant'">
+                    <span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">check_small</span>
+                    <span>{{ item }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </article>
+
+      <aside class="lg:col-span-4 flex flex-col gap-space-md lg:sticky lg:top-[180px]">
+        @if (page.related.length) {
+          <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+            <h2 class="font-label-lg text-label-lg text-on-surface font-semibold mb-space-sm">Voir aussi</h2>
+            <ul class="flex flex-col gap-space-xs">
+              @for (link of page.related; track link.label) {
+                <li>
+                  <a [routerLink]="link.link" [queryParams]="link.query ?? {}"
+                     class="flex items-center gap-space-xs font-body-sm text-body-sm text-primary hover:underline">
+                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                    <span>{{ link.label }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        <div class="bg-inverse-surface text-inverse-on-surface rounded-xl p-space-md flex flex-col gap-space-sm">
+          <h2 class="font-label-lg text-label-lg text-surface-container-lowest font-semibold">Une question ?</h2>
+          <p class="font-body-sm text-body-sm text-outline-variant">Notre service client vous répond {{ company.hours.charAt(0).toLowerCase() + company.hours.slice(1) }}.</p>
+          <a [href]="company.phoneHref" class="flex items-center gap-space-sm font-code-md text-code-md hover:text-tertiary-fixed">
+            <span class="material-symbols-outlined text-[18px] text-tertiary-fixed">call</span>{{ company.phone }}
+          </a>
+          <a routerLink="/contact" class="inline-flex items-center justify-center gap-space-xs px-4 py-2 bg-tertiary-container hover:bg-tertiary text-on-tertiary rounded font-label-md text-label-md font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[16px]">mail</span><span>Écrire au service client</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+}

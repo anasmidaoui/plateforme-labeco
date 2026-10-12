@@ -1,0 +1,4 @@
+ma\labeco\order\domain\OrderTotals.class
+ma\labeco\order\domain\OrderTotalsCalculator.class
+ma\labeco\order\OrderServiceApplication.class
+ma\labeco\order\domain\OrderTotalsCalculator$OrderLineInput.class

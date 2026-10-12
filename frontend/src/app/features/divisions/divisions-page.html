@@ -1,0 +1,120 @@
+<div class="max-w-7xl mx-auto px-gutter py-space-xl">
+
+  <!-- Fil d'Ariane -->
+  <nav class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+    <a routerLink="/" class="hover:text-primary transition-colors">Accueil</a>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <span class="text-on-surface font-medium">Divisions du catalogue</span>
+  </nav>
+
+  <!-- En-tête -->
+  <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-space-md mb-space-xl">
+    <div>
+      <span class="inline-block px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-code-sm text-code-sm mb-space-sm">
+        ISO 8655 · ISO 17025 COMPLIANT
+      </span>
+      <h1 class="font-headline-xl text-headline-xl text-on-surface font-bold tracking-tight">
+        Explorer le catalogue
+      </h1>
+      <p class="font-body-lg text-body-lg text-on-surface-variant mt-space-sm max-w-3xl">
+        Huit divisions couvrant l'ensemble des besoins du laboratoire : réactifs, consommables,
+        verrerie, équipements, sécurité et mobilier technique.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-space-sm shrink-0">
+      <span class="material-symbols-outlined text-[28px] text-primary">inventory_2</span>
+      <div>
+        <div class="font-headline-md text-headline-md text-on-surface font-bold leading-none">
+          {{ totalProducts() }}
+        </div>
+        <div class="font-code-sm text-code-sm text-on-surface-variant uppercase tracking-wider">
+          références vérifiées
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Les divisions -->
+  @if (divisions().length === 0 && catalog.unavailable()) {
+    <p role="status" class="font-body-md text-body-md text-on-surface-variant py-space-xl text-center">
+      Le catalogue est momentanément indisponible. Nouvelle tentative automatique en cours…
+    </p>
+  } @else if (divisions().length === 0) {
+    <p class="font-body-md text-body-md text-on-surface-variant py-space-xl text-center">
+      Chargement des divisions…
+    </p>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-space-lg">
+      @for (division of divisions(); track division.id) {
+        <section class="bg-surface-container-lowest rounded-lg overflow-hidden ring-1 ring-surface-container-high hover:shadow-md transition-all flex flex-col group">
+          <div class="h-0.5 bg-tertiary-container w-full"></div>
+
+          <div class="p-space-lg flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-space-sm mb-space-md">
+              <div class="w-12 h-12 rounded bg-surface-container-low text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors shrink-0">
+                <span class="material-symbols-outlined text-[24px]">{{ division.icon }}</span>
+              </div>
+              <span class="font-code-sm text-code-sm text-on-surface-variant whitespace-nowrap mt-1">
+                {{ division.productCount }} réf.
+              </span>
+            </div>
+
+            <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md leading-tight">
+              {{ division.name }}
+            </h2>
+
+            <!-- Sous-catégories : chacune mène au catalogue déjà filtré -->
+            @if (division.subcategories?.length) {
+              <ul class="flex flex-col gap-0.5 mb-space-md">
+                @for (sub of division.subcategories; track sub.slug) {
+                  <li>
+                    <a [routerLink]="['/catalogue']" [queryParams]="{ categorie: division.id }"
+                       class="flex items-center justify-between gap-space-sm py-1.5 px-2 -mx-2 rounded hover:bg-surface-container-low transition-colors group/sub">
+                      <span class="font-body-sm text-body-sm text-on-surface-variant group-hover/sub:text-primary transition-colors">
+                        {{ sub.name }}
+                      </span>
+                      <span class="font-code-sm text-code-sm text-outline shrink-0">{{ sub.count }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <ul class="flex flex-col gap-1 font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+                @for (bullet of division.bullets; track bullet) {
+                  <li class="flex items-start gap-1.5">
+                    <span class="w-1 h-1 rounded-full bg-outline mt-2 shrink-0"></span>
+                    <span>{{ bullet }}</span>
+                  </li>
+                }
+              </ul>
+            }
+
+            <a [routerLink]="['/catalogue']" [queryParams]="{ categorie: division.id }"
+               class="mt-auto inline-flex items-center justify-center gap-space-xs w-full py-2.5 bg-primary hover:bg-primary-container text-on-primary rounded font-label-md text-label-md font-semibold transition-colors">
+              <span>Explorer la division</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </a>
+          </div>
+        </section>
+      }
+    </div>
+
+    <!-- Repli vers le catalogue complet -->
+    <div class="mt-space-xl p-space-lg rounded-lg bg-surface-container-low flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md">
+      <div>
+        <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+          Vous cherchez une référence précise ?
+        </h2>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+          Parcourez l'ensemble des références, ou cherchez par REF, CAS, molécule ou marque.
+        </p>
+      </div>
+      <a routerLink="/catalogue"
+         class="shrink-0 inline-flex items-center gap-space-xs px-5 py-2.5 bg-surface-container-lowest ring-1 ring-outline-variant hover:ring-primary text-primary rounded font-label-md text-label-md font-semibold transition-colors">
+        <span>Voir tout le catalogue</span>
+        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+      </a>
+    </div>
+  }
+</div>

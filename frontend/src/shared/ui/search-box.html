@@ -1,0 +1,81 @@
+<div class="relative w-full">
+  <form role="search" class="relative flex items-center w-full" (submit)="$event.preventDefault(); submit()">
+    <span class="material-symbols-outlined text-[20px] absolute left-3 text-outline pointer-events-none" aria-hidden="true">search</span>
+    <input type="search"
+           role="combobox"
+           aria-autocomplete="list"
+           [attr.aria-expanded]="expanded()"
+           [attr.aria-controls]="listId"
+           [attr.aria-activedescendant]="active() >= 0 ? optionId(active()) : null"
+           aria-label="Rechercher un produit"
+           [ngModel]="query()"
+           (ngModelChange)="onInput($event)"
+           (focus)="open.set(true)"
+           (keydown)="onKeydown($event)"
+           name="recherche"
+           autocomplete="off"
+           autocapitalize="off"
+           spellcheck="false"
+           enterkeyhint="search"
+           [placeholder]="placeholder()"
+           class="w-full h-11 pl-10 search-box-input bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all"
+           [class]="showAssistant() ? 'pr-40' : 'pr-12'">
+    <div class="absolute right-1.5 flex items-center gap-space-xs">
+      @if (loading()) {
+        <span class="material-symbols-outlined text-[18px] text-outline animate-spin" aria-hidden="true">sync</span>
+      }
+      @if (showAssistant()) {
+        <button type="button" (click)="askAssistant()"
+                [title]="query().trim() ? 'Demander à l’assistant : « ' + query().trim() + ' »' : 'Ouvrir l’assistant'"
+                class="inline-flex items-center gap-1 px-2.5 py-1 bg-tertiary-container text-on-primary rounded font-label-md text-[11px] shadow-sm hover:bg-tertiary transition-colors">
+          <span class="material-symbols-outlined text-[13px] text-tertiary-fixed" aria-hidden="true">auto_awesome</span>
+          <span>Assistant IA</span>
+        </button>
+      }
+      <button type="submit" aria-label="Lancer la recherche"
+              class="h-8 px-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-md text-label-md flex items-center justify-center transition-colors">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </button>
+    </div>
+  </form>
+
+  @if (expanded()) {
+    <div class="bg-surface-container-lowest rounded-xl ring-1 ring-outline-variant overflow-hidden z-50"
+         [class]="compact() ? 'mt-2' : 'absolute top-full left-0 right-0 mt-1 shadow-[0_10px_25px_-5px_rgba(11,37,69,0.08)]'">
+      @if (!query().trim()) {
+        <div class="flex items-center justify-between px-3 pt-2 pb-1">
+          <span class="font-label-md text-[11px] text-outline uppercase tracking-wider">Recherches récentes</span>
+          <button type="button" (click)="clearRecent()" class="font-label-md text-[11px] text-primary hover:underline">Effacer</button>
+        </div>
+      }
+      <ul [id]="listId" role="listbox" aria-label="Suggestions de recherche">
+        @for (option of options(); track $index; let i = $index) {
+          <li [id]="optionId(i)" role="option" [attr.aria-selected]="active() === i"
+              (mousedown)="$event.preventDefault()" (click)="choose(option)" (mouseenter)="active.set(i)"
+              class="w-full flex items-center gap-space-sm px-3 cursor-pointer transition-colors"
+              [class]="(compact() ? 'min-h-11 py-1.5 ' : 'py-2 ') + (active() === i ? 'bg-surface-container-low' : '')">
+            @switch (option.kind) {
+              @case ('product') {
+                @if (!compact()) {
+                  <img [src]="option.suggestion.image" [alt]="option.suggestion.imageAlt" class="w-10 h-10 rounded object-cover bg-surface-container-low">
+                }
+                <span class="flex-1 min-w-0">
+                  <span class="block font-label-md text-label-md text-on-surface truncate">{{ option.suggestion.shortName }}</span>
+                  <span class="block font-code-sm text-code-sm text-outline truncate">{{ option.suggestion.ref }}@if (option.suggestion.cas) { · CAS {{ option.suggestion.cas }} }</span>
+                </span>
+                <span class="material-symbols-outlined text-[18px] text-outline" aria-hidden="true">north_east</span>
+              }
+              @case ('recent') {
+                <span class="material-symbols-outlined text-[18px] text-outline" aria-hidden="true">schedule</span>
+                <span class="flex-1 min-w-0 font-body-sm text-body-sm text-on-surface truncate">{{ option.term }}</span>
+              }
+              @case ('all') {
+                <span class="flex-1 min-w-0 py-1 font-label-md text-label-md text-primary truncate">Voir tous les résultats pour « {{ query().trim() }} »</span>
+              }
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>

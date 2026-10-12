@@ -1,0 +1,51 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    # Une base par service : aucun service ne lit les tables d'un autre.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/labeco_order}
+    username: ${DB_USER:labeco}
+    password: ${DB_PASSWORD:labeco}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway fait foi sur le schema ; Hibernate ne cree jamais de table.
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    # db/demo charge les commandes de demonstration ; FLYWAY_LOCATIONS permet
+    # de s'en passer (classpath:db/migration seul) sur une vraie base.
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/demo}
+    baseline-on-migrate: true
+    # Les donnees de demonstration sont en V1000 : une base qui les a deja recues
+    # doit encore accepter les migrations ajoutees ensuite (V2, V3…), sinon
+    # Flyway les refuse comme « hors ordre » et le service ne demarre plus.
+    out-of-order: true
+
+labeco:
+  services:
+    # Prix de reference des lignes d'une commande (POST /api/catalog/variants/prices).
+    catalog-url: ${CATALOG_URL:http://localhost:8082}
+  jwt:
+    # Le meme secret qu'identity-service, qui signe les jetons : un secret
+    # different et plus aucune commande n'est accessible.
+    secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    ma.labeco: INFO

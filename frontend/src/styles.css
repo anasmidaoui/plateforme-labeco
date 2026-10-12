@@ -1,0 +1,229 @@
+@import './fonts.css';
+@import 'tailwindcss';
+
+/*
+ * Design system « Clinical Precision » — porté depuis Stitch (LabEco B2B).
+ * Les valeurs proviennent du thème du projet Stitch 8866819686731604390 :
+ * on garde les mêmes noms de tokens que dans les maquettes pour que le
+ * markup généré (bg-surface, text-headline-xl, px-gutter…) reste valable.
+ */
+@theme {
+  /* --- Couleurs --------------------------------------------------------- */
+  --color-primary: #233d76;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #2e4f93;
+  --color-on-primary-container: #e6eeff;
+  --color-primary-fixed: #dbe4f8;
+  --color-primary-fixed-dim: #aebedf;
+  --color-on-primary-fixed: #0a1636;
+  --color-on-primary-fixed-variant: #1b2f5c;
+  --color-inverse-primary: #aebedf;
+
+  --color-secondary: #495f82;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #bfd5fe;
+  --color-on-secondary-container: #465c7f;
+  --color-secondary-fixed: #d5e3ff;
+  --color-secondary-fixed-dim: #b1c7f0;
+  --color-on-secondary-fixed: #001c3b;
+  --color-on-secondary-fixed-variant: #314769;
+
+  --color-tertiary: #17596d;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #1d6f88;
+  --color-on-tertiary-container: #ffffff;
+  --color-tertiary-fixed: #bfe7f1;
+  --color-tertiary-fixed-dim: #40aec7;
+  --color-on-tertiary-fixed: #062731;
+  --color-on-tertiary-fixed-variant: #1d5f74;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-background: #f9f9ff;
+  --color-on-background: #0a1c32;
+  --color-surface: #f9f9ff;
+  --color-on-surface: #0a1c32;
+  --color-surface-variant: #d4e3ff;
+  --color-on-surface-variant: #414751;
+  --color-surface-dim: #cadbf9;
+  --color-surface-bright: #f9f9ff;
+  --color-surface-tint: #233d76;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #eff3ff;
+  --color-surface-container: #e6eeff;
+  --color-surface-container-high: #dde9ff;
+  --color-surface-container-highest: #d4e3ff;
+  --color-inverse-surface: #233d76;
+  --color-inverse-on-surface: #ebf1ff;
+
+  --color-outline: #717782;
+  --color-outline-variant: #c1c7d3;
+
+  /* Sémantique métier (stock, conformité, danger) — cf. design system */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+
+  /* --- Rayons ----------------------------------------------------------- */
+  --radius-DEFAULT: 0.125rem;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
+  --radius-full: 9999px;
+
+  /* --- Espacements nommés ----------------------------------------------- */
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-space-xl: 2.5rem;
+  --spacing-gutter: 1.5rem;
+  --spacing-gutter-sm: 1rem;
+  --spacing-margin: 2rem;
+  --spacing-margin-sm: 1rem;
+
+  /* --- Familles typographiques ------------------------------------------ */
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-headline-xl: 'IBM Plex Sans', sans-serif;
+  --font-headline-xl-mobile: 'IBM Plex Sans', sans-serif;
+  --font-headline-lg: 'IBM Plex Sans', sans-serif;
+  --font-headline-md: 'IBM Plex Sans', sans-serif;
+  --font-headline-sm: 'IBM Plex Sans', sans-serif;
+  --font-body-lg: 'IBM Plex Sans', sans-serif;
+  --font-body-md: 'IBM Plex Sans', sans-serif;
+  --font-body-sm: 'IBM Plex Sans', sans-serif;
+  --font-label-lg: 'IBM Plex Sans', sans-serif;
+  --font-label-md: 'IBM Plex Sans', sans-serif;
+  --font-code-md: 'JetBrains Mono', monospace;
+  --font-code-sm: 'JetBrains Mono', monospace;
+
+  /* --- Échelle typographique -------------------------------------------- */
+  --text-headline-xl: 36px;
+  --text-headline-xl--line-height: 44px;
+  --text-headline-xl--font-weight: 700;
+  --text-headline-xl-mobile: 28px;
+  --text-headline-xl-mobile--line-height: 36px;
+  --text-headline-xl-mobile--font-weight: 700;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 18px;
+  --text-headline-sm--line-height: 26px;
+  --text-headline-sm--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--font-weight: 600;
+  --text-code-md: 13px;
+  --text-code-md--line-height: 18px;
+  --text-code-md--font-weight: 500;
+  --text-code-sm: 11px;
+  --text-code-sm--line-height: 14px;
+  --text-code-sm--font-weight: 500;
+
+  /* --- Ombres (valeurs v3, conservées telles que rendues par Stitch) ----- */
+  --shadow-DEFAULT: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+@layer base {
+  /* Barre de recherche : la croix d'effacement native de WebKit s'afficherait
+     par-dessus les boutons « Assistant IA » et « Rechercher ». */
+  .search-box-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    overscroll-behavior: none;
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
+
+  /* Chiffres alignés pour les tableaux de prix, lots et références. */
+  .font-code-md,
+  .font-code-sm {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  /* Tailwind 4 rend `rounded` à 0.25rem ; les maquettes Stitch utilisent
+     0.125rem pour cette classe (leur échelle v3 est décalée d'un cran). */
+  .rounded {
+    border-radius: 0.125rem;
+  }
+
+  /* Stitch masque les barres de défilement ; on ne le fait que là où c'est
+     voulu (carrousels, nav horizontale) plutôt que sur toute la page. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Impression des factures (et de toute page) : seule la pièce sort, sur fond
+   blanc, sans boutons ni navigation. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}

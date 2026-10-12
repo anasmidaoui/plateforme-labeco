@@ -1,0 +1,86 @@
+<div class="p-gutter flex flex-col gap-space-lg">
+  <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+    <div>
+      <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">
+        Messages clients
+      </h1>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+        Reçus par la page « Assistance &amp; contact ». Chacun a aussi été transmis par e-mail au service client.
+      </p>
+    </div>
+    <button type="button" (click)="reload()"
+            class="inline-flex items-center gap-space-xs px-4 py-2 bg-surface-container-lowest ring-1 ring-outline-variant text-primary rounded-lg font-label-md text-label-md font-semibold hover:bg-surface-container-low transition-colors self-start">
+      <span class="material-symbols-outlined text-[18px]">sync</span>
+      <span>Actualiser</span>
+    </button>
+  </header>
+
+  <div class="flex flex-wrap gap-1">
+    @for (tab of tabs; track tab.id) {
+      <button type="button" (click)="filter.set(tab.id)"
+              class="px-3 py-1.5 rounded-lg font-label-md text-label-md transition-colors"
+              [class]="filter() === tab.id ? 'bg-primary text-on-primary font-semibold' : 'text-on-surface-variant hover:bg-surface-container-low'">
+        {{ tab.label }} <span class="font-code-sm text-code-sm opacity-80">{{ counts()[tab.id] }}</span>
+      </button>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="p-space-sm rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm" role="alert">{{ message }}</p>
+  }
+
+  <div class="flex flex-col gap-space-sm">
+    @for (message of filtered(); track message.id) {
+      <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high">
+        <button type="button" (click)="toggle(message.id)" class="w-full text-left p-space-md flex flex-wrap items-start justify-between gap-space-sm">
+          <span class="min-w-0">
+            <span class="flex flex-wrap items-center gap-space-sm">
+              <span class="font-code-sm text-code-sm text-primary">{{ message.reference }}</span>
+              <span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-md text-label-md">{{ subjectLabels[message.subject] }}</span>
+              @if (message.handledAt) {
+                <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 font-label-md text-label-md">Traité le {{ message.handledAt }}</span>
+              }
+            </span>
+            <span class="block font-label-lg text-label-lg text-on-surface font-semibold mt-1">
+              {{ message.name }}@if (message.company) { · {{ message.company }} }
+            </span>
+            <span class="block font-body-sm text-body-sm text-on-surface-variant truncate max-w-[640px]">{{ message.message }}</span>
+          </span>
+          <span class="font-code-sm text-code-sm text-outline shrink-0">{{ message.receivedAt }}</span>
+        </button>
+        @if (opened() === message.id) {
+          <div class="px-space-md pb-space-md flex flex-col gap-space-sm border-t border-surface-container-low pt-space-sm">
+            <p class="font-body-md text-body-md text-on-surface whitespace-pre-line">{{ message.message }}</p>
+            <div class="flex flex-wrap gap-x-space-md gap-y-1 font-body-sm text-body-sm text-on-surface-variant">
+              <span>E-mail : <a [href]="replyLink(message)" class="text-primary hover:underline">{{ message.email }}</a></span>
+              @if (message.phone) { <span>Téléphone : {{ message.phone }}</span> }
+              @if (message.orderReference) { <span>Référence : <span class="font-code-sm text-code-sm">{{ message.orderReference }}</span></span> }
+            </div>
+            @if (message.handledAt) {
+              @if (message.handledNote) {
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Suite donnée : {{ message.handledNote }}</p>
+              }
+            } @else {
+              <form class="flex flex-wrap items-center gap-space-sm" (submit)="$event.preventDefault(); markHandled(message)">
+                <a [href]="replyLink(message)"
+                   class="inline-flex items-center gap-1 h-9 px-3 rounded-lg ring-1 ring-outline-variant font-label-md text-label-md text-primary hover:bg-surface-container-low">
+                  <span class="material-symbols-outlined text-[16px]">mail</span><span>Répondre</span>
+                </a>
+                <input type="text" name="note" [ngModel]="notes()[message.id] ?? ''" (ngModelChange)="setNote(message.id, $event)"
+                       placeholder="Suite donnée (facultatif) : rappelé, devis envoyé…" aria-label="Suite donnée"
+                       class="flex-1 min-w-[220px] h-9 px-3 bg-surface-container-low font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                <button type="submit" class="inline-flex items-center gap-1 h-9 px-4 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-semibold hover:bg-primary-container">
+                  <span class="material-symbols-outlined text-[16px]">task_alt</span><span>Marquer traité</span>
+                </button>
+              </form>
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="p-space-lg text-center font-body-md text-body-md text-on-surface-variant bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high">
+        {{ loading() ? 'Chargement…' : 'Aucun message dans cette vue.' }}
+      </p>
+    }
+  </div>
+</div>

@@ -1,0 +1,322 @@
+<div class="w-full">
+  <!-- Bandeau sécurité -->
+  <div class="bg-inverse-surface text-inverse-on-surface">
+    <div class="max-w-7xl mx-auto px-gutter py-space-sm flex flex-wrap items-center gap-space-md font-body-sm text-body-sm">
+      <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">lock</span> Tunnel sécurisé 256-bit SSL</span>
+      <span class="hidden sm:flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">verified_user</span> Agréé marchés publics &amp; secteur hospitalier</span>
+      <span class="hidden lg:flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">support_agent</span> Support commande : +212 5 37 00 11 22</span>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-gutter w-full py-space-lg">
+    @if (placedOrder(); as order) {
+      <div class="max-w-2xl mx-auto bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-xl text-center">
+        <div class="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-700 flex items-center justify-center mx-auto mb-space-md">
+          <span class="material-symbols-outlined text-[32px]">check_circle</span>
+        </div>
+        <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold mb-space-sm">Commande transmise</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">
+          Votre commande <strong class="font-code-md text-code-md text-primary">{{ order.reference }}</strong> est en attente
+          de validation par notre service commercial. Un accusé de réception est envoyé par e-mail avec le récapitulatif
+          et les modalités de règlement ({{ paymentLabels[order.paymentMethod] }}).
+        </p>
+        <div class="bg-surface-container-low rounded-lg p-space-md text-left mb-space-lg">
+          <div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant mb-space-xs">
+            <span>Montant HT</span><span class="font-code-md text-code-md">{{ order.totalHt | dh: 'exact' }} DH</span>
+          </div>
+          <div class="flex items-center justify-between font-label-lg text-label-lg text-on-surface font-semibold">
+            <span>Total TTC</span><span class="font-code-md text-code-md text-primary">{{ order.totalTtc | dh: 'exact' }} DH</span>
+          </div>
+          <div class="font-body-sm text-body-sm text-on-surface-variant mt-space-sm">Livraison : {{ order.deliveryAddress }}</div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-space-sm">
+          <a routerLink="/compte" class="px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold transition-colors">Suivre ma commande</a>
+          <a routerLink="/catalogue" class="px-6 py-3 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-lg text-label-lg font-semibold transition-colors">Retour au catalogue</a>
+        </div>
+      </div>
+    } @else if (!cart.lines().length) {
+      <div class="max-w-2xl mx-auto bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-xl text-center">
+        <span class="material-symbols-outlined text-[48px] text-outline">shopping_cart_off</span>
+        <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold mt-space-sm mb-space-xs">Aucun article à commander</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">Ajoutez des références à votre panier avant de finaliser une commande.</p>
+        <a routerLink="/catalogue" class="inline-flex items-center gap-space-xs px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[18px]">grid_view</span><span>Explorer le catalogue</span>
+        </a>
+      </div>
+    } @else {
+      <nav class="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant mb-space-md" aria-label="Fil d'Ariane">
+        <a routerLink="/panier" class="hover:text-primary transition-colors">Panier</a>
+        <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+        <span class="text-on-surface font-semibold">Finalisation de commande B2B</span>
+      </nav>
+
+      <!-- Étapes -->
+      <ol class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm mb-space-lg">
+        @for (label of ['Établissement & compte', 'Livraison & facturation', 'Paiement & validation']; track label; let i = $index) {
+          <li class="flex items-center gap-space-sm p-space-sm rounded-lg ring-1"
+              [class]="step() === i + 1
+                ? 'bg-surface-container-lowest ring-primary'
+                : step() > i + 1 ? 'bg-surface-container-low ring-surface-container-high' : 'bg-surface-container-low ring-surface-container-high opacity-70'">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center font-label-md text-label-md font-bold shrink-0"
+                  [class]="step() > i + 1 ? 'bg-emerald-500/15 text-emerald-700' : step() === i + 1 ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-outline'">
+              @if (step() > i + 1) {
+                <span class="material-symbols-outlined text-[18px]">check</span>
+              } @else {
+                0{{ i + 1 }}
+              }
+            </span>
+            <span class="min-w-0">
+              <span class="block font-code-sm text-code-sm text-outline uppercase tracking-wider">
+                Étape 0{{ i + 1 }}{{ step() > i + 1 ? ' • Validé' : step() === i + 1 ? ' • En cours' : '' }}
+              </span>
+              <span class="block font-label-md text-label-md text-on-surface font-semibold truncate">{{ label }}</span>
+            </span>
+          </li>
+        }
+      </ol>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+        <div class="lg:col-span-8 flex flex-col gap-space-md">
+          @if (step() === 1) {
+            <section class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+              <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Adresse de livraison</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+                <div class="sm:col-span-2 flex flex-col gap-1">
+                  <label for="deliveryContact" class="font-label-md text-label-md text-on-surface">Établissement &amp; contact réception *</label>
+                  <input id="deliveryContact" type="text" formControlName="deliveryContact"
+                         class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                  @if (form.controls.deliveryContact.touched && form.controls.deliveryContact.invalid) {
+                    <span class="font-body-sm text-body-sm text-error">Champ obligatoire.</span>
+                  }
+                </div>
+                <div class="sm:col-span-2 flex flex-col gap-1">
+                  <label for="deliveryAddress" class="font-label-md text-label-md text-on-surface">Adresse complète *</label>
+                  <input id="deliveryAddress" type="text" formControlName="deliveryAddress" placeholder="12, rue Ibn Battouta, Maârif"
+                         class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                  @if (form.controls.deliveryAddress.touched && form.controls.deliveryAddress.invalid) {
+                    <span class="font-body-sm text-body-sm text-error">Champ obligatoire.</span>
+                  }
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="deliveryCity" class="font-label-md text-label-md text-on-surface">Ville *</label>
+                  <input id="deliveryCity" type="text" formControlName="deliveryCity"
+                         class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="deliveryPostalCode" class="font-label-md text-label-md text-on-surface">Code postal *</label>
+                  <input id="deliveryPostalCode" type="text" inputmode="numeric" formControlName="deliveryPostalCode" placeholder="20250"
+                         class="h-10 px-3 bg-surface-container-low rounded font-code-md text-code-md outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                  @if (form.controls.deliveryPostalCode.touched && form.controls.deliveryPostalCode.invalid) {
+                    <span class="font-body-sm text-body-sm text-error">Code postal à 5 chiffres.</span>
+                  }
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="deliveryPhone" class="font-label-md text-label-md text-on-surface">Téléphone réception *</label>
+                  <input id="deliveryPhone" type="tel" formControlName="deliveryPhone"
+                         class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="purchaseOrderNumber" class="font-label-md text-label-md text-on-surface">N° de bon de commande interne</label>
+                  <input id="purchaseOrderNumber" type="text" formControlName="purchaseOrderNumber" placeholder="BC-2026-0042"
+                         class="h-10 px-3 bg-surface-container-low rounded font-code-md text-code-md outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                </div>
+                <label class="sm:col-span-2 flex items-center gap-space-sm cursor-pointer">
+                  <input type="checkbox" formControlName="billingSameAsDelivery" class="w-4 h-4 rounded accent-primary">
+                  <span class="font-body-sm text-body-sm text-on-surface">L'adresse de facturation est identique à l'adresse de livraison.</span>
+                </label>
+                @if (!form.controls.billingSameAsDelivery.value) {
+                  <div class="sm:col-span-2 flex flex-col gap-1">
+                    <label for="billingAddress" class="font-label-md text-label-md text-on-surface">Adresse de facturation</label>
+                    <input id="billingAddress" type="text" formControlName="billingAddress"
+                           class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                  </div>
+                }
+                <div class="sm:col-span-2 flex flex-col gap-1">
+                  <label for="deliveryNotes" class="font-label-md text-label-md text-on-surface">Consignes de livraison</label>
+                  <textarea id="deliveryNotes" rows="3" formControlName="deliveryNotes"
+                            placeholder="Horaires d'accès, quai de déchargement, contact sur site…"
+                            class="px-3 py-2 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary resize-y"></textarea>
+                </div>
+              </div>
+              <div class="flex justify-end mt-space-md">
+                <button type="button" (click)="goToStep(2)"
+                        class="px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold flex items-center gap-space-xs transition-colors">
+                  <span>Continuer vers le paiement</span>
+                  <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </button>
+              </div>
+            </section>
+          }
+
+          @if (step() === 2) {
+            <section class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+              <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Mode de règlement</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+                @for (method of paymentMethods; track method.value) {
+                  <label class="flex items-start gap-space-sm p-space-md rounded-lg ring-1 cursor-pointer transition-all"
+                         [class]="form.controls.paymentMethod.value === method.value ? 'ring-2 ring-primary bg-primary/5' : 'ring-outline-variant hover:ring-primary'">
+                    <input type="radio" formControlName="paymentMethod" [value]="method.value" class="mt-1 accent-primary">
+                    <span class="min-w-0">
+                      <span class="flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface font-semibold">
+                        <span class="material-symbols-outlined text-[18px] text-primary">{{ method.icon }}</span>
+                        {{ paymentLabels[method.value] }}
+                      </span>
+                      <span class="block font-body-sm text-body-sm text-on-surface-variant mt-0.5">{{ method.hint }}</span>
+                    </span>
+                  </label>
+                }
+              </div>
+
+              @if (auth.user(); as user) {
+                <div class="mt-space-md p-space-md bg-surface-container-low rounded-lg">
+                  <div class="flex items-center justify-between font-body-sm text-body-sm">
+                    <span class="text-on-surface-variant">Encours autorisé sur le compte B2B</span>
+                    <span class="font-code-md text-code-md text-on-surface">{{ user.creditUsed | dh }} / {{ user.creditLimit | dh }} DH</span>
+                  </div>
+                  <div class="h-1.5 bg-surface-container-high rounded-full mt-space-xs overflow-hidden">
+                    <div class="h-full bg-primary rounded-full" [style.width.%]="(user.creditUsed / user.creditLimit) * 100"></div>
+                  </div>
+                </div>
+              }
+
+              <div class="flex flex-wrap justify-between gap-space-sm mt-space-md">
+                <button type="button" (click)="goToStep(1)"
+                        class="px-6 py-3 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-lg text-label-lg font-semibold flex items-center gap-space-xs transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">arrow_back</span><span>Retour</span>
+                </button>
+                <button type="button" (click)="goToStep(3)"
+                        class="px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold flex items-center gap-space-xs transition-colors">
+                  <span>Vérifier la commande</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </button>
+              </div>
+            </section>
+          }
+
+          @if (step() === 3) {
+            <section class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+              <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Vérification avant validation</h2>
+
+              <div class="flex flex-col gap-space-md">
+                <div class="p-space-md bg-surface-container-low rounded-lg">
+                  <div class="flex items-center justify-between mb-space-xs">
+                    <span class="font-label-md text-label-md text-outline uppercase tracking-wider">Livraison</span>
+                    <button type="button" (click)="goToStep(1)" class="font-label-md text-label-md text-primary hover:underline">Modifier</button>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface">
+                    {{ form.controls.deliveryContact.value }}<br>
+                    {{ form.controls.deliveryAddress.value }}, {{ form.controls.deliveryPostalCode.value }} {{ form.controls.deliveryCity.value }}<br>
+                    {{ form.controls.deliveryPhone.value }}
+                  </p>
+                </div>
+
+                <div class="p-space-md bg-surface-container-low rounded-lg">
+                  <div class="flex items-center justify-between mb-space-xs">
+                    <span class="font-label-md text-label-md text-outline uppercase tracking-wider">Règlement</span>
+                    <button type="button" (click)="goToStep(2)" class="font-label-md text-label-md text-primary hover:underline">Modifier</button>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface">
+                    {{ paymentLabels[form.controls.paymentMethod.value] }}
+                    @if (form.controls.purchaseOrderNumber.value) {
+                      <span class="font-code-sm text-code-sm text-outline"> · BC {{ form.controls.purchaseOrderNumber.value }}</span>
+                    }
+                  </p>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left min-w-[520px]">
+                    <thead>
+                      <tr class="border-b border-surface-container-high">
+                        <th class="py-2 font-label-md text-label-md text-outline uppercase tracking-wider">Référence</th>
+                        <th class="py-2 font-label-md text-label-md text-outline uppercase tracking-wider">Désignation</th>
+                        <th class="py-2 font-label-md text-label-md text-outline uppercase tracking-wider text-center">Qté</th>
+                        <th class="py-2 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Total HT</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (line of cart.lines(); track line.product.id) {
+                        <tr class="border-b border-surface-container-low last:border-0">
+                          <td class="py-2 font-code-md text-code-md text-on-surface-variant">{{ line.product.ref }}</td>
+                          <td class="py-2 font-body-sm text-body-sm text-on-surface">{{ line.product.shortName }}</td>
+                          <td class="py-2 font-code-md text-code-md text-center">{{ line.quantity }}</td>
+                          <td class="py-2 font-code-md text-code-md text-right">{{ line.unitPrice * line.quantity | dh: 'exact' }} DH</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+
+                <label class="flex items-start gap-space-sm cursor-pointer">
+                  <input type="checkbox" formControlName="acceptsTerms" class="mt-0.5 w-4 h-4 rounded accent-primary">
+                  <span class="font-body-sm text-body-sm text-on-surface">
+                    J'accepte les <a routerLink="/cgv" target="_blank" class="text-primary underline">conditions générales de vente B2B</a>,
+                    y compris les modalités de <a routerLink="/transport-matieres-dangereuses" target="_blank" class="text-primary underline">transport des matières
+                    dangereuses (ADR)</a> applicables aux professionnels. *
+                  </span>
+                </label>
+                @if (form.controls.acceptsTerms.touched && form.controls.acceptsTerms.invalid) {
+                  <span class="font-body-sm text-body-sm text-error">Vous devez accepter les conditions générales.</span>
+                }
+              </div>
+
+              @if (error()) {
+                <div role="alert" class="flex items-start gap-space-sm p-space-sm mt-space-md bg-error-container text-on-error-container rounded-lg">
+                  <span class="material-symbols-outlined text-[18px] shrink-0">error</span>
+                  <span class="font-body-sm text-body-sm">{{ error() }}</span>
+                </div>
+              }
+
+              <div class="flex flex-wrap justify-between gap-space-sm mt-space-md">
+                <button type="button" (click)="goToStep(2)"
+                        class="px-6 py-3 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-lg text-label-lg font-semibold flex items-center gap-space-xs transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">arrow_back</span><span>Retour</span>
+                </button>
+                <button type="submit" [disabled]="submitting()"
+                        class="px-6 py-3 bg-primary hover:bg-primary-container disabled:opacity-60 text-on-primary rounded font-label-lg text-label-lg font-semibold flex items-center gap-space-xs transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">lock</span>
+                  <span>{{ submitting() ? 'Vérification des prix…' : 'Valider définitivement la commande' }}</span>
+                </button>
+              </div>
+            </section>
+          }
+        </div>
+
+        <!-- Récapitulatif -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-44 bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-md">
+          <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Votre commande</h2>
+          <div class="flex flex-col gap-space-sm max-h-64 overflow-y-auto">
+            @for (line of cart.lines(); track line.product.id) {
+              <div class="flex items-center gap-space-sm">
+                <img [src]="line.product.image" [alt]="line.product.imageAlt" class="w-10 h-10 object-contain bg-surface-container-low rounded shrink-0">
+                <div class="min-w-0 flex-1">
+                  <div class="font-label-md text-label-md text-on-surface truncate">{{ line.product.shortName }}</div>
+                  <div class="font-code-sm text-code-sm text-outline">{{ line.product.ref }} × {{ line.quantity }}</div>
+                </div>
+                <span class="font-code-md text-code-md text-on-surface shrink-0">{{ line.unitPrice * line.quantity | dh }} DH</span>
+              </div>
+            }
+          </div>
+
+          <div class="pt-space-sm border-t border-surface-container-high flex flex-col gap-space-xs font-body-sm text-body-sm">
+            <div class="flex justify-between"><span class="text-on-surface-variant">Sous-total HT</span><span class="font-code-md text-code-md">{{ cart.totals().subtotalHt | dh: 'exact' }} DH</span></div>
+            <div class="flex justify-between"><span class="text-on-surface-variant">Transport</span>
+              <span class="font-code-md text-code-md">{{ cart.totals().shipping === 0 ? 'Offert' : (cart.totals().shipping | dh: 'exact') + ' DH' }}</span>
+            </div>
+            <div class="flex justify-between"><span class="text-on-surface-variant">TVA 20%</span><span class="font-code-md text-code-md">{{ cart.totals().vat | dh: 'exact' }} DH</span></div>
+          </div>
+
+          <div class="flex items-end justify-between pt-space-sm border-t border-surface-container-high">
+            <span class="font-label-lg text-label-lg text-on-surface font-semibold">Total TTC</span>
+            <span class="font-headline-md text-headline-md text-primary font-bold">{{ cart.totals().totalTtc | dh: 'exact' }} DH</span>
+          </div>
+
+          <div class="flex items-start gap-space-sm p-space-sm bg-surface-container-low rounded-lg">
+            <span class="material-symbols-outlined text-[18px] text-tertiary shrink-0">shield</span>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">
+              Aucun débit n'est effectué à cette étape : la commande est d'abord validée par notre service commercial.
+            </p>
+          </div>
+        </aside>
+      </form>
+    }
+  </div>
+</div>

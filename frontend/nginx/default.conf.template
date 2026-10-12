@@ -1,0 +1,69 @@
+# =============================================================================
+# LabEco — deux sites servis par le même nginx
+#
+#   port 80   : la boutique (clients)          → SHOP_URL en production
+#   port 8090 : la console (personnel LabEco)  → CONSOLE_URL en production
+#
+# Deux origines distinctes : le navigateur isole leurs sessions, le jeton d'un
+# administrateur n'est jamais stocké par la boutique.
+#
+# Gabarit : au démarrage, l'image nginx remplace ${SHOP_URL}, ${CONSOLE_URL}
+# et ${CONSOLE_ALLOW_FROM} par les variables d'environnement (envsubst), et
+# seulement celles-là (NGINX_ENVSUBST_FILTER, voir Dockerfile) : les variables
+# propres à nginx ($host, $uri…) restent intactes.
+# =============================================================================
+
+# --- Boutique ------------------------------------------------------------------
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Sonde utilisée par le HEALTHCHECK de l'image.
+    location = /healthz {
+        access_log off;
+        add_header Content-Type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Adresses des deux sites, lues par l'application avant son démarrage
+    # (core/data/sites.ts). Correspondance exacte : la règle de cache des .js
+    # ne s'applique pas, l'adresse se change sans vider les caches.
+    location = /env.js {
+        default_type application/javascript;
+        add_header Cache-Control "no-cache";
+        return 200 "window.LABECO_SITES = { boutique: '${SHOP_URL}', console: '${CONSOLE_URL}' };\n";
+    }
+
+    # La boutique n'a pas de session administrateur : elle ne relaie pas
+    # l'API d'administration, servie par la console.
+    location ^~ /api/catalog/admin   { return 404; }
+    location ^~ /api/pricing/admin   { return 404; }
+    location ^~ /api/inventory/admin { return 404; }
+
+    include /etc/nginx/snippets/labeco-common.conf;
+}
+
+# --- Console d'administration --------------------------------------------------
+server {
+    listen 8090;
+    server_name _;
+    root /usr/share/nginx/admin;
+    index index.html;
+
+    # Accès restreint : CONSOLE_ALLOW_FROM=all par défaut, une plage d'adresses
+    # en production (ex. 196.200.0.0/24, réseau des bureaux). Derrière un
+    # proxy, nginx doit voir l'adresse réelle du visiteur (real_ip).
+    allow ${CONSOLE_ALLOW_FROM};
+    deny all;
+
+    location = /env.js {
+        default_type application/javascript;
+        add_header Cache-Control "no-cache";
+        return 200 "window.LABECO_SITES = { boutique: '${SHOP_URL}', console: '${CONSOLE_URL}' };\n";
+    }
+
+    include /etc/nginx/snippets/labeco-admin-api.conf;
+    include /etc/nginx/snippets/labeco-common.conf;
+}

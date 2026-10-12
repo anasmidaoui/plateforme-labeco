@@ -1,0 +1,287 @@
+# =============================================================================
+# LabEco Maroc — orchestration complète
+#
+# Deux modes, pilotés par les profils Compose :
+#
+#   docker compose up -d                  infrastructure seule (défaut)
+#                                         → on développe en natif, npm start et
+#                                           mvn spring-boot:run comme avant
+#
+#   docker compose --profile full up -d   tout conteneurisé
+#                                         → front sur http://localhost:8080
+#
+# Un service sans clé « profiles » démarre toujours : les trois briques
+# d'infrastructure sont donc communes aux deux modes.
+# =============================================================================
+
+# Nom de projet explicite : sans lui, Docker le déduit du dossier et le volume
+# changerait de nom au moindre renommage — donc perte des données.
+name: labeco
+
+# Signature des jetons de session : identity-service signe, tous les autres
+# services vérifient — le même secret partout, d'où une seule définition.
+# Repris de l'environnement de l'hôte (ou du fichier .env, voir .env.example) ;
+# à défaut, secret de développement, que les services signalent au démarrage
+# et refusent si LABECO_ENVIRONMENT=production.
+x-jwt-secret: &jwt-secret ${JWT_SECRET:-dev-only-labeco-jwt-secret-change-me-in-production}
+
+# « production » : les services refusent de démarrer avec une configuration
+# de développement (secret JWT, Mailpit, liens vers localhost).
+x-environment: &labeco-environment ${LABECO_ENVIRONMENT:-development}
+
+x-service-base: &service-base
+  profiles: ["full"]
+  restart: unless-stopped
+  environment: &service-env
+    DB_USER: labeco
+    DB_PASSWORD: labeco
+    JWT_SECRET: *jwt-secret
+    LABECO_ENVIRONMENT: *labeco-environment
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+
+  # --- Infrastructure : toujours démarrée ------------------------------------
+  # restart : sans lui, un redémarrage de Docker Desktop (ou une mise en veille)
+  # laissait ces trois conteneurs arrêtés alors que les services, eux,
+  # repartaient — et tout le site répondait 502.
+  postgres:
+    image: postgres:16-alpine
+    container_name: labeco-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: labeco
+      POSTGRES_PASSWORD: labeco
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U labeco"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: labeco-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: labeco-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: labeco
+      RABBITMQ_DEFAULT_PASS: labeco
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # console d'administration
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Serveur SMTP de développement : capture les e-mails (liens « mot de passe
+  # oublié ») sans rien envoyer, et les affiche sur http://localhost:8025.
+  # En production, MAIL_HOST pointe vers un vrai serveur SMTP.
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: labeco-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # boîte de réception web
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # --- Services applicatifs : profil « full » --------------------------------
+
+  identity-service:
+    <<: *service-base
+    build:
+      context: ./backend
+      dockerfile: services/identity-service/Dockerfile
+    container_name: labeco-identity
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/labeco_identity
+      # E-mails (« mot de passe oublié », messages de la page Contact) : Mailpit
+      # par défaut, le vrai serveur SMTP en production (voir .env.example).
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      SPRING_MAIL_USERNAME: ${MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: ${MAIL_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-LabEco Maroc <no-reply@labeco.ma>}
+      CONTACT_TO: ${CONTACT_TO:-service-client@labeco.ma}
+      # Adresse de la boutique dans les liens envoyés par e-mail.
+      FRONT_URL: ${SHOP_URL:-http://localhost:8080}
+      # Session de la console, plus courte que celle de la boutique (8 h).
+      JWT_ADMIN_TTL: ${JWT_ADMIN_TTL:-2h}
+    ports:
+      - "8081:8081"
+
+  catalog-service:
+    <<: *service-base
+    build:
+      context: ./backend
+      dockerfile: services/catalog-service/Dockerfile
+    container_name: labeco-catalog
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/labeco_catalog
+      # Noms de services Compose : la résolution DNS interne fait le reste.
+      PRICING_URL: http://pricing-service:8083
+      INVENTORY_URL: http://inventory-service:8084
+      # Assistant IA : reprise de l'environnement de l'hôte. Vide = désactivé,
+      # le front garde alors ses réponses locales.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      pricing-service:
+        condition: service_started
+      inventory-service:
+        condition: service_started
+
+  pricing-service:
+    <<: *service-base
+    build:
+      context: ./backend
+      dockerfile: services/pricing-service/Dockerfile
+    container_name: labeco-pricing
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/labeco_pricing
+    ports:
+      - "8083:8083"
+
+  inventory-service:
+    <<: *service-base
+    build:
+      context: ./backend
+      dockerfile: services/inventory-service/Dockerfile
+    container_name: labeco-inventory
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/labeco_inventory
+    ports:
+      - "8084:8084"
+
+  cart-service:
+    <<: *service-base
+    build:
+      context: ./backend
+      dockerfile: services/cart-service/Dockerfile
+    container_name: labeco-cart
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      # Le panier d'un compte suit l'utilisateur d'après son jeton.
+      JWT_SECRET: *jwt-secret
+      LABECO_ENVIRONMENT: *labeco-environment
+    ports:
+      - "8085:8085"
+    # Seul service sans PostgreSQL : son état vit dans Redis.
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  order-service:
+    <<: *service-base
+    build:
+      context: ./backend
+      dockerfile: services/order-service/Dockerfile
+    container_name: labeco-order
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/labeco_order
+      # Prix de référence revérifiés à chaque commande.
+      CATALOG_URL: http://catalog-service:8082
+    ports:
+      - "8086:8086"
+
+  quote-service:
+    <<: *service-base
+    build:
+      context: ./backend
+      dockerfile: services/quote-service/Dockerfile
+    container_name: labeco-quote
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/labeco_quote
+    ports:
+      - "8087:8087"
+
+  billing-service:
+    <<: *service-base
+    build:
+      context: ./backend
+      dockerfile: services/billing-service/Dockerfile
+    container_name: labeco-billing
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/labeco_billing
+      # Commande à facturer, lue avec le jeton de l'administrateur.
+      ORDER_URL: http://order-service:8086
+    ports:
+      - "8088:8088"
+
+  # --- Front : nginx sert le build et relaie /api ----------------------------
+  frontend:
+    profiles: ["full"]
+    restart: unless-stopped
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: labeco-frontend
+    # Deux sites, deux origines : la boutique et la console d'administration.
+    # Le navigateur isole leurs sessions ; la console peut être fermée au public.
+    ports:
+      - "8080:80"     # boutique
+      - "8090:8090"   # console d'administration
+    environment:
+      # Adresses publiques des deux sites, transmises aux applications par /env.js.
+      SHOP_URL: ${SHOP_URL:-http://localhost:8080}
+      CONSOLE_URL: ${CONSOLE_URL:-http://localhost:8090}
+      # Qui peut ouvrir la console : « all », ou une plage (réseau des bureaux).
+      CONSOLE_ALLOW_FROM: ${CONSOLE_ALLOW_FROM:-all}
+    volumes:
+      # Les 3 045 images VWR (383 Mo) sont montées en lecture seule plutôt
+      # qu'embarquées : servies sur /vwr/images/<famille>.jpg.
+      - ./donnees_vwr/images:/srv/media/images:ro
+    depends_on:
+      catalog-service:
+        condition: service_started
+      # Ordre de démarrage seulement : nginx résout les services à chaque
+      # requête (voir nginx/labeco-common.conf), il ne dépend plus de leur IP.
+      order-service:
+        condition: service_started
+      identity-service:
+        condition: service_started
+      cart-service:
+        condition: service_started
+      billing-service:
+        condition: service_started
+
+volumes:
+  postgres-data:

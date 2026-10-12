@@ -1,0 +1,10 @@
+ma\labeco\pricing\api\PricingController$Price.class
+ma\labeco\pricing\api\PricingController$PriceRequest.class
+ma\labeco\pricing\domain\PriceCalculator$TierPrice.class
+ma\labeco\pricing\domain\DiscountScale.class
+ma\labeco\pricing\domain\DiscountTier.class
+ma\labeco\pricing\api\PricingController$Tier.class
+ma\labeco\pricing\domain\PriceCalculator.class
+ma\labeco\pricing\api\PricingController.class
+ma\labeco\pricing\infrastructure\PriceRepository.class
+ma\labeco\pricing\PricingServiceApplication.class

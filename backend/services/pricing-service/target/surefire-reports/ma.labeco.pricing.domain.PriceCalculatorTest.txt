@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: ma.labeco.pricing.domain.PriceCalculatorTest
+-------------------------------------------------------------------------------
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.088 s -- in ma.labeco.pricing.domain.PriceCalculatorTest

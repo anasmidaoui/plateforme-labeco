@@ -1,0 +1,78 @@
+package ma.labeco.common.security;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+
+/**
+ * Securite des services dont l'API est publique (catalogue, tarifs, stock) et
+ * dont seules les routes d'administration exigent un jeton administrateur.
+ *
+ * <p>Le jeton n'est lu QUE sur ces routes. Le front l'envoie sur tous ses
+ * appels une fois connecte : lu partout, un jeton perime ferait echouer en 401
+ * l'affichage du catalogue lui-meme.
+ */
+public final class AdminRoutes {
+
+    private AdminRoutes() {
+    }
+
+    /**
+     * @param adminPrefix prefixe des routes d'administration, ex. « /api/catalog/admin »
+     */
+    public static SecurityFilterChain publicApiWithAdmin(HttpSecurity http, String adminPrefix) throws Exception {
+        AuthenticationEntryPoint unauthenticated = (request, response, e) ->
+                problem(response, HttpStatus.UNAUTHORIZED, "AUTHENTICATION_REQUIRED",
+                        "Connectez-vous avec un compte administrateur.");
+        AccessDeniedHandler forbidden = (request, response, e) ->
+                problem(response, HttpStatus.FORBIDDEN, "FORBIDDEN",
+                        "Cette action est réservée à l'administration.");
+        DefaultBearerTokenResolver bearer = new DefaultBearerTokenResolver();
+        http
+                // Reprend la configuration CORS de Spring MVC (WebMvcConfigurer du service).
+                .cors(Customizer.withDefaults())
+                .csrf(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(adminPrefix, adminPrefix + "/**").hasRole("ADMIN")
+                        .anyRequest().permitAll())
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(unauthenticated)
+                        .accessDeniedHandler(forbidden))
+                .oauth2ResourceServer(server -> server
+                        .authenticationEntryPoint(unauthenticated)
+                        .accessDeniedHandler(forbidden)
+                        .bearerTokenResolver(request -> isAdmin(request, adminPrefix) ? bearer.resolve(request) : null)
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(JwtKeys.authenticationConverter())));
+        return http.build();
+    }
+
+    static boolean isAdmin(HttpServletRequest request, String adminPrefix) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        return path.equals(adminPrefix) || path.startsWith(adminPrefix + "/");
+    }
+
+    /** Meme forme que les refus metier (ProblemDetail) : le front lit detail partout pareil. */
+    public static void problem(HttpServletResponse response, HttpStatus status, String code, String detail)
+            throws IOException {
+        response.setStatus(status.value());
+        if (status == HttpStatus.UNAUTHORIZED) {
+            response.setHeader("WWW-Authenticate", "Bearer");
+        }
+        response.setContentType("application/problem+json");
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write("{\"status\":%d,\"code\":\"%s\",\"detail\":\"%s\"}"
+                .formatted(status.value(), code, detail));
+    }
+}

@@ -1,0 +1,33 @@
+﻿rubrique,rang,nom,id_categorie,niveau,chemin,url
+Produits pour les sciences de la vie,1,Sérums,8116937,3,Produits > Produits pour les sciences de la vie > Biologie cellulaire,https://www.vwr.com/fr/fr/category/8116937/srums-srum
+Produits pour les sciences de la vie,2,Compléments alimentaires et antibiotiques,21442165,3,Produits > Produits pour les sciences de la vie > Biologie cellulaire,https://www.vwr.com/fr/fr/category/21442165/supplments-et-additifs-pour-culture-cellulaire
+Produits pour les sciences de la vie,3,"Cytokines, Facteurs de Croissance et Inhibiteurs",3617120,3,Produits > Produits pour les sciences de la vie > Biologie cellulaire,https://www.vwr.com/fr/fr/category/3617120/proteins-and-peptides
+Produits pour les sciences de la vie,4,Anticorps,3617058,3,Produits > Produits pour les sciences de la vie > Biologie cellulaire,https://www.vwr.com/fr/fr/category/3617058/anticorps
+Mobilier de laboratoire,1,Plans de travail,589216,2,Produits > Mobilier de laboratoire,https://www.vwr.com/fr/fr/category/589216/tables
+Mobilier de laboratoire,2,Bancs pour vestiaires,3617406,2,Produits > Mobilier de laboratoire,https://www.vwr.com/fr/fr/category/3617406/bancs-pour-vestiaires
+Mobilier de laboratoire,3,Étagères,588945,2,Produits > Mobilier de laboratoire,https://www.vwr.com/fr/fr/category/588945/tagres
+Mobilier de laboratoire,4,Étagères et Racks pour vestiaires,3617408,2,Produits > Mobilier de laboratoire,https://www.vwr.com/fr/fr/category/3617408/portemanteaux
+Consommables de laboratoire,1,Tubes de culture,575283,3,Produits > Consommables de laboratoire > Verrerie,https://www.vwr.com/fr/fr/category/575283/tubes-de-culture
+Consommables de laboratoire,2,Fioles,578226,3,Produits > Consommables de laboratoire > Verrerie,https://www.vwr.com/fr/fr/category/578226/fioles
+Consommables de laboratoire,3,Eprouvettes graduées,18496714,3,Produits > Consommables de laboratoire > Verrerie,https://www.vwr.com/fr/fr/category/18496714/prouvettes-gradues
+Consommables de laboratoire,4,Béchers,542760,3,Produits > Consommables de laboratoire > Verrerie,https://www.vwr.com/fr/fr/category/542760/bchers
+Équipements et Instruments,1,Autoclaves et Stérilisateurs,13463277,2,Produits > Équipements et Instruments,https://www.vwr.com/fr/fr/category/13463277/autoclaves
+Équipements et Instruments,2,Balances de laboratoire,581470,3,Produits > Équipements et Instruments > Balances,https://www.vwr.com/fr/fr/category/581470/balances
+Équipements et Instruments,3,Balances d'humidité,21273269,3,Produits > Équipements et Instruments > Balances,https://www.vwr.com/fr/fr/category/21273269/analyseurs-dhumidit
+Équipements et Instruments,4,Mini-centrifugeuses,583615,3,Produits > Équipements et Instruments > Centrifugeuses,https://www.vwr.com/fr/fr/category/583615/microcentrifugeuses
+Chromatographie,1,Filtres-seringue,555475,3,Produits > Chromatographie > Préparation des échantillons,https://www.vwr.com/fr/fr/category/555475/filtres-seringue
+Chromatographie,2,Plaques d'extraction de phase pour échantillons,9801010,3,Produits > Chromatographie > Préparation des échantillons,https://www.vwr.com/fr/fr/category/9801010/plaques-dextraction-pour-phase-solide
+Chromatographie,3,Extracteurs automatiques,587831,3,Produits > Chromatographie > Préparation des échantillons,https://www.vwr.com/fr/fr/category/587831/extracteurs-automatiques
+Chromatographie,4,Colonnes de préparation des échantillons,549309,3,Produits > Chromatographie > Préparation des échantillons,https://www.vwr.com/fr/fr/category/549309/colonnes-pour-chromatographie
+Santé,1,Tests de dépistage de drogues,553135,3,Produits > Santé > Chimie clinique,https://www.vwr.com/fr/fr/category/553135/tests-pour-le-dpistage-de-drogue
+Santé,2,Tests sérologiques,566094,3,Produits > Santé > Chimie clinique,https://www.vwr.com/fr/fr/category/566094/pipettes-srologiques
+Santé,3,Chimie et Immunoessai,3617266,3,Produits > Santé > Chimie clinique,https://www.vwr.com/fr/fr/category/3617266/tests-immunologiques
+Santé,4,Bioprocédés en amont,45057626,3,Produits > Santé > Collecte et Transport des prélèvements de tissus et de sang,https://www.vwr.com/fr/fr/category/45057626/prlvementprparation-dchantillons-durine
+"Environnement contrôlés, Sécurité & EPI",1,Gants et Protection des mains,14433167,2,"Produits > Environnement contrôlés, Sécurité & EPI",https://www.vwr.com/fr/fr/category/14433167/Gloves
+"Environnement contrôlés, Sécurité & EPI",2,Vêtements à usage unique,548450,3,"Produits > Environnement contrôlés, Sécurité & EPI > Protection individuelle & Produits",https://www.vwr.com/fr/fr/category/548450/vtements--usage-unique
+"Environnement contrôlés, Sécurité & EPI",3,Tenue de travail,32956685,3,"Produits > Environnement contrôlés, Sécurité & EPI > Protection individuelle & Produits",https://www.vwr.com/fr/fr/category/32956685/tenue-de-travail
+"Environnement contrôlés, Sécurité & EPI",4,Chaussures,569568,3,"Produits > Environnement contrôlés, Sécurité & EPI > Protection individuelle & Produits",https://www.vwr.com/fr/fr/category/569568/chaussures-et-bottes
+Gestion des fluides,1,Pompes à seringues,3617480,3,Produits > Gestion des fluides > Pompes de manutention de fluides,https://www.vwr.com/fr/fr/category/3617480/pousse-seringues
+Gestion des fluides,2,Pompes centrifuges,38667641,3,Produits > Gestion des fluides > Pompes de manutention de fluides,https://www.vwr.com/fr/fr/category/38667641/pompes-centrifuges
+Gestion des fluides,3,Pompes à membrane,38668093,3,Produits > Gestion des fluides > Pompes de manutention de fluides,https://www.vwr.com/fr/fr/category/38668093/pompes--membrane
+Gestion des fluides,4,Pompes de transfert/fûts,594395,3,Produits > Gestion des fluides > Pompes de manutention de fluides,https://www.vwr.com/fr/fr/category/594395/pompes-pour-conteneurtransfert

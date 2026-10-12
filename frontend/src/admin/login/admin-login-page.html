@@ -1,0 +1,50 @@
+<div class="min-h-screen bg-inverse-surface flex items-center justify-center px-gutter py-space-xl">
+  <main class="w-full max-w-md bg-surface-container-lowest rounded-xl shadow-2xl p-space-lg md:p-space-xl">
+    <div class="flex items-center gap-space-sm mb-space-lg">
+      <img src="assets/img/logo-labeco-mark.png" alt="LabEco" class="h-10 w-auto object-contain">
+      <div class="flex flex-col leading-tight">
+        <span class="font-headline-sm text-headline-sm font-bold text-on-surface">Console LabEco</span>
+        <span class="font-code-sm text-code-sm text-outline uppercase tracking-widest">Personnel uniquement</span>
+      </div>
+    </div>
+
+    <h1 class="font-headline-md text-headline-md text-on-surface font-bold mb-space-xs">Connexion</h1>
+    <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+      Réservée aux comptes d'administration. Par sécurité, la session dure 2 heures.
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="flex flex-col gap-space-md">
+      <label class="flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">E-mail</span>
+        <input id="email" type="email" formControlName="email" autocomplete="username"
+               class="h-11 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">Mot de passe</span>
+        <input id="password" type="password" formControlName="password" autocomplete="current-password"
+               class="h-11 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+      </label>
+
+      @if (error(); as message) {
+        <p class="p-space-sm rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm" role="alert">{{ message }}</p>
+      }
+
+      <button type="submit" [disabled]="loading()"
+              class="h-11 inline-flex items-center justify-center gap-space-xs bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-lg text-label-lg font-semibold transition-colors disabled:opacity-60">
+        <span class="material-symbols-outlined text-[18px]">login</span>
+        <span>{{ loading() ? 'Connexion…' : 'Se connecter' }}</span>
+      </button>
+    </form>
+
+    <button type="button" (click)="useDemo()"
+            class="w-full mt-space-md p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg text-left transition-colors">
+      <span class="block font-label-md text-label-md text-on-surface font-semibold">Administrateur de démonstration</span>
+      <span class="block font-code-sm text-code-sm text-outline">admin&#64;labeco.ma · mot de passe : labeco</span>
+    </button>
+
+    <div class="mt-space-lg pt-space-md border-t border-surface-container-high flex flex-wrap justify-between gap-space-sm font-body-sm text-body-sm">
+      <a [href]="shopUrl + '/mot-de-passe-oublie'" class="text-primary hover:underline">Mot de passe oublié ?</a>
+      <a [href]="shopUrl" class="text-on-surface-variant hover:underline">Aller sur la boutique</a>
+    </div>
+  </main>
+</div>

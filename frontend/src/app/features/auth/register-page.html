@@ -1,0 +1,206 @@
+<div class="max-w-7xl mx-auto px-gutter w-full py-space-lg">
+  <div class="flex flex-wrap items-center gap-space-sm font-code-sm text-code-sm text-outline mb-space-md">
+    <span>Portail d'agrément</span>
+    <span>/</span>
+    <span class="text-on-surface">Formulaire d'ouverture B2B</span>
+    <span class="ml-auto inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-500/10 text-emerald-700 rounded font-semibold">
+      <span class="material-symbols-outlined text-[14px]">verified</span>
+      Validation réglementaire DMP &amp; CNDP
+    </span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+    <!-- Présentation -->
+    <aside class="lg:col-span-4 flex flex-col gap-space-md">
+      <div class="bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden">
+        <img src="assets/img/modern-moroccan-automated-biological-laboratory-cleanroom-29.jpg"
+             alt="Laboratoire de biologie automatisé moderne au Maroc en salle blanche."
+             class="w-full h-36 object-cover opacity-90">
+        <div class="p-space-md">
+          <h1 class="font-headline-md text-headline-md text-surface-container-lowest font-bold tracking-tight mb-space-sm">
+            Rejoignez le réseau LabEco Maroc
+          </h1>
+          <p class="font-body-sm text-body-sm text-outline-variant">
+            L'écosystème d'approvisionnement réactif dédié aux structures scientifiques, médicales et hospitalières du Royaume.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-md">
+        <h2 class="font-label-md text-label-md text-outline uppercase tracking-wider">Ce que débloque votre compte</h2>
+        @for (perk of [
+          { icon: 'percent', title: 'Tarifs négociés', text: 'Grilles dégressives et conventions cadres annuelles.' },
+          { icon: 'receipt_long', title: 'Paiement 30 jours', text: 'Bons de commande administratifs acceptés.' },
+          { icon: 'inventory', title: 'Historique documentaire', text: 'FDS et CoA archivés par lot et par commande.' },
+          { icon: 'schedule', title: 'Devis sous 2 heures', text: 'Traitement prioritaire par un ingénieur dédié.' }
+        ]; track perk.title) {
+          <div class="flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-[20px] text-tertiary shrink-0">{{ perk.icon }}</span>
+            <div>
+              <div class="font-label-lg text-label-lg text-on-surface font-semibold">{{ perk.title }}</div>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">{{ perk.text }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </aside>
+
+    <!-- Formulaire -->
+    <div class="lg:col-span-8">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md md:p-space-lg flex flex-col gap-space-lg">
+        <!-- Progression -->
+        <div class="flex items-center gap-space-sm">
+          @for (label of ['Établissement', 'Interlocuteur & accès']; track label; let i = $index) {
+            <div class="flex-1 flex items-center gap-space-sm">
+              <span class="w-8 h-8 rounded-full flex items-center justify-center font-label-md text-label-md font-bold shrink-0"
+                    [class]="step() > i + 1 ? 'bg-emerald-500/15 text-emerald-700' : step() === i + 1 ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-outline'">
+                @if (step() > i + 1) { <span class="material-symbols-outlined text-[18px]">check</span> } @else { 0{{ i + 1 }} }
+              </span>
+              <span class="font-label-md text-label-md" [class]="step() === i + 1 ? 'text-on-surface font-semibold' : 'text-outline'">{{ label }}</span>
+              @if (i === 0) { <span class="flex-1 h-px bg-surface-container-high"></span> }
+            </div>
+          }
+        </div>
+
+        @if (step() === 1) {
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+            <div class="sm:col-span-2 flex flex-col gap-1">
+              <label for="company" class="font-label-md text-label-md text-on-surface">Raison sociale de l'établissement *</label>
+              <input id="company" type="text" formControlName="company" placeholder="Laboratoire Al Madina Analyses"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.company.touched && form.controls.company.invalid) {
+                <span class="font-body-sm text-body-sm text-error">La raison sociale est obligatoire.</span>
+              }
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="ice" class="font-label-md text-label-md text-on-surface">Numéro ICE (15 chiffres) *</label>
+              <input id="ice" type="text" inputmode="numeric" formControlName="ice" placeholder="001842697000054"
+                     class="h-10 px-3 bg-surface-container-low rounded font-code-md text-code-md outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.ice.touched && form.controls.ice.invalid) {
+                <span class="font-body-sm text-body-sm text-error">L'ICE doit comporter exactement 15 chiffres.</span>
+              }
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="laboratoryType" class="font-label-md text-label-md text-on-surface">Type de structure *</label>
+              <select id="laboratoryType" formControlName="laboratoryType"
+                      class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                @for (type of laboratoryTypes; track type) { <option [value]="type">{{ type }}</option> }
+              </select>
+            </div>
+            <div class="sm:col-span-2 flex flex-col gap-1">
+              <label for="address" class="font-label-md text-label-md text-on-surface">Adresse du site principal *</label>
+              <input id="address" type="text" formControlName="address"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.address.touched && form.controls.address.invalid) {
+                <span class="font-body-sm text-body-sm text-error">Champ obligatoire.</span>
+              }
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="city" class="font-label-md text-label-md text-on-surface">Ville *</label>
+              <input id="city" type="text" formControlName="city"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="postalCode" class="font-label-md text-label-md text-on-surface">Code postal *</label>
+              <input id="postalCode" type="text" inputmode="numeric" formControlName="postalCode" placeholder="20250"
+                     class="h-10 px-3 bg-surface-container-low rounded font-code-md text-code-md outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.postalCode.touched && form.controls.postalCode.invalid) {
+                <span class="font-body-sm text-body-sm text-error">Code postal à 5 chiffres.</span>
+              }
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" (click)="nextStep()"
+                    class="px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold flex items-center gap-space-xs transition-colors">
+              <span>Étape suivante</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </button>
+          </div>
+        } @else {
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+            <div class="flex flex-col gap-1">
+              <label for="firstName" class="font-label-md text-label-md text-on-surface">Prénom *</label>
+              <input id="firstName" type="text" formControlName="firstName"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="lastName" class="font-label-md text-label-md text-on-surface">Nom *</label>
+              <input id="lastName" type="text" formControlName="lastName"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            </div>
+            <div class="sm:col-span-2 flex flex-col gap-1">
+              <label for="role" class="font-label-md text-label-md text-on-surface">Fonction dans l'établissement *</label>
+              <input id="role" type="text" formControlName="role" placeholder="Responsable qualité, biologiste, acheteur…"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="regEmail" class="font-label-md text-label-md text-on-surface">E-mail professionnel *</label>
+              <input id="regEmail" type="email" formControlName="email" autocomplete="username"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.email.touched && form.controls.email.invalid) {
+                <span class="font-body-sm text-body-sm text-error">Adresse e-mail invalide.</span>
+              }
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="regPhone" class="font-label-md text-label-md text-on-surface">Téléphone direct *</label>
+              <input id="regPhone" type="tel" formControlName="phone" placeholder="+212 6 00 00 00 00"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            </div>
+            <div class="sm:col-span-2 flex flex-col gap-1">
+              <label for="regPassword" class="font-label-md text-label-md text-on-surface">Mot de passe (8 caractères minimum) *</label>
+              <input id="regPassword" type="password" formControlName="password" autocomplete="new-password"
+                     class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @if (form.controls.password.touched && form.controls.password.invalid) {
+                <span class="font-body-sm text-body-sm text-error">Le mot de passe doit contenir au moins 8 caractères.</span>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-space-sm">
+            <label class="flex items-start gap-space-sm cursor-pointer">
+              <input type="checkbox" formControlName="acceptsTerms" class="mt-0.5 w-4 h-4 rounded accent-primary">
+              <span class="font-body-sm text-body-sm text-on-surface">
+                J'accepte les <a routerLink="/cgv" target="_blank" class="text-primary underline">conditions générales B2B</a> et le
+                <a routerLink="/confidentialite" target="_blank" class="text-primary underline">traitement de mes données</a>
+                conformément à la loi 09-08 (CNDP). *
+              </span>
+            </label>
+            @if (form.controls.acceptsTerms.touched && form.controls.acceptsTerms.invalid) {
+              <span class="font-body-sm text-body-sm text-error">Vous devez accepter les conditions pour créer le compte.</span>
+            }
+            <label class="flex items-start gap-space-sm cursor-pointer">
+              <input type="checkbox" formControlName="wantsNewsletter" class="mt-0.5 w-4 h-4 rounded accent-primary">
+              <span class="font-body-sm text-body-sm text-on-surface-variant">
+                Je souhaite recevoir la veille scientifique mensuelle et les alertes de sécurité réactifs.
+              </span>
+            </label>
+          </div>
+
+          @if (error()) {
+            <div class="flex items-start gap-space-sm p-space-sm bg-error-container text-on-error-container rounded-lg">
+              <span class="material-symbols-outlined text-[18px] shrink-0">error</span>
+              <span class="font-body-sm text-body-sm">{{ error() }}</span>
+            </div>
+          }
+
+          <div class="flex flex-wrap justify-between gap-space-sm">
+            <button type="button" (click)="step.set(1)"
+                    class="px-6 py-3 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-lg text-label-lg font-semibold flex items-center gap-space-xs transition-colors">
+              <span class="material-symbols-outlined text-[18px]">arrow_back</span><span>Retour</span>
+            </button>
+            <button type="submit"
+                    class="px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold flex items-center gap-space-xs transition-colors">
+              <span class="material-symbols-outlined text-[18px]">badge</span>
+              <span>Créer le compte laboratoire pro</span>
+            </button>
+          </div>
+        }
+
+        <p class="font-body-sm text-body-sm text-on-surface-variant text-center pt-space-sm border-t border-surface-container-high">
+          Vous avez déjà un compte ?
+          <a routerLink="/connexion" class="text-primary font-semibold hover:underline">Se connecter</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>

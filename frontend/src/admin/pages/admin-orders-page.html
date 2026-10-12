@@ -1,0 +1,203 @@
+<div class="p-gutter flex flex-col gap-space-lg">
+  <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+    <div>
+      <div class="flex items-center gap-space-sm font-code-sm text-code-sm text-tertiary uppercase tracking-wider mb-1">
+        <span class="material-symbols-outlined text-[15px]">local_shipping</span>
+        <span>Hub logistique central • flotte contrôlée ISO 13485 / ADR</span>
+      </div>
+      <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">
+        Gestion des commandes &amp; logistique ADR
+      </h1>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs max-w-3xl">
+        Supervision des expéditions bio-pharmaceutiques, réactifs classifiés et traçabilité cryogénique.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-space-md">
+      <div class="flex items-center gap-space-xs">
+        <span class="material-symbols-outlined text-[20px] text-tertiary">severe_cold</span>
+        <div>
+          <div class="font-code-sm text-code-sm text-outline uppercase tracking-wider">Sondes T° actives</div>
+          <div class="font-label-lg text-label-lg text-on-surface font-bold">32 / 32 OK</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-space-xs">
+        <span class="material-symbols-outlined text-[20px] text-amber-600">warning</span>
+        <div>
+          <div class="font-code-sm text-code-sm text-outline uppercase tracking-wider">ADR dangereux</div>
+          <div class="font-label-lg text-label-lg text-on-surface font-bold">11 lots cl. 3/8</div>
+        </div>
+      </div>
+      <button type="button"
+              class="inline-flex items-center gap-space-xs px-4 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors">
+        <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+        <span>Exporter le manifeste</span>
+      </button>
+    </div>
+  </header>
+
+  @if (actionError(); as message) {
+    <div role="alert" class="flex items-center gap-space-sm px-space-md py-3 rounded-lg bg-red-500/10 text-red-700 font-body-sm text-body-sm">
+      <span class="material-symbols-outlined text-[20px]">warning</span>
+      <span class="flex-1">{{ message }}</span>
+      <button type="button" (click)="actionError.set(null)" aria-label="Fermer" class="p-1 rounded hover:bg-red-500/10">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+  }
+
+  <!-- Onglets de statut -->
+  <div class="flex flex-wrap items-center gap-space-sm">
+    @for (tab of tabs(); track tab.id) {
+      <button type="button" (click)="filter.set(tab.id)"
+              class="inline-flex items-center gap-space-xs px-3 py-2 rounded-lg font-label-md text-label-md transition-colors"
+              [class]="filter() === tab.id ? 'bg-primary text-on-primary font-semibold' : 'bg-surface-container-lowest ring-1 ring-outline-variant text-on-surface-variant hover:text-primary'">
+        <span>{{ tab.label }}</span>
+        <span class="px-1.5 py-0.5 rounded font-code-sm text-code-sm"
+              [class]="filter() === tab.id ? 'bg-on-primary/20' : 'bg-surface-container-high'">{{ tab.count }}</span>
+      </button>
+    }
+  </div>
+
+  <!-- Recherche -->
+  <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-wrap items-center gap-space-md">
+    <div class="relative flex-1 min-w-[240px]">
+      <span class="material-symbols-outlined text-[20px] absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+      <input type="search" [ngModel]="query()" (ngModelChange)="setQuery($event)"
+             placeholder="N° de commande, client ou référence produit" aria-label="Rechercher une commande"
+             class="w-full h-10 pl-10 pr-3 bg-surface-container-low font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+    </div>
+    <div class="flex items-center gap-space-md font-body-sm text-body-sm text-on-surface-variant">
+      <span><strong class="text-on-surface">{{ totals().count }}</strong> commandes</span>
+      <span class="text-outline">•</span>
+      <span>Total <strong class="font-code-md text-code-md text-on-surface">{{ totals().ht | dh: 'entier' }} DH HT</strong></span>
+    </div>
+  </div>
+
+  <!-- Tableau -->
+  <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left min-w-[860px]">
+        <thead class="bg-surface-container-low">
+          <tr>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Commande</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Client</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Règlement</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Statut</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Montant HT</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of filtered(); track order.id) {
+            <tr class="border-t border-surface-container-low hover:bg-surface-container-low/60 transition-colors">
+              <td class="px-space-md py-3">
+                <button type="button" (click)="toggle(order.id)" class="text-left">
+                  <span class="block font-code-md text-code-md text-primary font-semibold">{{ order.reference }}</span>
+                  <span class="block font-body-sm text-body-sm text-outline">{{ order.date }} · {{ order.lines.length }} ligne(s)</span>
+                </button>
+              </td>
+              <td class="px-space-md py-3">
+                <span class="block font-body-sm text-body-sm text-on-surface">{{ order.customerCompany }}</span>
+                <span class="block font-body-sm text-body-sm text-outline">{{ order.customerName }}</span>
+              </td>
+              <td class="px-space-md py-3 font-body-sm text-body-sm text-on-surface-variant">{{ paymentLabels[order.paymentMethod] }}</td>
+              <td class="px-space-md py-3">
+                <span class="px-2 py-0.5 font-label-md text-label-md rounded" [class]="palette(order.status)">{{ orderLabels[order.status] }}</span>
+              </td>
+              <td class="px-space-md py-3 font-code-md text-code-md text-right">{{ order.totalHt | dh: 'entier' }} DH</td>
+              <td class="px-space-md py-3">
+                <div class="flex items-center justify-end gap-1">
+                  @if (order.status !== 'livree' && order.status !== 'annulee') {
+                    <button type="button" (click)="advance(order)" title="Faire avancer le statut"
+                            class="p-1.5 rounded text-primary hover:bg-surface-container transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    </button>
+                    <button type="button" (click)="cancel(order)" title="Annuler la commande"
+                            class="p-1.5 rounded text-outline hover:text-error hover:bg-surface-container transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">cancel</span>
+                    </button>
+                  }
+                  @if (billing.byOrder().get(order.id); as invoice) {
+                    <a [routerLink]="['/facture', invoice.id]" [title]="'Facture ' + invoice.number"
+                       class="p-1.5 rounded text-emerald-700 hover:bg-surface-container transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+                    </a>
+                  } @else if (canInvoice(order)) {
+                    <button type="button" (click)="issueInvoice(order)" [disabled]="invoicing().has(order.id)"
+                            title="Émettre la facture"
+                            class="inline-flex items-center gap-1 px-2 py-1 rounded font-label-md text-label-md text-primary ring-1 ring-primary/30 hover:bg-surface-container transition-colors disabled:opacity-60">
+                      <span class="material-symbols-outlined text-[16px]">request_quote</span>
+                      <span>Facturer</span>
+                    </button>
+                  }
+                  <button type="button" (click)="toggle(order.id)" [title]="expanded() === order.id ? 'Replier' : 'Voir le détail'"
+                          class="p-1.5 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">{{ expanded() === order.id ? 'expand_less' : 'expand_more' }}</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            @if (expanded() === order.id) {
+              <tr class="bg-surface-container-low">
+                <td colspan="6" class="px-space-md py-space-md">
+                  <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
+                    <div class="lg:col-span-2">
+                      <h3 class="font-label-md text-label-md text-outline uppercase tracking-wider mb-space-xs">Lignes de commande</h3>
+                      <table class="w-full text-left">
+                        <tbody>
+                          @for (line of order.lines; track line.ref) {
+                            <tr class="border-b border-surface-container-high last:border-0">
+                              <td class="py-1.5 font-code-md text-code-md text-on-surface-variant">{{ line.ref }}</td>
+                              <td class="py-1.5 font-body-sm text-body-sm text-on-surface">{{ line.name }}</td>
+                              <td class="py-1.5 font-code-sm text-code-sm text-outline">{{ line.lot ? 'lot ' + line.lot : '—' }}</td>
+                              <td class="py-1.5 font-code-md text-code-md text-center">× {{ line.quantity }}</td>
+                              <td class="py-1.5 font-code-md text-code-md text-right">{{ line.unitPrice * line.quantity | dh: 'exact' }} DH</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="flex flex-col gap-space-sm">
+                      <div>
+                        <h3 class="font-label-md text-label-md text-outline uppercase tracking-wider">Livraison</h3>
+                        <p class="font-body-sm text-body-sm text-on-surface">{{ order.deliveryAddress }}</p>
+                      </div>
+                      @if (order.tracking) {
+                        <div>
+                          <h3 class="font-label-md text-label-md text-outline uppercase tracking-wider">Suivi transporteur</h3>
+                          <p class="font-code-md text-code-md text-primary">{{ order.tracking }}</p>
+                        </div>
+                      }
+                      @if (order.expectedDelivery) {
+                        <div>
+                          <h3 class="font-label-md text-label-md text-outline uppercase tracking-wider">Livraison prévue</h3>
+                          <p class="font-body-sm text-body-sm text-on-surface">{{ order.expectedDelivery }}</p>
+                        </div>
+                      }
+                      @if (billing.byOrder().get(order.id); as invoice) {
+                        <div>
+                          <h3 class="font-label-md text-label-md text-outline uppercase tracking-wider">Facture</h3>
+                          <a [routerLink]="['/facture', invoice.id]" class="font-code-md text-code-md text-primary hover:underline">{{ invoice.number }}</a>
+                        </div>
+                      }
+                      <div>
+                        <h3 class="font-label-md text-label-md text-outline uppercase tracking-wider">Total TTC</h3>
+                        <p class="font-headline-sm text-headline-sm text-primary font-bold">{{ order.totalTtc | dh: 'exact' }} DH</p>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td colspan="6" class="px-space-md py-space-xl text-center font-body-md text-body-md text-on-surface-variant">
+                Aucune commande ne correspond à ce filtre.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

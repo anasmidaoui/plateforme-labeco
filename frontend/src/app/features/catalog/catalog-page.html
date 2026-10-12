@@ -1,0 +1,255 @@
+<div class="max-w-7xl mx-auto px-gutter w-full py-space-lg">
+  <!-- Fil d'Ariane + titre de division -->
+  <nav class="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant mb-space-md" aria-label="Fil d'Ariane">
+    <a routerLink="/" class="hover:text-primary transition-colors">Accueil</a>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <span class="text-on-surface font-semibold">{{ currentCategory()?.name ?? 'Catalogue produits' }}</span>
+  </nav>
+
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md mb-space-lg">
+    <div class="max-w-3xl">
+      <span class="inline-block px-2 py-0.5 bg-secondary-container text-on-secondary-container font-code-sm text-code-sm rounded mb-space-sm font-semibold">
+        ISO 8655 · ISO 17025 COMPLIANT
+      </span>
+      <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight mb-space-sm">
+        {{ currentCategory()?.name ?? 'Catalogue complet LabEco' }}
+      </h1>
+      <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+        {{ currentCategory()?.description ?? "L'ensemble des références LabEco Maroc : réactifs, consommables, verrerie, équipements et mobilier technique, livrés avec leur documentation réglementaire." }}
+      </p>
+    </div>
+    <div class="flex items-center gap-space-sm shrink-0">
+      <span class="material-symbols-outlined text-[20px] text-primary">inventory_2</span>
+      <div>
+        <div class="font-headline-md text-headline-md text-on-surface font-bold">{{ results().length }}</div>
+        <div class="font-code-sm text-code-sm text-outline uppercase tracking-wider">Références vérifiées</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtres actifs -->
+  @if (activeChips().length) {
+    <div class="flex flex-wrap items-center gap-space-sm mb-space-md">
+      <span class="font-label-md text-label-md text-outline uppercase tracking-wider">Filtres actifs :</span>
+      @for (chip of activeChips(); track chip.label) {
+        <button type="button" (click)="chip.clear()"
+                class="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-container-high text-on-surface font-label-md text-label-md rounded hover:bg-surface-container-highest transition-colors">
+          <span>{{ chip.label }}</span>
+          <span class="material-symbols-outlined text-[14px]">close</span>
+        </button>
+      }
+      <button type="button" (click)="resetFilters()"
+              class="font-label-md text-label-md text-primary hover:text-primary-container underline transition-colors">
+        Effacer tous les filtres
+      </button>
+    </div>
+  }
+
+  <div class="flex flex-col lg:flex-row gap-space-lg">
+    <!-- Panneau de filtres -->
+    <button type="button" (click)="filtersOpen.set(true)"
+            class="lg:hidden inline-flex items-center justify-center gap-space-xs w-full py-2.5 bg-surface-container-lowest ring-1 ring-outline-variant text-primary rounded-lg font-label-lg text-label-lg font-semibold">
+      <span class="material-symbols-outlined text-[18px]">tune</span>
+      <span>Filtrer ({{ activeChips().length }})</span>
+    </button>
+
+    @if (filtersOpen()) {
+      <button type="button" (click)="filtersOpen.set(false)" aria-label="Fermer les filtres"
+              class="fixed inset-0 bg-inverse-surface/50 z-40 lg:hidden"></button>
+    }
+
+    <aside [class]="filtersOpen()
+             ? 'fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] overflow-y-auto lg:static lg:w-72 lg:shrink-0'
+             : 'hidden lg:block lg:w-72 lg:shrink-0'">
+      <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-lg h-full">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-[20px] text-primary">tune</span>
+            <span class="font-headline-sm text-headline-sm text-on-surface font-bold">Filtres spécifications</span>
+          </div>
+          <div class="flex items-center gap-space-sm">
+            <button type="button" (click)="resetFilters()" class="font-label-md text-label-md text-primary hover:underline">Rétablir</button>
+            <button type="button" (click)="filtersOpen.set(false)" class="lg:hidden p-1 text-outline" aria-label="Fermer">
+              <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Catégories -->
+        <div class="flex flex-col gap-space-sm">
+          <span class="font-label-md text-label-md uppercase tracking-wider text-outline">Catégories produit</span>
+          <div class="flex flex-col gap-1.5">
+            @for (facet of categoryFacets(); track facet.id) {
+              <label class="flex items-center gap-space-sm cursor-pointer group">
+                <input type="checkbox" [checked]="filters().categoryIds.includes(facet.id)"
+                       (change)="toggleCategory(facet.id)"
+                       class="w-4 h-4 rounded accent-primary">
+                <span class="flex-1 font-body-sm text-body-sm text-on-surface group-hover:text-primary transition-colors">{{ facet.name }}</span>
+                <span class="font-code-sm text-code-sm text-outline">{{ facet.count }}</span>
+              </label>
+            }
+          </div>
+        </div>
+
+        <!-- Disponibilité -->
+        <div class="flex flex-col gap-space-sm pt-space-sm border-t border-surface-container-low">
+          <span class="font-label-md text-label-md uppercase tracking-wider text-outline">Disponibilité Casablanca</span>
+          <label class="flex items-center gap-space-sm cursor-pointer group">
+            <input type="checkbox" [checked]="filters().stockOnly" (change)="patch({ stockOnly: !filters().stockOnly })"
+                   class="w-4 h-4 rounded accent-primary">
+            <span class="flex-1 font-body-sm text-body-sm text-on-surface group-hover:text-primary transition-colors">Stock immédiat</span>
+            <span class="font-code-sm text-code-sm text-outline">{{ availabilityFacets().inStock }}</span>
+          </label>
+          <div class="flex items-center gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+            <span class="w-4 h-4"></span>
+            <span class="flex-1">Sur commande (5-7 j)</span>
+            <span class="font-code-sm text-code-sm text-outline">{{ availabilityFacets().onOrder }}</span>
+          </div>
+          <div class="flex items-center gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+            <span class="w-4 h-4"></span>
+            <span class="flex-1">Réapprovisionnement</span>
+            <span class="font-code-sm text-code-sm text-outline">{{ availabilityFacets().low }}</span>
+          </div>
+        </div>
+
+        <!-- Prix -->
+        <div class="flex flex-col gap-space-sm pt-space-sm border-t border-surface-container-low">
+          <span class="font-label-md text-label-md uppercase tracking-wider text-outline">Prix unitaire (DH HT)</span>
+          <div class="flex items-center gap-space-sm">
+            <input type="number" min="0" [ngModel]="filters().minPrice" (ngModelChange)="patch({ minPrice: $event === null || $event === '' ? null : +$event })"
+                   [placeholder]="priceBounds().min | dh" aria-label="Prix minimum"
+                   class="w-full h-9 px-2 bg-surface-container-low font-code-md text-code-md rounded outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            <span class="font-body-sm text-body-sm text-outline shrink-0">à</span>
+            <input type="number" min="0" [ngModel]="filters().maxPrice" (ngModelChange)="patch({ maxPrice: $event === null || $event === '' ? null : +$event })"
+                   [placeholder]="priceBounds().max | dh" aria-label="Prix maximum"
+                   class="w-full h-9 px-2 bg-surface-container-low font-code-md text-code-md rounded outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+          </div>
+        </div>
+
+        <!-- Mentions de danger -->
+        <div class="flex flex-col gap-space-sm pt-space-sm border-t border-surface-container-low">
+          <span class="font-label-md text-label-md uppercase tracking-wider text-outline">Classes de danger</span>
+          <div class="flex flex-wrap gap-1.5">
+            @for (hazard of ['inflammable', 'toxique', 'corrosif', 'irritant']; track hazard) {
+              <button type="button" (click)="toggleHazard($any(hazard))"
+                      class="px-2.5 py-1 font-label-md text-label-md rounded ring-1 transition-colors"
+                      [class]="filters().hazards.includes($any(hazard))
+                        ? 'bg-primary text-on-primary ring-primary'
+                        : 'bg-surface-container-low text-on-surface-variant ring-outline-variant hover:ring-primary'">
+                {{ hazard }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Fabricants -->
+        <div class="flex flex-col gap-space-sm pt-space-sm border-t border-surface-container-low">
+          <span class="font-label-md text-label-md uppercase tracking-wider text-outline">Fabricants certifiés</span>
+          <div class="relative">
+            <span class="material-symbols-outlined text-[16px] absolute left-2 top-1/2 -translate-y-1/2 text-outline">search</span>
+            <input type="search" [ngModel]="brandQuery()" (ngModelChange)="brandQuery.set($event)"
+                   placeholder="Filtrer les marques" aria-label="Filtrer les marques"
+                   class="w-full h-9 pl-8 pr-2 bg-surface-container-low font-body-sm text-body-sm rounded outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+          </div>
+          <div class="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
+            @for (facet of brandFacets(); track facet.brand) {
+              <label class="flex items-center gap-space-sm cursor-pointer group">
+                <input type="checkbox" [checked]="filters().brands.includes(facet.brand)" (change)="toggleBrand(facet.brand)"
+                       class="w-4 h-4 rounded accent-primary">
+                <span class="flex-1 font-body-sm text-body-sm text-on-surface group-hover:text-primary transition-colors">{{ facet.brand }}</span>
+                <span class="font-code-sm text-code-sm text-outline">{{ facet.count }}</span>
+              </label>
+            }
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Résultats -->
+    <div class="flex-1 min-w-0">
+      <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high px-space-md py-space-sm flex flex-wrap items-center justify-between gap-space-sm mb-space-md">
+        <span class="font-body-sm text-body-sm text-on-surface-variant">
+          <strong class="text-on-surface">{{ results().length }}</strong> produits · page {{ page() }} / {{ pageCount() }}
+        </span>
+        <div class="flex items-center gap-space-sm">
+          <label class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
+            <span class="hidden sm:inline">Trier par</span>
+            <select [ngModel]="sort()" (ngModelChange)="sort.set($event); page.set(1)" aria-label="Trier les résultats"
+                    class="h-9 px-2 bg-surface-container-low font-label-md text-label-md rounded outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              <option value="pertinence">Pertinence</option>
+              <option value="prix-croissant">Prix croissant</option>
+              <option value="prix-decroissant">Prix décroissant</option>
+              <option value="nouveautes">Nouveautés</option>
+              <option value="notes">Mieux notés</option>
+            </select>
+          </label>
+          <div class="flex items-center rounded ring-1 ring-outline-variant overflow-hidden">
+            <button type="button" (click)="view.set('grid')" aria-label="Affichage en grille"
+                    class="p-2 transition-colors" [class]="view() === 'grid' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'">
+              <span class="material-symbols-outlined text-[18px]">grid_view</span>
+            </button>
+            <button type="button" (click)="view.set('list')" aria-label="Affichage en liste"
+                    class="p-2 transition-colors" [class]="view() === 'list' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'">
+              <span class="material-symbols-outlined text-[18px]">view_list</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      @if (pagedResults().length) {
+        <div [class]="view() === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-space-md' : 'flex flex-col gap-space-md'">
+          @for (product of pagedResults(); track product.id) {
+            <app-product-card [product]="product" [layout]="view()" />
+          }
+        </div>
+
+        @if (pageCount() > 1) {
+          <nav class="flex items-center justify-center gap-1 mt-space-xl" aria-label="Pagination">
+            <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1" aria-label="Page précédente"
+                    class="p-2 rounded ring-1 ring-outline-variant text-on-surface-variant hover:text-primary disabled:opacity-40 transition-colors">
+              <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+            </button>
+            <!-- track $index et non track p : les points de suspension
+                 apparaissent deux fois, une cle par valeur serait en doublon. -->
+            @for (p of pages(); track $index) {
+              @if (p === '…') {
+                <span class="w-6 h-9 flex items-end justify-center pb-1.5 text-on-surface-variant select-none"
+                      aria-hidden="true">…</span>
+              } @else {
+                <button type="button" (click)="goToPage(p)"
+                        [attr.aria-label]="'Page ' + p"
+                        [attr.aria-current]="p === page() ? 'page' : null"
+                        class="w-9 h-9 rounded font-label-md text-label-md transition-colors"
+                        [class]="p === page() ? 'bg-primary text-on-primary font-semibold' : 'ring-1 ring-outline-variant text-on-surface-variant hover:text-primary'">
+                  {{ p }}
+                </button>
+              }
+            }
+            <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === pageCount()" aria-label="Page suivante"
+                    class="p-2 rounded ring-1 ring-outline-variant text-on-surface-variant hover:text-primary disabled:opacity-40 transition-colors">
+              <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </button>
+          </nav>
+        }
+      } @else {
+        <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-xl text-center">
+          <span class="material-symbols-outlined text-[40px] text-outline">search_off</span>
+          <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mt-space-sm">Aucune référence ne correspond à ces critères</h2>
+          <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs mb-space-md">
+            Élargissez vos filtres ou demandez une cotation : nos ingénieurs sourcent les références hors catalogue sous 48h.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-space-sm">
+            <button type="button" (click)="resetFilters()"
+                    class="px-4 py-2.5 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold transition-colors">
+              Réinitialiser les filtres
+            </button>
+            <a routerLink="/devis"
+               class="px-4 py-2.5 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-lg text-label-lg font-semibold transition-colors">
+              Demander une cotation
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

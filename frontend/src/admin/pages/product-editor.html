@@ -1,0 +1,322 @@
+<!-- Voile -->
+<button type="button" (click)="close()" aria-label="Fermer l'éditeur"
+        class="fixed inset-0 bg-inverse-surface/40 z-[60]"></button>
+
+<aside class="fixed top-0 right-0 h-screen w-full max-w-2xl bg-surface-container-lowest shadow-2xl z-[70] flex flex-col"
+       role="dialog" aria-modal="true" [attr.aria-label]="creating() ? 'Nouvelle référence' : 'Modifier la référence'">
+  <!-- En-tête -->
+  <header class="px-space-md py-space-sm border-b border-surface-container-high flex items-start justify-between gap-space-sm shrink-0">
+    <div class="min-w-0">
+      <div class="font-label-md text-label-md text-outline uppercase tracking-wider">
+        {{ creating() ? 'Nouvelle référence' : 'Modifier la référence' }}
+      </div>
+      <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">
+        {{ creating() ? (form.controls.shortName.value || 'Fiche produit') : (product()?.shortName ?? 'Chargement…') }}
+      </h2>
+      @if (product(); as current) {
+        <div class="flex flex-wrap items-center gap-space-sm font-code-sm text-code-sm text-outline">
+          <span>{{ current.slug }}</span>
+          @if (!current.active) {
+            <span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-md text-label-md">Archivée</span>
+          }
+        </div>
+      }
+    </div>
+    <button type="button" (click)="close()" aria-label="Fermer"
+            class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low">
+      <span class="material-symbols-outlined text-[22px]">close</span>
+    </button>
+  </header>
+
+  @if (!creating()) {
+    <nav class="px-space-md pt-space-sm flex gap-1 border-b border-surface-container-high shrink-0">
+      @for (entry of tabs; track entry.id) {
+        <button type="button" (click)="tab.set(entry.id)"
+                class="px-3 py-2 font-label-md text-label-md border-b-2 -mb-px transition-colors"
+                [class]="tab() === entry.id ? 'border-primary text-primary font-semibold' : 'border-transparent text-on-surface-variant hover:text-on-surface'">
+          {{ entry.label }}
+        </button>
+      }
+    </nav>
+  }
+
+  <div class="flex-1 overflow-y-auto px-space-md py-space-md flex flex-col gap-space-md">
+    @if (error(); as message) {
+      <p class="p-space-sm rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm" role="alert">{{ message }}</p>
+    }
+    @if (notice(); as message) {
+      <p class="p-space-sm rounded-lg bg-emerald-500/10 text-emerald-800 font-body-sm text-body-sm" role="status">{{ message }}</p>
+    }
+
+    @if (loading()) {
+      <p class="font-body-md text-body-md text-on-surface-variant">Chargement de la fiche…</p>
+    } @else if (tab() === 'fiche') {
+      <form [formGroup]="form" (ngSubmit)="save()" id="product-form" novalidate class="flex flex-col gap-space-md">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          <label class="flex flex-col gap-1 md:col-span-2">
+            <span class="font-label-md text-label-md text-on-surface">Désignation complète *</span>
+            <input type="text" formControlName="name"
+                   class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary"
+                   [class.ring-error]="invalid('name')">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label-md text-label-md text-on-surface">Nom court (cartes, panier) *</span>
+            <input type="text" formControlName="shortName"
+                   class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary"
+                   [class.ring-error]="invalid('shortName')">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label-md text-label-md text-on-surface">Marque</span>
+            <input type="text" formControlName="brand" list="brand-options" placeholder="Créée si elle n'existe pas"
+                   class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            <datalist id="brand-options">
+              @for (brand of brands(); track brand) {
+                <option [value]="brand"></option>
+              }
+            </datalist>
+          </label>
+          <label class="flex flex-col gap-1 md:col-span-2">
+            <span class="font-label-md text-label-md text-on-surface">Catégorie *</span>
+            <select formControlName="categorySlug"
+                    class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary"
+                    [class.ring-error]="invalid('categorySlug')">
+              <option value="" disabled>Choisir une catégorie</option>
+              @for (division of divisions(); track division.name) {
+                <optgroup [label]="division.name">
+                  @for (category of division.categories; track category.slug) {
+                    <option [value]="category.slug">{{ category.name }}</option>
+                  }
+                </optgroup>
+              }
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label-md text-label-md text-on-surface">Numéro CAS</span>
+            <input type="text" formControlName="cas" placeholder="75-05-8"
+                   class="h-10 px-3 bg-surface-container-low font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary"
+                   [class.ring-error]="invalid('cas')">
+            @if (invalid('cas')) {
+              <span class="font-body-sm text-body-sm text-error">Format attendu : 64-17-5.</span>
+            }
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label-md text-label-md text-on-surface">Formule</span>
+            <input type="text" formControlName="formula" placeholder="C2H3N"
+                   class="h-10 px-3 bg-surface-container-low font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+          </label>
+          @if (!creating()) {
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="font-label-md text-label-md text-on-surface">Pureté / grade</span>
+              <input type="text" formControlName="purity" placeholder="≥ 99,9 % (GC), grade HPLC"
+                     class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            </label>
+          }
+          <label class="flex flex-col gap-1 md:col-span-2">
+            <span class="font-label-md text-label-md text-on-surface">Description</span>
+            <textarea formControlName="description" rows="6"
+                      class="px-3 py-2 bg-surface-container-low font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary resize-y"></textarea>
+          </label>
+          @if (!creating()) {
+            <label class="flex flex-col gap-1">
+              <span class="font-label-md text-label-md text-on-surface">Points forts <span class="text-outline">(un par ligne)</span></span>
+              <textarea formControlName="highlights" rows="5"
+                        class="px-3 py-2 bg-surface-container-low font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary resize-y"></textarea>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label-md text-label-md text-on-surface">Mots-clés de recherche <span class="text-outline">(un par ligne)</span></span>
+              <textarea formControlName="keywords" rows="5"
+                        class="px-3 py-2 bg-surface-container-low font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary resize-y"></textarea>
+            </label>
+            <div class="flex flex-wrap gap-space-md md:col-span-2">
+              <label class="inline-flex items-center gap-space-xs font-label-md text-label-md text-on-surface cursor-pointer">
+                <input type="checkbox" formControlName="isNew" class="w-4 h-4 rounded accent-primary"> Nouveauté
+              </label>
+              <label class="inline-flex items-center gap-space-xs font-label-md text-label-md text-on-surface cursor-pointer">
+                <input type="checkbox" formControlName="isPromo" class="w-4 h-4 rounded accent-primary"> Promotion
+              </label>
+            </div>
+          }
+        </div>
+
+        @if (creating()) {
+          <fieldset class="p-space-md rounded-lg bg-surface-container-low flex flex-col gap-space-md">
+            <legend class="px-1 font-label-lg text-label-lg text-on-surface font-semibold">Premier conditionnement</legend>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+              <label class="flex flex-col gap-1">
+                <span class="font-label-md text-label-md text-on-surface">Référence *</span>
+                <input type="text" formControlName="ref" placeholder="LAB-XXX-001"
+                       class="h-10 px-3 bg-surface-container-lowest font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary"
+                       [class.ring-error]="invalid('ref')">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label-md text-label-md text-on-surface">Conditionnement *</span>
+                <input type="text" formControlName="packaging" placeholder="Boîte de 100"
+                       class="h-10 px-3 bg-surface-container-lowest font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary"
+                       [class.ring-error]="invalid('packaging')">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label-md text-label-md text-on-surface">Unité</span>
+                <input type="text" formControlName="unit" placeholder="boîte"
+                       class="h-10 px-3 bg-surface-container-lowest font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label-md text-label-md text-on-surface">Prix HT (DH)</span>
+                <input type="number" formControlName="price" min="0.01" step="0.01"
+                       class="h-10 px-3 bg-surface-container-lowest font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              </label>
+              <label class="flex flex-col gap-1 md:col-span-2">
+                <span class="font-label-md text-label-md text-on-surface">Stock initial au dépôt de Casablanca</span>
+                <input type="number" formControlName="stock" min="0" step="1"
+                       class="h-10 px-3 bg-surface-container-lowest font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              </label>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">
+              Sans prix, la référence s'affiche « sans tarif » et ne peut pas être commandée. Prix et stock restent modifiables ensuite.
+            </p>
+          </fieldset>
+        }
+      </form>
+    } @else {
+      <!-- Prix & stock -->
+      @if (product(); as current) {
+        @if (current.variants.length > 1) {
+          <label class="flex flex-col gap-1">
+            <span class="font-label-md text-label-md text-on-surface">Conditionnement</span>
+            <select [ngModel]="variantId()" (ngModelChange)="selectVariant($event)"
+                    class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              @for (variant of current.variants; track variant.id) {
+                <option [value]="variant.id">{{ variant.ref }} — {{ variant.packaging }}{{ variant.active ? '' : ' (inactif)' }}</option>
+              }
+            </select>
+          </label>
+        } @else if (variant(); as only) {
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Conditionnement <span class="font-code-sm text-code-sm text-on-surface">{{ only.ref }}</span> — {{ only.packaging }}
+          </p>
+        }
+
+        @if (variant()) {
+          <section class="p-space-md rounded-lg ring-1 ring-surface-container-high flex flex-col gap-space-sm">
+            <h3 class="font-label-lg text-label-lg text-on-surface font-semibold">Prix de base HT</h3>
+            <form class="flex flex-wrap items-end gap-space-sm" (submit)="$event.preventDefault(); savePrice()">
+              <label class="flex flex-col gap-1">
+                <span class="font-label-md text-label-md text-on-surface-variant">DH HT, à l'unité</span>
+                <input type="number" name="price" min="0.01" step="0.01" [ngModel]="price()" (ngModelChange)="price.set($event)"
+                       class="h-10 w-40 px-3 bg-surface-container-low font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              </label>
+              <button type="submit" [disabled]="saving()"
+                      class="h-10 px-4 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors disabled:opacity-60">
+                Enregistrer le prix
+              </button>
+            </form>
+            @if (tiers().length) {
+              <p class="font-body-sm text-body-sm text-on-surface-variant">
+                Barème appliqué :
+                @for (tier of tiers(); track tier.minQty; let last = $last) {
+                  <span class="font-code-sm text-code-sm">dès {{ tier.minQty }} : {{ tier.unitPrice | dh: 'exact' }} DH</span>@if (!last) { · }
+                }
+              </p>
+            }
+            @if (priceHistory().length) {
+              <details class="font-body-sm text-body-sm text-on-surface-variant">
+                <summary class="cursor-pointer text-primary">Historique des prix</summary>
+                <ul class="mt-1 flex flex-col gap-0.5">
+                  @for (entry of priceHistory(); track entry.validFrom) {
+                    <li class="font-code-sm text-code-sm">
+                      {{ entry.amountHt | dh: 'exact' }} DH — du {{ entry.validFrom }}{{ entry.validTo ? ' au ' + entry.validTo : " (en vigueur)" }}
+                    </li>
+                  }
+                </ul>
+              </details>
+            }
+          </section>
+
+          <section class="p-space-md rounded-lg ring-1 ring-surface-container-high flex flex-col gap-space-sm">
+            <div class="flex flex-wrap items-center justify-between gap-space-sm">
+              <h3 class="font-label-lg text-label-lg text-on-surface font-semibold">Stock par dépôt</h3>
+              @if (stock(); as current) {
+                <span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Au catalogue : <strong class="text-on-surface">{{ stockLabels[current.stockStatus] }}</strong>
+                  · {{ current.qtyAvailable }} disponible(s)
+                </span>
+              }
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left min-w-[520px]">
+                <thead>
+                  <tr class="border-b border-surface-container-high">
+                    <th class="py-2 pr-2 font-label-md text-label-md text-outline">Dépôt</th>
+                    <th class="py-2 px-2 font-label-md text-label-md text-outline">En stock</th>
+                    <th class="py-2 px-2 font-label-md text-label-md text-outline">Réservé</th>
+                    <th class="py-2 px-2 font-label-md text-label-md text-outline">Seuil d'alerte</th>
+                    <th class="py-2 px-2 font-label-md text-label-md text-outline">Délai affiché</th>
+                    <th class="py-2 pl-2 font-label-md text-label-md text-outline">Réappro. prévu</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of stockDraft(); track row.code; let i = $index) {
+                    <tr class="border-b border-surface-container-low">
+                      <td class="py-2 pr-2 font-body-sm text-body-sm text-on-surface">{{ stock()?.warehouses?.[i]?.city ?? row.code }}</td>
+                      <td class="py-2 px-2">
+                        <input type="number" min="0" step="1" [ngModel]="row.qtyOnHand" (ngModelChange)="setDraft(i, 'qtyOnHand', $event)"
+                               [attr.aria-label]="'Stock ' + row.code"
+                               class="h-9 w-24 px-2 bg-surface-container-low font-code-md text-code-md rounded outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                      </td>
+                      <td class="py-2 px-2 font-code-sm text-code-sm text-outline">{{ stock()?.warehouses?.[i]?.qtyReserved ?? 0 }}</td>
+                      <td class="py-2 px-2">
+                        <input type="number" min="0" step="1" [ngModel]="row.lowStockThreshold" (ngModelChange)="setDraft(i, 'lowStockThreshold', $event)"
+                               [attr.aria-label]="'Seuil ' + row.code"
+                               class="h-9 w-20 px-2 bg-surface-container-low font-code-md text-code-md rounded outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                      </td>
+                      <td class="py-2 px-2">
+                        <input type="text" [ngModel]="row.leadTime" (ngModelChange)="setDraft(i, 'leadTime', $event)"
+                               [attr.aria-label]="'Délai ' + row.code"
+                               class="h-9 w-24 px-2 bg-surface-container-low font-body-sm text-body-sm rounded outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                      </td>
+                      <td class="py-2 pl-2">
+                        <input type="date" [ngModel]="row.restockEta" (ngModelChange)="setDraft(i, 'restockEta', $event)"
+                               [attr.aria-label]="'Réapprovisionnement ' + row.code"
+                               class="h-9 px-2 bg-surface-container-low font-body-sm text-body-sm rounded outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">
+              Une date de réapprovisionnement fait afficher « Sur commande » plutôt que « Rupture » quand le stock est à zéro.
+            </p>
+            <button type="button" (click)="saveStock()" [disabled]="saving() || !stockDraft().length"
+                    class="self-start h-10 px-4 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors disabled:opacity-60">
+              Enregistrer le stock
+            </button>
+          </section>
+        }
+      }
+    }
+  </div>
+
+  <!-- Pied -->
+  <footer class="px-space-md py-space-sm border-t border-surface-container-high flex flex-wrap items-center justify-between gap-space-sm shrink-0">
+    @if (product(); as current) {
+      <button type="button" (click)="toggleActive()" [disabled]="saving()"
+              class="inline-flex items-center gap-1 px-3 py-2 rounded-lg font-label-md text-label-md transition-colors disabled:opacity-60"
+              [class]="current.active ? 'text-error hover:bg-error-container/40' : 'text-primary hover:bg-surface-container-low'">
+        <span class="material-symbols-outlined text-[18px]">archive</span>
+        <span>{{ current.active ? 'Archiver la référence' : 'Restaurer au catalogue' }}</span>
+      </button>
+    } @else {
+      <span></span>
+    }
+    <div class="flex items-center gap-space-sm">
+      <button type="button" (click)="close()" class="px-4 py-2 font-label-md text-label-md text-on-surface-variant hover:underline">Fermer</button>
+      @if (tab() === 'fiche') {
+        <button type="submit" form="product-form" [disabled]="saving() || loading()"
+                class="inline-flex items-center gap-space-xs px-5 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors disabled:opacity-60">
+          <span class="material-symbols-outlined text-[18px]">check</span>
+          <span>{{ saving() ? 'Enregistrement…' : creating() ? 'Créer la référence' : 'Enregistrer la fiche' }}</span>
+        </button>
+      }
+    </div>
+  </footer>
+</aside>

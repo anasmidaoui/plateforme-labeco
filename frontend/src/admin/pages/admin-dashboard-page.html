@@ -1,0 +1,221 @@
+<div class="p-gutter flex flex-col gap-space-lg">
+  <!-- En-tête -->
+  <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+    <div>
+      <div class="flex items-center gap-space-sm font-code-sm text-code-sm text-tertiary uppercase tracking-wider mb-1">
+        <span>Console de supervision métier</span>
+        <span class="text-outline">•</span>
+        <span>Hub opérations Casablanca</span>
+      </div>
+      <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">
+        Tableau de bord — pilotage des opérations B2B
+      </h1>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs max-w-3xl">
+        Surveillance des flux hospitaliers, conformité de la chaîne du froid et réapprovisionnements critiques.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-space-sm">
+      <div class="flex items-center gap-space-xs px-3 py-2 bg-surface-container-lowest ring-1 ring-outline-variant rounded-lg">
+        <span class="material-symbols-outlined text-[18px] text-primary">calendar_month</span>
+        <span class="font-label-md text-label-md text-on-surface">Ce mois (septembre 2026)</span>
+      </div>
+      <div class="flex items-center gap-space-xs px-3 py-2 bg-emerald-500/10 rounded-lg">
+        <span class="material-symbols-outlined text-[18px] text-emerald-700">compare_arrows</span>
+        <span class="font-label-md text-label-md text-emerald-700 font-semibold">+18.4% vs N-1</span>
+      </div>
+      <button type="button"
+              class="inline-flex items-center gap-space-xs px-4 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors">
+        <span class="material-symbols-outlined text-[18px]">file_download</span>
+        <span>Exporter le rapport</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Indicateurs -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+    <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Chiffre d'affaires cumulé</div>
+          <div class="flex items-baseline gap-1 mt-space-xs">
+            <span class="font-headline-lg text-headline-lg text-on-surface font-bold">{{ commerce.stats().revenueHt | dh: 'entier' }}</span>
+            <span class="font-label-md text-label-md text-on-surface-variant">DH HT</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[22px] text-primary">payments</span>
+      </div>
+      <div class="flex items-center gap-1 mt-space-sm font-body-sm text-body-sm text-emerald-700">
+        <span class="material-symbols-outlined text-[16px]">trending_up</span>
+        <span>+18.4% vs M-1 · objectif atteint à 85%</span>
+      </div>
+    </article>
+
+    <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Commandes B2B actives</div>
+          <div class="flex items-baseline gap-1 mt-space-xs">
+            <span class="font-headline-lg text-headline-lg text-on-surface font-bold">{{ commerce.stats().activeOrders }}</span>
+            <span class="font-label-md text-label-md text-on-surface-variant">commandes</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[22px] text-primary">local_shipping</span>
+      </div>
+      <div class="flex items-center gap-1 mt-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px] text-tertiary">ac_unit</span>
+        <span>Chaîne du froid ADR : {{ coldChainLots() }} références suivies</span>
+      </div>
+    </article>
+
+    <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Devis proforma en attente</div>
+          <div class="flex items-baseline gap-1 mt-space-xs">
+            <span class="font-headline-lg text-headline-lg text-on-surface font-bold">{{ commerce.stats().pendingQuotes }}</span>
+            <span class="font-label-md text-label-md text-on-surface-variant">cotations</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[22px] text-primary">request_quote</span>
+      </div>
+      <div class="flex items-center gap-1 mt-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px]">schedule</span>
+        <span>Délai moyen d'émission : 42 min</span>
+      </div>
+    </article>
+
+    <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Alertes stocks critiques</div>
+          <div class="flex items-baseline gap-1 mt-space-xs">
+            <span class="font-headline-lg text-headline-lg text-on-surface font-bold">{{ stockAlerts().length }}</span>
+            <span class="font-label-md text-label-md text-on-surface-variant">articles</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[22px] text-amber-600">warning</span>
+      </div>
+      <div class="flex items-center gap-1 mt-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <span class="text-amber-700 font-semibold">Sous seuil</span>
+        <span class="text-outline">•</span>
+        <span>Réapprovisionnement usine à planifier</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- Graphique + alertes -->
+  <section class="grid grid-cols-1 xl:grid-cols-3 gap-space-md">
+    <div class="xl:col-span-2 bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
+        <div>
+          <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Évolution du CA et mix produits (12 mois)</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Réactifs de laboratoire vs équipements lourds &amp; consommables</p>
+        </div>
+        <div class="flex items-center gap-space-md font-body-sm text-body-sm">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-primary"></span> Réactifs</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-tertiary-container"></span> Instruments</span>
+        </div>
+      </div>
+
+      <svg viewBox="0 0 720 240" class="w-full h-56" role="img" aria-label="Évolution du chiffre d'affaires sur douze mois">
+        <defs>
+          <linearGradient id="gradTotal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#007786" stop-opacity="0.45"></stop>
+            <stop offset="100%" stop-color="#007786" stop-opacity="0.05"></stop>
+          </linearGradient>
+          <linearGradient id="gradReagents" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#005596" stop-opacity="0.65"></stop>
+            <stop offset="100%" stop-color="#005596" stop-opacity="0.08"></stop>
+          </linearGradient>
+        </defs>
+        @for (line of [0, 55, 110, 165, 220]; track line) {
+          <line [attr.x1]="0" [attr.y1]="line" [attr.x2]="720" [attr.y2]="line" stroke="#dde9ff" stroke-width="1"></line>
+        }
+        <path [attr.d]="totalPath()" fill="url(#gradTotal)" stroke="#007786" stroke-width="2"></path>
+        <path [attr.d]="reagentPath()" fill="url(#gradReagents)" stroke="#005596" stroke-width="2"></path>
+        @for (point of series; track point.label; let i = $index) {
+          <text [attr.x]="x(i)" y="238" text-anchor="middle" font-size="11" fill="#717782" font-family="JetBrains Mono, monospace">{{ point.label }}</text>
+        }
+      </svg>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col">
+      <div class="flex items-center justify-between mb-space-md">
+        <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Stocks à surveiller</h2>
+        <a routerLink="/catalogue" class="font-label-md text-label-md text-primary hover:underline">Gérer</a>
+      </div>
+      <div class="flex flex-col gap-space-sm">
+        @for (product of stockAlerts(); track product.id) {
+          <div class="flex items-center gap-space-sm">
+            <img [src]="product.image" [alt]="product.imageAlt" class="w-9 h-9 object-contain bg-surface-container-low rounded shrink-0">
+            <div class="min-w-0 flex-1">
+              <div class="font-label-md text-label-md text-on-surface truncate">{{ product.shortName }}</div>
+              <div class="font-code-sm text-code-sm text-outline">{{ product.ref }}</div>
+            </div>
+            <span class="px-2 py-0.5 font-label-md text-label-md rounded shrink-0"
+                  [class]="product.stockStatus === 'out-of-stock' ? 'bg-red-500/10 text-red-700'
+                           : product.stockStatus === 'on-order' ? 'bg-secondary-container text-on-secondary-container'
+                           : 'bg-amber-500/10 text-amber-700'">
+              {{ product.stockQty }} u.
+            </span>
+          </div>
+        } @empty {
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Aucune alerte de stock.</p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Commandes & devis récents -->
+  <section class="grid grid-cols-1 xl:grid-cols-3 gap-space-md" id="devis">
+    <div class="xl:col-span-2 bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <div class="flex items-center justify-between mb-space-md">
+        <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Dernières commandes</h2>
+        <a routerLink="/commandes" class="font-label-md text-label-md text-primary hover:underline">Ouvrir la gestion</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left min-w-[620px]">
+          <thead>
+            <tr class="border-b border-surface-container-high">
+              <th class="py-2 font-label-md text-label-md text-outline uppercase tracking-wider">Commande</th>
+              <th class="py-2 font-label-md text-label-md text-outline uppercase tracking-wider">Client</th>
+              <th class="py-2 font-label-md text-label-md text-outline uppercase tracking-wider">Statut</th>
+              <th class="py-2 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Montant HT</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of recentOrders(); track order.id) {
+              <tr class="border-b border-surface-container-low last:border-0">
+                <td class="py-2.5">
+                  <div class="font-code-md text-code-md text-on-surface">{{ order.reference }}</div>
+                  <div class="font-body-sm text-body-sm text-outline">{{ order.date }}</div>
+                </td>
+                <td class="py-2.5 font-body-sm text-body-sm text-on-surface">{{ order.customerCompany }}</td>
+                <td class="py-2.5"><span class="font-body-sm text-body-sm text-on-surface-variant">{{ orderLabels[order.status] }}</span></td>
+                <td class="py-2.5 font-code-md text-code-md text-right">{{ order.totalHt | dh: 'entier' }} DH</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Devis à traiter</h2>
+      <div class="flex flex-col gap-space-sm">
+        @for (quote of recentQuotes(); track quote.id) {
+          <div class="p-space-sm bg-surface-container-low rounded-lg">
+            <div class="flex items-center justify-between gap-space-sm">
+              <span class="font-code-md text-code-md text-on-surface">{{ quote.reference }}</span>
+              <span class="font-label-md text-label-md text-outline">{{ quoteLabels[quote.status] }}</span>
+            </div>
+            <div class="font-body-sm text-body-sm text-on-surface-variant truncate">{{ quote.customerCompany }}</div>
+            <div class="font-code-sm text-code-sm text-primary mt-1">{{ quote.totalHt | dh: 'entier' }} DH HT · remise {{ quote.negotiatedDiscount }}%</div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <div id="statistiques" class="sr-only">Section statistiques</div>
+</div>

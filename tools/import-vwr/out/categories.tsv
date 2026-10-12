@@ -1,0 +1,40 @@
+1	produits-pour-les-sciences-de-la-vie	Produits pour les sciences de la vie		biotech	
+1	mobilier-de-laboratoire	Mobilier de laboratoire		table_restaurant	
+1	consommables-de-laboratoire	Consommables de laboratoire		colorize	
+1	equipements-et-instruments	Équipements et Instruments		cyclone	
+1	chromatographie	Chromatographie		bubble_chart	
+1	sante	Santé		health_and_safety	
+1	environnement-controles-securite-epi	Environnement contrôlés, Sécurité & EPI		masks	
+1	gestion-des-fluides	Gestion des fluides		water_drop	
+2	serums-8116937	Sérums	produits-pour-les-sciences-de-la-vie		8116937
+2	complements-alimentaires-et-antibiotiques-21442165	Compléments alimentaires et antibiotiques	produits-pour-les-sciences-de-la-vie		21442165
+2	cytokines-facteurs-de-croissance-et-inhibiteurs-3617120	Cytokines, Facteurs de Croissance et Inhibiteurs	produits-pour-les-sciences-de-la-vie		3617120
+2	anticorps-3617058	Anticorps	produits-pour-les-sciences-de-la-vie		3617058
+2	plans-de-travail-589216	Plans de travail	mobilier-de-laboratoire		589216
+2	bancs-pour-vestiaires-3617406	Bancs pour vestiaires	mobilier-de-laboratoire		3617406
+2	etageres-588945	Étagères	mobilier-de-laboratoire		588945
+2	etageres-et-racks-pour-vestiaires-3617408	Étagères et Racks pour vestiaires	mobilier-de-laboratoire		3617408
+2	tubes-de-culture-575283	Tubes de culture	consommables-de-laboratoire		575283
+2	fioles-578226	Fioles	consommables-de-laboratoire		578226
+2	eprouvettes-graduees-18496714	Eprouvettes graduées	consommables-de-laboratoire		18496714
+2	bechers-542760	Béchers	consommables-de-laboratoire		542760
+2	autoclaves-et-sterilisateurs-13463277	Autoclaves et Stérilisateurs	equipements-et-instruments		13463277
+2	balances-de-laboratoire-581470	Balances de laboratoire	equipements-et-instruments		581470
+2	balances-d-humidite-21273269	Balances d'humidité	equipements-et-instruments		21273269
+2	mini-centrifugeuses-583615	Mini-centrifugeuses	equipements-et-instruments		583615
+2	filtres-seringue-555475	Filtres-seringue	chromatographie		555475
+2	plaques-d-extraction-de-phase-pour-echantillons-9801010	Plaques d'extraction de phase pour échantillons	chromatographie		9801010
+2	extracteurs-automatiques-587831	Extracteurs automatiques	chromatographie		587831
+2	colonnes-de-preparation-des-echantillons-549309	Colonnes de préparation des échantillons	chromatographie		549309
+2	tests-de-depistage-de-drogues-553135	Tests de dépistage de drogues	sante		553135
+2	tests-serologiques-566094	Tests sérologiques	sante		566094
+2	chimie-et-immunoessai-3617266	Chimie et Immunoessai	sante		3617266
+2	bioprocedes-en-amont-45057626	Bioprocédés en amont	sante		45057626
+2	gants-et-protection-des-mains-14433167	Gants et Protection des mains	environnement-controles-securite-epi		14433167
+2	vetements-a-usage-unique-548450	Vêtements à usage unique	environnement-controles-securite-epi		548450
+2	tenue-de-travail-32956685	Tenue de travail	environnement-controles-securite-epi		32956685
+2	chaussures-569568	Chaussures	environnement-controles-securite-epi		569568
+2	pompes-a-seringues-3617480	Pompes à seringues	gestion-des-fluides		3617480
+2	pompes-centrifuges-38667641	Pompes centrifuges	gestion-des-fluides		38667641
+2	pompes-a-membrane-38668093	Pompes à membrane	gestion-des-fluides		38668093
+2	pompes-de-transfert-futs-594395	Pompes de transfert/fûts	gestion-des-fluides		594395

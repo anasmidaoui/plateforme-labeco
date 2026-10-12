@@ -1,0 +1,136 @@
+<div class="min-h-screen bg-surface flex">
+  <!-- Voile mobile -->
+  @if (sidebarOpen()) {
+    <button type="button" (click)="sidebarOpen.set(false)" aria-label="Fermer le menu"
+            class="fixed inset-0 bg-inverse-surface/50 z-40 lg:hidden"></button>
+  }
+
+  <aside class="fixed lg:sticky top-0 left-0 h-screen w-64 shrink-0 bg-inverse-surface text-inverse-on-surface flex flex-col z-50 transition-transform duration-200"
+         [class.-translate-x-full]="!sidebarOpen()"
+         [class.translate-x-0]="sidebarOpen()"
+         [class.lg:translate-x-0]="true">
+    <div class="h-16 flex items-center gap-space-sm px-space-md border-b border-secondary shrink-0">
+      <img src="assets/img/logo-labeco-mark-light.png" alt="LabEco" class="h-8 w-auto object-contain">
+      <div class="flex flex-col leading-tight">
+        <span class="font-headline-sm text-headline-sm font-bold text-surface-container-lowest">LabEco
+          <span class="font-code-sm text-code-sm text-tertiary-fixed align-middle">ADMIN</span>
+        </span>
+        <span class="font-code-sm text-code-sm text-outline-variant uppercase tracking-widest">Console Opérations</span>
+      </div>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto py-space-md flex flex-col gap-0.5 px-space-sm">
+      <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive #dashLink="routerLinkActive"
+         (click)="sidebarOpen.set(false)"
+         [class]="dashLink.isActive ? 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary' : 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors'">
+        <span class="material-symbols-outlined text-[20px]">dashboard</span>
+        <span class="flex-1">Tableau de bord</span>
+      </a>
+      <a routerLink="/commandes" routerLinkActive #ordersLink="routerLinkActive"
+         (click)="sidebarOpen.set(false)"
+         [class]="ordersLink.isActive ? 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary' : 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors'">
+        <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+        <span class="flex-1">Commandes</span>
+        <span class="px-1.5 py-0.5 bg-tertiary-container text-on-tertiary font-code-sm text-code-sm rounded">{{ commerce.stats().activeOrders }}</span>
+      </a>
+      <a routerLink="/factures" routerLinkActive #invoicesLink="routerLinkActive"
+         (click)="sidebarOpen.set(false)"
+         [class]="invoicesLink.isActive ? 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary' : 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors'">
+        <span class="material-symbols-outlined text-[20px]">payments</span>
+        <span class="flex-1">Facturation</span>
+        @if ((billing.outstanding()?.overdueInvoices ?? 0) > 0) {
+          <span class="px-1.5 py-0.5 bg-error text-on-error font-code-sm text-code-sm rounded" title="Factures en retard">{{ billing.outstanding()?.overdueInvoices }}</span>
+        }
+      </a>
+      <a routerLink="/catalogue" routerLinkActive #catalogLink="routerLinkActive"
+         (click)="sidebarOpen.set(false)"
+         [class]="catalogLink.isActive ? 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary' : 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors'">
+        <span class="material-symbols-outlined text-[20px]">inventory_2</span>
+        <span class="flex-1">Produits &amp; Stocks</span>
+      </a>
+      <a routerLink="/catalogue" [queryParams]="{ vue: 'categories' }"
+         (click)="sidebarOpen.set(false)"
+         class="flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors">
+        <span class="material-symbols-outlined text-[20px]">category</span>
+        <span class="flex-1">Catégories</span>
+      </a>
+      <a routerLink="/commandes" [queryParams]="{ vue: 'comptes' }"
+         (click)="sidebarOpen.set(false)"
+         class="flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors">
+        <span class="material-symbols-outlined text-[20px]">corporate_fare</span>
+        <span class="flex-1">Comptes Pro &amp; Clients</span>
+      </a>
+      <a routerLink="/" fragment="devis"
+         (click)="sidebarOpen.set(false)"
+         class="flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors">
+        <span class="material-symbols-outlined text-[20px]">request_quote</span>
+        <span class="flex-1">Devis B2B</span>
+        <span class="px-1.5 py-0.5 bg-secondary text-on-secondary font-code-sm text-code-sm rounded">{{ commerce.stats().pendingQuotes }}</span>
+      </a>
+      <a routerLink="/messages" routerLinkActive #messagesLink="routerLinkActive"
+         (click)="sidebarOpen.set(false)"
+         [class]="messagesLink.isActive ? 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary' : 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors'">
+        <span class="material-symbols-outlined text-[20px]">mail</span>
+        <span class="flex-1">Messages clients</span>
+      </a>
+      <a routerLink="/" fragment="statistiques"
+         (click)="sidebarOpen.set(false)"
+         class="flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors">
+        <span class="material-symbols-outlined text-[20px]">analytics</span>
+        <span class="flex-1">Statistiques</span>
+      </a>
+      <a [href]="shopUrl" class="flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors">
+        <span class="material-symbols-outlined text-[20px]">storefront</span>
+        <span class="flex-1">Retour à la boutique</span>
+      </a>
+    </nav>
+
+    <div class="p-space-md border-t border-secondary shrink-0 flex items-center gap-space-sm font-code-sm text-code-sm text-tertiary-fixed">
+      <span class="material-symbols-outlined text-[16px]">cloud_done</span>
+      <span>Cluster Casablanca : OK</span>
+    </div>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-16 bg-surface-container-lowest border-b border-surface-container-high flex items-center justify-between gap-space-md px-gutter sticky top-0 z-30">
+      <div class="flex items-center gap-space-md flex-1 min-w-0">
+        <button type="button" (click)="toggleSidebar()" aria-label="Ouvrir le menu"
+                class="lg:hidden p-2 text-on-surface-variant hover:text-primary rounded-lg">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+        <form role="search" class="relative flex-1 max-w-md hidden sm:block" (submit)="$event.preventDefault(); searchConsole()">
+          <span class="material-symbols-outlined text-[20px] absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+          <input type="search" name="console" [ngModel]="consoleQuery()" (ngModelChange)="consoleQuery.set($event)"
+                 placeholder="Commande (CMD-…), client, référence produit…"
+                 aria-label="Recherche console"
+                 [title]="'Entrée : cherche dans ' + (searchTarget() === '/catalogue' ? 'le catalogue' : 'les commandes')"
+                 class="w-full h-10 pl-10 pr-3 bg-surface-container-low font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+        </form>
+      </div>
+      <div class="flex items-center gap-space-md shrink-0">
+        <span class="hidden md:inline font-code-sm text-code-sm text-success">SLA Système : 99.98%</span>
+        <button type="button" aria-label="Notifications" class="relative p-2 text-on-surface-variant hover:text-primary rounded-lg transition-colors">
+          <span class="material-symbols-outlined text-[22px]">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
+        </button>
+        <div class="flex items-center gap-space-sm">
+          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-label-md text-label-md">
+            {{ auth.initials() || 'YB' }}
+          </div>
+          <div class="hidden sm:flex flex-col leading-tight">
+            <span class="font-label-md text-label-md text-on-surface font-semibold">{{ auth.user()?.firstName ?? 'Yassine' }} {{ (auth.user()?.lastName ?? 'B.').charAt(0) }}.</span>
+            <span class="font-code-sm text-code-sm text-outline">Super Admin B2B</span>
+          </div>
+          <button type="button" (click)="logout()" aria-label="Se déconnecter"
+                  class="p-2 text-on-surface-variant hover:text-error rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-[20px]">logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 min-w-0 bg-surface">
+      <router-outlet />
+    </main>
+  </div>
+</div>

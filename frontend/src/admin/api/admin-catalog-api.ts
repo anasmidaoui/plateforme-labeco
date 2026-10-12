@@ -1,0 +1,226 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, catchError, map } from 'rxjs';
+
+import { StockStatus } from '../../core/models/catalog';
+import { toUserErrorWith } from '../../core/api/auth-api';
+
+/** Conditionnement d'une fiche ; prix et stock se règlent par variante. */
+export interface AdminVariant {
+  id: string;
+  ref: string;
+  packaging: string;
+  unit: string;
+  designation?: string | null;
+  active: boolean;
+}
+
+/** Fiche éditable, produit archivé compris. */
+export interface AdminProduct {
+  id: string;
+  slug: string;
+  name: string;
+  shortName: string;
+  brand: string;
+  categorySlug: string;
+  categoryName: string;
+  divisionSlug: string;
+  cas?: string | null;
+  formula?: string | null;
+  purity?: string | null;
+  description?: string | null;
+  highlights: string[];
+  keywords: string[];
+  isNew: boolean;
+  isPromo: boolean;
+  active: boolean;
+  image?: string | null;
+  variants: AdminVariant[];
+}
+
+export interface ProductUpdate {
+  name: string;
+  shortName: string;
+  brand: string;
+  categorySlug: string;
+  cas: string;
+  formula: string;
+  purity: string;
+  description: string;
+  highlights: string[];
+  keywords: string[];
+  isNew: boolean;
+  isPromo: boolean;
+}
+
+export interface NewProduct {
+  name: string;
+  shortName: string;
+  brand: string;
+  categorySlug: string;
+  cas: string;
+  formula: string;
+  description: string;
+  ref: string;
+  packaging: string;
+  unit: string;
+}
+
+export interface ArchivedProduct {
+  slug: string;
+  name: string;
+  ref: string | null;
+  brand: string;
+  archivedAt: string;
+}
+
+/** Catégorie de rattachement (niveau 2) et sa division. */
+export interface AdminCategory {
+  slug: string;
+  name: string;
+  divisionSlug: string;
+  divisionName: string;
+}
+
+export interface VariantPrice {
+  amountHt: number;
+  tiers: { minQty: number; unitPrice: number }[];
+}
+
+export interface PriceHistoryEntry {
+  amountHt: number;
+  validFrom: string;
+  validTo?: string | null;
+}
+
+export interface WarehouseStock {
+  code: string;
+  name: string;
+  city: string;
+  qtyOnHand: number;
+  qtyReserved: number;
+  lowStockThreshold: number;
+  leadTime: string;
+  restockEta?: string | null;
+}
+
+export interface WarehouseStockInput {
+  code: string;
+  qtyOnHand: number;
+  lowStockThreshold: number;
+  leadTime: string;
+  restockEta: string | null;
+}
+
+/** Stock par entrepôt et pastille qui en résulte au catalogue. */
+export interface StockView {
+  warehouses: WarehouseStock[];
+  stockStatus: StockStatus;
+  qtyAvailable: number;
+}
+
+/**
+ * Frontière avec la gestion du catalogue. Chaque donnée est écrite par le
+ * service qui la possède : la fiche par catalog-service, le prix par
+ * pricing-service, le stock par inventory-service.
+ */
+export abstract class AdminCatalogApi {
+  abstract product(slug: string): Observable<AdminProduct>;
+  abstract update(slug: string, update: ProductUpdate): Observable<AdminProduct>;
+  abstract setActive(slug: string, active: boolean): Observable<AdminProduct>;
+  abstract create(product: NewProduct): Observable<AdminProduct>;
+  abstract archived(): Observable<ArchivedProduct[]>;
+  abstract categories(): Observable<AdminCategory[]>;
+  /** null si la variante n'a encore aucun prix. */
+  abstract currentPrice(variantId: string): Observable<number | null>;
+  abstract priceHistory(variantId: string): Observable<PriceHistoryEntry[]>;
+  abstract setPrice(variantId: string, amountHt: number): Observable<VariantPrice>;
+  abstract stock(variantId: string): Observable<StockView>;
+  abstract setStock(variantId: string, warehouses: WarehouseStockInput[]): Observable<StockView>;
+}
+
+const catalogError = toUserErrorWith(
+  "catalog-service ne répond pas : la fiche n'a pas été enregistrée.",
+);
+const pricingError = toUserErrorWith(
+  "pricing-service ne répond pas : le prix n'a pas été enregistré.",
+);
+const stockError = toUserErrorWith(
+  "inventory-service ne répond pas : le stock n'a pas été enregistré.",
+);
+
+@Injectable()
+export class HttpAdminCatalogApi extends AdminCatalogApi {
+  private readonly http = inject(HttpClient);
+  private readonly catalog = '/api/catalog/admin';
+  private readonly pricing = '/api/pricing/admin';
+  private readonly inventory = '/api/inventory/admin';
+
+  product(slug: string): Observable<AdminProduct> {
+    return this.http
+      .get<AdminProduct>(`${this.catalog}/products/${encodeURIComponent(slug)}`)
+      .pipe(catchError(catalogError));
+  }
+
+  update(slug: string, update: ProductUpdate): Observable<AdminProduct> {
+    return this.http
+      .put<AdminProduct>(`${this.catalog}/products/${encodeURIComponent(slug)}`, update)
+      .pipe(catchError(catalogError));
+  }
+
+  setActive(slug: string, active: boolean): Observable<AdminProduct> {
+    return this.http
+      .patch<AdminProduct>(`${this.catalog}/products/${encodeURIComponent(slug)}/active`, {
+        active,
+      })
+      .pipe(catchError(catalogError));
+  }
+
+  create(product: NewProduct): Observable<AdminProduct> {
+    return this.http
+      .post<AdminProduct>(`${this.catalog}/products`, product)
+      .pipe(catchError(catalogError));
+  }
+
+  archived(): Observable<ArchivedProduct[]> {
+    return this.http
+      .get<ArchivedProduct[]>(`${this.catalog}/products/archived`)
+      .pipe(catchError(catalogError));
+  }
+
+  categories(): Observable<AdminCategory[]> {
+    return this.http
+      .get<AdminCategory[]>(`${this.catalog}/categories`)
+      .pipe(catchError(catalogError));
+  }
+
+  currentPrice(variantId: string): Observable<number | null> {
+    return this.priceHistory(variantId).pipe(
+      map((history) => history.find((entry) => !entry.validTo)?.amountHt ?? null),
+    );
+  }
+
+  priceHistory(variantId: string): Observable<PriceHistoryEntry[]> {
+    return this.http
+      .get<PriceHistoryEntry[]>(`${this.pricing}/prices/${encodeURIComponent(variantId)}/history`)
+      .pipe(catchError(pricingError));
+  }
+
+  setPrice(variantId: string, amountHt: number): Observable<VariantPrice> {
+    return this.http
+      .put<VariantPrice>(`${this.pricing}/prices/${encodeURIComponent(variantId)}`, { amountHt })
+      .pipe(catchError(pricingError));
+  }
+
+  stock(variantId: string): Observable<StockView> {
+    return this.http
+      .get<StockView>(`${this.inventory}/stock/${encodeURIComponent(variantId)}`)
+      .pipe(catchError(stockError));
+  }
+
+  setStock(variantId: string, warehouses: WarehouseStockInput[]): Observable<StockView> {
+    return this.http
+      .put<StockView>(`${this.inventory}/stock/${encodeURIComponent(variantId)}`, { warehouses })
+      .pipe(catchError(stockError));
+  }
+}

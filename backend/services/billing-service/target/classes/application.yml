@@ -1,0 +1,44 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: billing-service
+  datasource:
+    # Une base par service : aucun service ne lit les tables d'un autre.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/labeco_billing}
+    username: ${DB_USER:labeco}
+    password: ${DB_PASSWORD:labeco}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway fait foi sur le schema ; Hibernate ne cree jamais de table.
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+labeco:
+  services:
+    # Commande a facturer (GET /api/orders/{id}/billing), lue avec le jeton de l'admin.
+    order-url: ${ORDER_URL:http://localhost:8086}
+  jwt:
+    # Le meme secret qu'identity-service, qui signe les jetons.
+    secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    ma.labeco: INFO

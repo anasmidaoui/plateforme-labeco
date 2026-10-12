@@ -1,0 +1,36 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: cart-service
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+
+labeco:
+  cart:
+    # Un panier sans compte disparait apres 30 jours sans modification ; celui
+    # d'un compte, apres 90. Chaque modification relance le delai.
+    guest-ttl: ${CART_GUEST_TTL:P30D}
+    user-ttl: ${CART_USER_TTL:P90D}
+  jwt:
+    # Le meme secret qu'identity-service : un panier de compte suit l'utilisateur
+    # d'un appareil a l'autre, d'apres son jeton.
+    secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    ma.labeco: INFO

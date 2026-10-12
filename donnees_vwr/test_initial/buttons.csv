@@ -1,0 +1,733 @@
+﻿tag,role,text,href,absolute_url,aria_label,title,visible
+button,,Passer à En-tête,,,,,True
+button,,Passer à Contenu principal,,,,,True
+button,,Passer à Pied de page,,,,,True
+a,,,/fr/fr/,https://www.vwr.com/fr/fr/,,,True
+a,,Avancé,,,,,False
+a,,FDS,,,,,False
+a,,Certificats,,,,,False
+a,,Données du fabricant,,,,,False
+button,,Ask AI,,,,,True
+a,link,Se connecter,/fr/fr/sign-in,https://www.vwr.com/fr/fr/sign-in,,,True
+a,link,S'inscrire,/fr/fr/login/register,https://www.vwr.com/fr/fr/login/register,,,True
+a,,,,,,,True
+a,,Produits,,,,,True
+a,,Vue d'ensemble,/fr/fr/products,https://www.vwr.com/fr/fr/products,,,False
+a,,Produits pour les sciences de la vie,/fr/fr/products/life-sciences,https://www.vwr.com/fr/fr/products/life-sciences,,,False
+a,,Biologie cellulaire,/fr/fr/products/life-sciences/cell-biology,https://www.vwr.com/fr/fr/products/life-sciences/cell-biology,,,False
+a,,Sérums,/fr/fr/category/8116937/srums-srum,https://www.vwr.com/fr/fr/category/8116937/srums-srum,,,False
+a,,Médias,/fr/fr/products/life-sciences/cell-culture-media,https://www.vwr.com/fr/fr/products/life-sciences/cell-culture-media,,,False
+a,,Compléments alimentaires et antibiotiques,/fr/fr/category/21442165/supplments-et-additifs-pour-culture-cellulaire,https://www.vwr.com/fr/fr/category/21442165/supplments-et-additifs-pour-culture-cellulaire,,,False
+a,,"Cytokines, Facteurs de Croissance et Inhibiteurs",/fr/fr/category/3617120/proteins-and-peptides,https://www.vwr.com/fr/fr/category/3617120/proteins-and-peptides,,,False
+a,,Transfection,/fr/fr/products/life-sciences/transfection,https://www.vwr.com/fr/fr/products/life-sciences/transfection,,,False
+a,,Matrices extracellulaires et Plaques coatées,/fr/fr/search/Extracellular Matrices and Coated Plates,https://www.vwr.com/fr/fr/search/Extracellular Matrices and Coated Plates,,,False
+a,,Consommables pour la culture cellulaire,/fr/fr/products/life-sciences/cell-culture-consumables,https://www.vwr.com/fr/fr/products/life-sciences/cell-culture-consumables,,,False
+a,,Anticorps,/fr/fr/category/3617058/anticorps,https://www.vwr.com/fr/fr/category/3617058/anticorps,,,False
+a,,Immunoessais et essais cellulaires,/fr/fr/products/life-sciences/immunoassays-and-cellular-assays,https://www.vwr.com/fr/fr/products/life-sciences/immunoassays-and-cellular-assays,,,False
+a,,Equipements et Instruments de biologie cellulaire,/fr/fr/products/life-sciences/cell-biology-equipment-and-instruments,https://www.vwr.com/fr/fr/products/life-sciences/cell-biology-equipment-and-instruments,,,False
+a,,Génomique,/fr/fr/products/life-sciences/genomics,https://www.vwr.com/fr/fr/products/life-sciences/genomics,,,False
+a,,Préparation d'échantillons d'acide nucléique,/fr/fr/products/life-sciences/nucleic-acid-sample-prep,https://www.vwr.com/fr/fr/products/life-sciences/nucleic-acid-sample-prep,,,False
+a,,Clonage et édition génique,/fr/fr/products/life-sciences/cloning-and-gene-editing,https://www.vwr.com/fr/fr/products/life-sciences/cloning-and-gene-editing,,,False
+a,,Séquençage,/fr/fr/products/life-sciences/sequencing,https://www.vwr.com/fr/fr/products/life-sciences/sequencing,,,False
+a,,Eléctrophorèse de l'ADN,/fr/fr/products/life-sciences/dna-electropheresis,https://www.vwr.com/fr/fr/products/life-sciences/dna-electropheresis,,,False
+a,,Amplification,/fr/fr/products/life-sciences/amplification,https://www.vwr.com/fr/fr/products/life-sciences/amplification,,,False
+a,,Microbiologie,/fr/fr/products/life-sciences/microbiology,https://www.vwr.com/fr/fr/products/life-sciences/microbiology,,,False
+a,,Milieux de culture pour la microbiologie,/fr/fr/products/life-sciences/culture-media-for-microbiology,https://www.vwr.com/fr/fr/products/life-sciences/culture-media-for-microbiology,,,False
+a,,Tests rapides,/fr/fr/category/8671011/tests-microbiologiques,https://www.vwr.com/fr/fr/category/8671011/tests-microbiologiques,,,False
+a,,Tests de micro-organismes,/fr/fr/category/9764241/tests-sur-les-micro-organismes,https://www.vwr.com/fr/fr/category/9764241/tests-sur-les-micro-organismes,,,False
+a,,Solutions de coloration,/fr/fr/search/Staining%20Solutions,https://www.vwr.com/fr/fr/search/Staining%20Solutions,,,False
+a,,Kits pour la microscopie,/fr/fr/search/Kits for Microscopy?query=Kits for Microscopy:relevance:category:3617060,https://www.vwr.com/fr/fr/search/Kits for Microscopy?query=Kits for Microscopy:relevance:category:3617060,,,False
+a,,Contrôle de l'hygiène,/fr/fr/category/595417/tests-de-contrle-de-lhygine,https://www.vwr.com/fr/fr/category/595417/tests-de-contrle-de-lhygine,,,False
+a,,Fournitures Anaérobies et Générateurs de Gaz,/fr/fr/category/2293781/chambres-anarobies,https://www.vwr.com/fr/fr/category/2293781/chambres-anarobies,,,False
+a,,Échantillonneurs d'air,/fr/fr/category/595275/chantillonneurs-dair,https://www.vwr.com/fr/fr/category/595275/chantillonneurs-dair,,,False
+a,,Compteurs de colonies,/fr/fr/category/584853/compteurs-de-colonies,https://www.vwr.com/fr/fr/category/584853/compteurs-de-colonies,,,False
+a,,Diluteurs gravimétriques,/fr/fr/search/Gravimetric%20dilutors,https://www.vwr.com/fr/fr/search/Gravimetric%20dilutors,,,False
+a,,Préparateurs de milieux de culture,/fr/fr/search/Media%20preparators,https://www.vwr.com/fr/fr/search/Media%20preparators,,,False
+a,,Distributeurs de milieux de culture,/fr/fr/search/Media%20Dispensers,https://www.vwr.com/fr/fr/search/Media%20Dispensers,,,False
+a,,Protéomique,/fr/fr/products/life-sciences/proteomics,https://www.vwr.com/fr/fr/products/life-sciences/proteomics,,,False
+a,,Extraction de protéines,/fr/fr/applications/life-sciences/protein-expression-technology,https://www.vwr.com/fr/fr/applications/life-sciences/protein-expression-technology,,,False
+a,,Purification de protéines,/fr/fr/products/life-sciences/protein-purification,https://www.vwr.com/fr/fr/products/life-sciences/protein-purification,,,False
+a,,Électrophorèse et transfert,/fr/fr/products/life-sciences/electrophoresis-and-blotting,https://www.vwr.com/fr/fr/products/life-sciences/electrophoresis-and-blotting,,,False
+a,,Détection et quantification des protéines,/fr/fr/search/Protein Detection and Quantification?query=Protein Detection and Quantification:relevance:category:3617269,https://www.vwr.com/fr/fr/search/Protein Detection and Quantification?query=Protein Detection and Quantification:relevance:category:3617269,,,False
+a,,Anticorps,/fr/fr/category/3617058/anticorps,https://www.vwr.com/fr/fr/category/3617058/anticorps,,,False
+a,,Liaison des protéines Étiquetage,/fr/fr/category/3617119/systmes-de-liaison-et-de-marquage-des-protines,https://www.vwr.com/fr/fr/category/3617119/systmes-de-liaison-et-de-marquage-des-protines,,,False
+a,,Synthèse peptidique,/fr/fr/search/peptide%20synthesis,https://www.vwr.com/fr/fr/search/peptide%20synthesis,,,False
+a,,Mobilier de laboratoire,/fr/fr/products/laboratory-furniture,https://www.vwr.com/fr/fr/products/laboratory-furniture,,,False
+a,,Plans de travail,/fr/fr/category/589216/tables,https://www.vwr.com/fr/fr/category/589216/tables,,,False
+a,,Bancs pour vestiaires,/fr/fr/category/3617406/bancs-pour-vestiaires,https://www.vwr.com/fr/fr/category/3617406/bancs-pour-vestiaires,,,False
+a,,Étagères,/fr/fr/category/588945/tagres,https://www.vwr.com/fr/fr/category/588945/tagres,,,False
+a,,Étagères et Racks pour vestiaires,/fr/fr/category/3617408/portemanteaux,https://www.vwr.com/fr/fr/category/3617408/portemanteaux,,,False
+a,,Tables et Postes de travail,/fr/fr/products/laboratory-furniture/tables-and-workstations,https://www.vwr.com/fr/fr/products/laboratory-furniture/tables-and-workstations,,,False
+a,,Tables,/fr/fr/category/589216/tables,https://www.vwr.com/fr/fr/category/589216/tables,,,False
+a,,Tables de Pesée,/fr/fr/search/Balance%20table?query=Balance%20table:relevance:discontinued:false:tx_product:false:category:588631,https://www.vwr.com/fr/fr/search/Balance%20table?query=Balance%20table:relevance:discontinued:false:tx_product:false:category:588631,,,False
+a,,Postes de travail modulaires,/fr/fr/search/Modular%20Workstations,https://www.vwr.com/fr/fr/search/Modular%20Workstations,,,False
+a,,Chaises et Tabourets de laboratoire,/fr/fr/category/583763/chaises,https://www.vwr.com/fr/fr/category/583763/chaises,,,False
+a,,Escabeaux et Marche pieds,/fr/fr/category/562005/escabeaux-et-marchepieds,https://www.vwr.com/fr/fr/category/562005/escabeaux-et-marchepieds,,,False
+a,,Hottes aspirantes et Enceintes d'extraction,/fr/fr/products/laboratory-furniture/fume-hoods-and-enclosures,https://www.vwr.com/fr/fr/products/laboratory-furniture/fume-hoods-and-enclosures,,,False
+a,,Hottes de pharmacie,/fr/fr/category/588211/hottes-et-coffrets,https://www.vwr.com/fr/fr/category/588211/hottes-et-coffrets,,,False
+a,,Hottes à extraction,/fr/fr/category/588608/sorbonnes--extraction,https://www.vwr.com/fr/fr/category/588608/sorbonnes--extraction,,,False
+a,,Enceintes pour la recherche animale,/fr/fr/category/3617382/hottes-pour-la-recherche-animale,https://www.vwr.com/fr/fr/category/3617382/hottes-pour-la-recherche-animale,,,False
+a,,Enceintes de pesée,/fr/fr/category/3617384/enceintes-de-pese,https://www.vwr.com/fr/fr/category/3617384/enceintes-de-pese,,,False
+a,,Hottes chimiques,/fr/fr/category/3617386/hottes-chimiques,https://www.vwr.com/fr/fr/category/3617386/hottes-chimiques,,,False
+a,,Enceintes pour médecine légale,/fr/fr/category/7965583/enceintes-pour-mdecine-lgale,https://www.vwr.com/fr/fr/category/7965583/enceintes-pour-mdecine-lgale,,,False
+a,,Hottes sans conduits,/fr/fr/category/2996094/hottes-filtrantes,https://www.vwr.com/fr/fr/category/2996094/hottes-filtrantes,,,False
+a,,Hottes à flux laminaire,/fr/fr/category/588341/hottes--flux-laminaire,https://www.vwr.com/fr/fr/category/588341/hottes--flux-laminaire,,,False
+a,,Chariots,/fr/fr/category/574854/chariots,https://www.vwr.com/fr/fr/category/574854/chariots,,,False
+a,,Boîtes à gants,/fr/fr/category/821290/botes--gants-et-sacs--gants,https://www.vwr.com/fr/fr/category/821290/botes--gants-et-sacs--gants,,,False
+a,,Consommables de laboratoire,/fr/fr/laboratory-consumables-supplies,https://www.vwr.com/fr/fr/laboratory-consumables-supplies,,,False
+a,,Verrerie,/fr/fr/products/laboratory-consumables/glassware,https://www.vwr.com/fr/fr/products/laboratory-consumables/glassware,,,False
+a,,Tubes de culture,/fr/fr/category/575283/tubes-de-culture,https://www.vwr.com/fr/fr/category/575283/tubes-de-culture,,,False
+a,,Fioles,/fr/fr/category/578226/fioles,https://www.vwr.com/fr/fr/category/578226/fioles,,,False
+a,,Bouteilles,/fr/fr/products/laboratory-consumables/bottles,https://www.vwr.com/fr/fr/products/laboratory-consumables/bottles,,,False
+a,,Flacons,/fr/fr/products/laboratory-consumables/flasks,https://www.vwr.com/fr/fr/products/laboratory-consumables/flasks,,,False
+a,,Eprouvettes graduées,/fr/fr/category/18496714/prouvettes-gradues,https://www.vwr.com/fr/fr/category/18496714/prouvettes-gradues,,,False
+a,,Béchers,/fr/fr/category/542760/bchers,https://www.vwr.com/fr/fr/category/542760/bchers,,,False
+a,,Pots,/fr/fr/category/561692/pots,https://www.vwr.com/fr/fr/category/561692/pots,,,False
+a,,Bassins et Coupelles d’évaporation,/fr/fr/category/552485/capsules-dvaporation,https://www.vwr.com/fr/fr/category/552485/capsules-dvaporation,,,False
+a,,Entonnoirs,/fr/fr/category/558085/entonnoirs,https://www.vwr.com/fr/fr/category/558085/entonnoirs,,,False
+a,,Cellules et Cuvettes,/fr/fr/category/551920/cuvettes,https://www.vwr.com/fr/fr/category/551920/cuvettes,,,False
+a,,Verrerie pour la distillation,/fr/fr/category/2993757/composants-de-distillation,https://www.vwr.com/fr/fr/category/2993757/composants-de-distillation,,,False
+a,,Dessicateurs,/fr/fr/category/552180/dessiccateurs,https://www.vwr.com/fr/fr/category/552180/dessiccateurs,,,False
+a,,"Anatomie, Pathologie et Clinique",/fr/fr/products/laboratory-consumables/anatomy-pathology-clinical,https://www.vwr.com/fr/fr/products/laboratory-consumables/anatomy-pathology-clinical,,,False
+a,,Lames,/fr/fr/products/laboratory-consumables/slides,https://www.vwr.com/fr/fr/products/laboratory-consumables/slides,,,False
+a,,Lamelles couvre-objets,/fr/fr/category/33131558/lamelles-couvre-objet,https://www.vwr.com/fr/fr/category/33131558/lamelles-couvre-objet,,,False
+a,,Cellules de numération,/fr/fr/category/21395530/cellules-de-numration,https://www.vwr.com/fr/fr/category/21395530/cellules-de-numration,,,False
+a,,Aiguilles pour seringues,/fr/fr/category/24796062/aiguilles-pour-seringues,https://www.vwr.com/fr/fr/category/24796062/aiguilles-pour-seringues,,,False
+a,,Seringues médicales,/fr/fr/category/2993403/seringues-mdicales,https://www.vwr.com/fr/fr/category/2993403/seringues-mdicales,,,False
+a,,Écouvillons à usage clinique,/fr/fr/category/8082420/couvillons--usage-clinique,https://www.vwr.com/fr/fr/category/8082420/couvillons--usage-clinique,,,False
+a,,Baisse-langue,/fr/fr/category/28927686/abaisse-langues,https://www.vwr.com/fr/fr/category/28927686/abaisse-langues,,,False
+a,,Lancettes,/fr/fr/category/543317/lancettes,https://www.vwr.com/fr/fr/category/543317/lancettes,,,False
+a,,Lames,/fr/fr/category/3617124/rasoirs-et-lames,https://www.vwr.com/fr/fr/category/3617124/rasoirs-et-lames,,,False
+a,,Récipients à échantillons,/fr/fr/category/3278087/rcipients-de-collecte-dchantillon,https://www.vwr.com/fr/fr/category/3278087/rcipients-de-collecte-dchantillon,,,False
+a,,Cuves de coloration,/fr/fr/category/561693/cuves-de-coloration,https://www.vwr.com/fr/fr/category/561693/cuves-de-coloration,,,False
+a,,Portoirs à coloration,/fr/fr/category/568177/portoirs--coloration,https://www.vwr.com/fr/fr/category/568177/portoirs--coloration,,,False
+a,,Filtration,/fr/fr/products/laboratory-consumables/filtration,https://www.vwr.com/fr/fr/products/laboratory-consumables/filtration,,,False
+a,,Collecteurs de filtration,/fr/fr/category/21802786/collecteurs,https://www.vwr.com/fr/fr/category/21802786/collecteurs,,,False
+a,,Filtres pour bouchons de flacons,/fr/fr/category/553477/units-de-filtration-sous-vide,https://www.vwr.com/fr/fr/category/553477/units-de-filtration-sous-vide,,,False
+a,,Capsules de filtration,/fr/fr/category/555000/capsules-de-filtration,https://www.vwr.com/fr/fr/category/555000/capsules-de-filtration,,,False
+a,,Filtres-seringue,/fr/fr/category/555475/filtres-seringue,https://www.vwr.com/fr/fr/category/555475/filtres-seringue,,,False
+a,,Filtres de ventilation,/fr/fr/category/556052/filtres-de-ventilation,https://www.vwr.com/fr/fr/category/556052/filtres-de-ventilation,,,False
+a,,Tubulure pour dialyse,/fr/fr/category/577781/membranes-de-dialyse,https://www.vwr.com/fr/fr/category/577781/membranes-de-dialyse,,,False
+a,,Filtres à membrane,/fr/fr/category/555069/filtres--membrane,https://www.vwr.com/fr/fr/category/555069/filtres--membrane,,,False
+a,,Dispositifs de flux tangentiel,/fr/fr/category/556020/systmes-de-filtration-tangentielle,https://www.vwr.com/fr/fr/category/556020/systmes-de-filtration-tangentielle,,,False
+a,,Plaques filtrantes,/fr/fr/category/6942132/plaques-de-filtration,https://www.vwr.com/fr/fr/category/6942132/plaques-de-filtration,,,False
+a,,Disques filtrants,/fr/fr/category/553914/disques-filtrants,https://www.vwr.com/fr/fr/category/553914/disques-filtrants,,,False
+a,,Papiers filtrants,/fr/fr/products/laboratory-consumables/filter-papers,https://www.vwr.com/fr/fr/products/laboratory-consumables/filter-papers,,,False
+a,,Filtres pour la centrifugation,/fr/fr/category/553528/filtres-pour-centrifugation,https://www.vwr.com/fr/fr/category/553528/filtres-pour-centrifugation,,,False
+a,,Articles Plastique (Général),/fr/fr/products/laboratory-consumables/general-plasticware,https://www.vwr.com/fr/fr/products/laboratory-consumables/general-plasticware,,,False
+a,,Bonbonnes,/fr/fr/category/544276/bonbonnes,https://www.vwr.com/fr/fr/category/544276/bonbonnes,,,False
+a,,Flacons en plastique,/fr/fr/category/2993866/flacons-en-plastique,https://www.vwr.com/fr/fr/category/2993866/flacons-en-plastique,,,False
+a,,Flacons pour la culture cellulaire,/fr/fr/category/556216/flacons-pour-culture-cellulaire,https://www.vwr.com/fr/fr/category/556216/flacons-pour-culture-cellulaire,,,False
+a,,Tubes à centrifuger,/fr/fr/category/574937/tubes--centrifuger,https://www.vwr.com/fr/fr/category/574937/tubes--centrifuger,,,False
+a,,Supports pour tubes,/fr/fr/category/37146561/portoirs-pour-tubes,https://www.vwr.com/fr/fr/category/37146561/portoirs-pour-tubes,,,False
+a,,Tapis et Films d'étanchéité,/fr/fr/category/569432/microplaque-sceaux,https://www.vwr.com/fr/fr/category/569432/microplaque-sceaux,,,False
+a,,Plateaux de pesée en plastique,/fr/fr/category/543385/nacelles-de-pese,https://www.vwr.com/fr/fr/category/543385/nacelles-de-pese,,,False
+a,,Pipettes de transfert,/fr/fr/category/566263/pipettes-pasteur,https://www.vwr.com/fr/fr/category/566263/pipettes-pasteur,,,False
+a,,Boîtes de Petri,/fr/fr/category/552704/botes-de-petri,https://www.vwr.com/fr/fr/category/552704/botes-de-petri,,,False
+a,,Liens vers plaques à puits profonds,/fr/fr/category/3617462/microplaques-deepwell,https://www.vwr.com/fr/fr/category/3617462/microplaques-deepwell,,,False
+a,,Cryotubes,/fr/fr/c/578226?query=Vials:relevance:allCategories:578226:discontinued:false:tx_product:false:category:578226:facet_consumablesattributetype.vialtype:Cryogenic%20vial,https://www.vwr.com/fr/fr/c/578226?query=Vials:relevance:allCategories:578226:discontinued:false:tx_product:false:category:578226:facet_consumablesattributetype.vialtype:Cryogenic%20vial,,,False
+a,,Pipelines sérologiques,/fr/fr/category/566094/pipettes-srologiques,https://www.vwr.com/fr/fr/category/566094/pipettes-srologiques,,,False
+a,,Creusets et Types de métaux,/fr/fr/products/laboratory-consumables/crucibles-and-metal-type,https://www.vwr.com/fr/fr/products/laboratory-consumables/crucibles-and-metal-type,,,False
+a,,Creusets,/fr/fr/category/551739/creusets,https://www.vwr.com/fr/fr/category/551739/creusets,,,False
+a,,Coupelles de Pesée,/fr/fr/category/543385/nacelles-de-pese,https://www.vwr.com/fr/fr/category/543385/nacelles-de-pese,,,False
+a,,Scalpels,/fr/fr/category/569019/bistouris-et-pices-dtaches,https://www.vwr.com/fr/fr/category/569019/bistouris-et-pices-dtaches,,,False
+a,,Pinces,/fr/fr/category/574466/pinces,https://www.vwr.com/fr/fr/category/574466/pinces,,,False
+a,,Forceps et Pinces brucelles,/fr/fr/category/557831/pinces,https://www.vwr.com/fr/fr/category/557831/pinces,,,False
+a,,Ciseaux,/fr/fr/category/569210/ciseaux,https://www.vwr.com/fr/fr/category/569210/ciseaux,,,False
+a,,Bouchons en aluminium,/fr/fr/category/809117/bouchons-pour-tubes--essais,https://www.vwr.com/fr/fr/category/809117/bouchons-pour-tubes--essais,,,False
+a,,Supports,/fr/fr/category/568878/supports-de-statif,https://www.vwr.com/fr/fr/category/568878/supports-de-statif,,,False
+a,,Tamis,/fr/fr/category/596534/tamis,https://www.vwr.com/fr/fr/category/596534/tamis,,,False
+a,,Barreaux magnétiques,/fr/fr/category/571175/barreaux-magntiques,https://www.vwr.com/fr/fr/category/571175/barreaux-magntiques,,,False
+a,,Manipulation des liquides,/fr/fr/products/laboratory-consumables/liquid-handling,https://www.vwr.com/fr/fr/products/laboratory-consumables/liquid-handling,,,False
+a,,Embouts de pipettes manuelles,/fr/fr/category/8287316/pipette-tips?query=Pipette%20Tips:relevance:allCategories:8287316:category:8287316:facet_consumablesproducttype.h_tip_type_lov:Manual%20pipette%20tip,https://www.vwr.com/fr/fr/category/8287316/pipette-tips?query=Pipette%20Tips:relevance:allCategories:8287316:category:8287316:facet_consumablesproducttype.h_tip_type_lov:Manual%20pipette%20tip,,,False
+a,,Embouts de pipettes robotisées,/fr/fr/category/8287316/pipette-tips?query=Pipette%20Tips:relevance:allCategories:8287316:category:8287316:facet_consumablesproducttype.h_tip_type_lov:Robotic%20pipette%20tip,https://www.vwr.com/fr/fr/category/8287316/pipette-tips?query=Pipette%20Tips:relevance:allCategories:8287316:category:8287316:facet_consumablesproducttype.h_tip_type_lov:Robotic%20pipette%20tip,,,False
+a,,Réservoirs,/fr/fr/category/20532550/rservoirs-pour-ractifs,https://www.vwr.com/fr/fr/category/20532550/rservoirs-pour-ractifs,,,False
+a,,Distributeur pour flacons,/fr/fr/category/35416196/distributeurs-pour-flacons,https://www.vwr.com/fr/fr/category/35416196/distributeurs-pour-flacons,,,False
+a,,Burettes,/fr/fr/category/547146/burettes,https://www.vwr.com/fr/fr/category/547146/burettes,,,False
+a,,Pipettes mécaniques,/fr/fr/category/593579/pipetteurs,https://www.vwr.com/fr/fr/category/593579/pipetteurs,,,False
+a,,Pipettes de transfert,/fr/fr/category/566263/pipettes-pasteur,https://www.vwr.com/fr/fr/category/566263/pipettes-pasteur,,,False
+a,,Systèmes automatisés de manipulation de liquides,/fr/fr/category/40326659/systmes-automatiss-de-manipulation-de-liquides,https://www.vwr.com/fr/fr/category/40326659/systmes-automatiss-de-manipulation-de-liquides,,,False
+a,,Pipelines pas à pas et répétitives,/fr/fr/category/593752/pipettes--rptition,https://www.vwr.com/fr/fr/category/593752/pipettes--rptition,,,False
+a,,Contrôleurs et Remplisseurs de pipettes,/fr/fr/category/565751/pipeteurs,https://www.vwr.com/fr/fr/category/565751/pipeteurs,,,False
+a,,Pipettes électroniques,/fr/fr/search/electronic%20pipette,https://www.vwr.com/fr/fr/search/electronic%20pipette,,,False
+a,,Électrochimie,/fr/fr/products/laboratory-consumables/electrochemistry,https://www.vwr.com/fr/fr/products/laboratory-consumables/electrochemistry,,,False
+a,,Électrodes pH,/fr/fr/category/2058928/lectrodes-ph,https://www.vwr.com/fr/fr/category/2058928/lectrodes-ph,,,False
+a,,Électrodes ioniques spécifiques,/fr/fr/category/2058922/lectrodes-ise,https://www.vwr.com/fr/fr/category/2058922/lectrodes-ise,,,False
+a,,Électrodes de conductivité,/fr/fr/category/2173722/lectrodes-de-conductivit,https://www.vwr.com/fr/fr/category/2173722/lectrodes-de-conductivit,,,False
+a,,Sondes à oxygène dissous,/fr/fr/category/2173724/sondes--oxygne-dissous,https://www.vwr.com/fr/fr/category/2173724/sondes--oxygne-dissous,,,False
+a,,Électrodes Redox,/fr/fr/category/42285323/lectrodes-redox,https://www.vwr.com/fr/fr/category/42285323/lectrodes-redox,,,False
+a,,Produits chimiques,/fr/fr/products/chemicals,https://www.vwr.com/fr/fr/products/chemicals,,,False
+a,,Produits chimiques par marque,/fr/fr/products/chemicals/chemicals-by-brands,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-brands,,,False
+a,,Produits Chimiques par Méthode,/fr/fr/products/chemicals/chemicals-by-methods,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods,,,False
+a,,Chromatographie en phase liquide à haute pression (HPLC),/fr/fr/products/chemicals/chemicals-by-methods/hplc,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/hplc,,,False
+a,,Titration,/fr/fr/products/chemicals/chemicals-by-methods/titration,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/titration,,,False
+a,,Mesure du pH,/fr/fr/products/chemicals/chemicals-by-methods/ph-measurement,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/ph-measurement,,,False
+a,,Spéctroscopie UV/Vis,/fr/fr/products/chemicals/chemicals-by-methods/uvvis-spectroscopy,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/uvvis-spectroscopy,,,False
+a,,Tests de dissolution,/fr/fr/products/chemicals/chemicals-by-methods/dissolution-testing,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/dissolution-testing,,,False
+a,,Chromatographie Gazeuse,/fr/fr/products/chemicals/chemicals-by-methods/gc,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/gc,,,False
+a,,Mesure de la conductivité,/fr/fr/products/chemicals/chemicals-by-methods/conductivity-measurement,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/conductivity-measurement,,,False
+a,,Normes de propriétés physiques,/fr/fr/applications/quality-control,https://www.vwr.com/fr/fr/applications/quality-control,,,False
+a,,Résonance de l'aimant nucléaire,/fr/fr/products/chemicals/chemicals-by-methods/nmr-nuclear-magnetic-resonance,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/nmr-nuclear-magnetic-resonance,,,False
+a,,AAS / ICP,/fr/fr/products/chemicals/chemicals-by-methods/metal-trace-analysis-aasicp,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/metal-trace-analysis-aasicp,,,False
+a,,Détermination de l'azote,/fr/fr/products/chemicals/chemicals-by-methods/nitrogen-determination,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/nitrogen-determination,,,False
+a,,Produits chimiques par Catégorie,/fr/fr/products/chemicals/chemicals-by-categories,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-categories,,,False
+a,,Synthèse Organique,/fr/fr/products/chemicals/chemicals-by-categories/organic-synthesis,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-categories/organic-synthesis,,,False
+a,,Équipements et Instruments,/fr/fr/products/equipment-instrumentation,https://www.vwr.com/fr/fr/products/equipment-instrumentation,,,False
+a,,Autoclaves et Stérilisateurs,/fr/fr/category/13463277/autoclaves,https://www.vwr.com/fr/fr/category/13463277/autoclaves,,,False
+a,,Balances,/fr/fr/products/equipment-instruments/balances,https://www.vwr.com/fr/fr/products/equipment-instruments/balances,,,False
+a,,Balances de laboratoire,/fr/fr/category/581470/balances,https://www.vwr.com/fr/fr/category/581470/balances,,,False
+a,,Balances industrielles,/fr/fr/category/581470/balances,https://www.vwr.com/fr/fr/category/581470/balances,,,False
+a,,Balances d'humidité,/fr/fr/category/21273269/analyseurs-dhumidit,https://www.vwr.com/fr/fr/category/21273269/analyseurs-dhumidit,,,False
+a,,Centrifugeuses,/fr/fr/products/equipment-instruments/centrifuges,https://www.vwr.com/fr/fr/products/equipment-instruments/centrifuges,,,False
+a,,Mini-centrifugeuses,/fr/fr/category/583615/microcentrifugeuses,https://www.vwr.com/fr/fr/category/583615/microcentrifugeuses,,,False
+a,,Microcentrifugeuses,/fr/fr/category/583615/microcentrifugeuses,https://www.vwr.com/fr/fr/category/583615/microcentrifugeuses,,,False
+a,,Centrifugeuses de paillasse,/fr/fr/category/582903/centrifugeuses-de-paillasse,https://www.vwr.com/fr/fr/category/582903/centrifugeuses-de-paillasse,,,False
+a,,Centrifugeuses sur pied,/fr/fr/category/583555/centrifugeuses-sur-pieds,https://www.vwr.com/fr/fr/category/583555/centrifugeuses-sur-pieds,,,False
+a,,Environnement,/fr/fr/products/equipment-instruments/environment,https://www.vwr.com/fr/fr/products/equipment-instruments/environment,,,False
+a,,Échantillonneurs d'eau,/fr/fr/category/595485/chantillonneurs-deau,https://www.vwr.com/fr/fr/category/595485/chantillonneurs-deau,,,False
+a,,Floculation,/fr/fr/category/587921/floculateurs,https://www.vwr.com/fr/fr/category/587921/floculateurs,,,False
+a,,Débitmètres,/fr/fr/category/2326309/dbitmtres,https://www.vwr.com/fr/fr/category/2326309/dbitmtres,,,False
+a,,Turbidimètres,/fr/fr/category/598893/turbidimtres,https://www.vwr.com/fr/fr/category/598893/turbidimtres,,,False
+a,,Appareils de mesure de la DBO,/fr/fr/category/581421/systmes-de-dtermination-de-la-dbo,https://www.vwr.com/fr/fr/category/581421/systmes-de-dtermination-de-la-dbo,,,False
+a,,Spectrophotomètres,/fr/fr/category/597202/spectrophotomtres-et-photomtres,https://www.vwr.com/fr/fr/category/597202/spectrophotomtres-et-photomtres,,,False
+a,,Biophotomètres,/fr/fr/category/597203/biophotomtres,https://www.vwr.com/fr/fr/category/597203/biophotomtres,,,False
+a,,Photomètres de flamme,/fr/fr/category/18667207/photomtres-de-flamme,https://www.vwr.com/fr/fr/category/18667207/photomtres-de-flamme,,,False
+a,,Réflectomètres,/fr/fr/category/594831/rflectomtres,https://www.vwr.com/fr/fr/category/594831/rflectomtres,,,False
+a,,Chauffage et Climatisation,/fr/fr/products/equipment-instruments/heating-cooling,https://www.vwr.com/fr/fr/products/equipment-instruments/heating-cooling,,,False
+a,,Cryothermostats et Refroidisseurs,/fr/fr/products/equipment-instruments/cryothermostats-chillers,https://www.vwr.com/fr/fr/products/equipment-instruments/cryothermostats-chillers,,,False
+a,,Circulateurs et Thermostats,/fr/fr/products/equipment-instruments/heating-circulators-and-thermostats,https://www.vwr.com/fr/fr/products/equipment-instruments/heating-circulators-and-thermostats,,,False
+a,,"Bains, Bains à eau et Bains à agitation",/fr/fr/products/equipment-instruments/baths-water-baths-and-shaking-baths,https://www.vwr.com/fr/fr/products/equipment-instruments/baths-water-baths-and-shaking-baths,,,False
+a,,Réfrigérateurs,/fr/fr/category/595021/rfrigrateurs,https://www.vwr.com/fr/fr/category/595021/rfrigrateurs,,,False
+a,,Congélateurs,/fr/fr/products/equipment-instruments/freezers,https://www.vwr.com/fr/fr/products/equipment-instruments/freezers,,,False
+a,,Congélateurs ultra-basses températures,/fr/fr/category/22146769/conglateurs-ultra-basses-tempratures,https://www.vwr.com/fr/fr/category/22146769/conglateurs-ultra-basses-tempratures,,,False
+a,,Stockage Cryogénique,/fr/fr/category/546313/botes-pour-cryotubes,https://www.vwr.com/fr/fr/category/546313/botes-pour-cryotubes,,,False
+a,,Incubateurs,/fr/fr/products/equipment-instruments/incubators,https://www.vwr.com/fr/fr/products/equipment-instruments/incubators,,,False
+a,,Chambres d'essais climatiques,/fr/fr/products/equipment-instruments/testing-chambers,https://www.vwr.com/fr/fr/products/equipment-instruments/testing-chambers,,,False
+a,,Étuves standard,/fr/fr/category/2993461/tuves-standard,https://www.vwr.com/fr/fr/category/2993461/tuves-standard,,,False
+a,,Étuves haute température,/fr/fr/category/2993459/tuves-haute-temprature,https://www.vwr.com/fr/fr/category/2993459/tuves-haute-temprature,,,False
+a,,Fours,/fr/fr/category/593052/fours,https://www.vwr.com/fr/fr/category/593052/fours,,,False
+a,,Instruments de manipulation des liquides,/fr/fr/products/equipment-instruments/liquid-handling-instruments,https://www.vwr.com/fr/fr/products/equipment-instruments/liquid-handling-instruments,,,False
+a,,Diluteurs,/fr/fr/category/585662/diluteurs,https://www.vwr.com/fr/fr/category/585662/diluteurs,,,False
+a,,Distributeurs et Pompes,/fr/fr/category/35416196/distributeurs-pour-flacons,https://www.vwr.com/fr/fr/category/35416196/distributeurs-pour-flacons,,,False
+a,,Pipettes mécaniques,/fr/fr/category/593579/pipetteurs,https://www.vwr.com/fr/fr/category/593579/pipetteurs,,,False
+a,,Microbiologie,/fr/fr/products/equipment-instruments/microbiology-equipment-instruments,https://www.vwr.com/fr/fr/products/equipment-instruments/microbiology-equipment-instruments,,,False
+a,,Échantillonneurs d'air,/fr/fr/category/595275/chantillonneurs-dair,https://www.vwr.com/fr/fr/category/595275/chantillonneurs-dair,,,False
+a,,Homogénéisateurs de laboratoire,/fr/fr/category/590676/homognisateurs-de-laboratoire,https://www.vwr.com/fr/fr/category/590676/homognisateurs-de-laboratoire,,,False
+a,,Mixeurs pour laboratoires,/fr/fr/category/18667353/mixeurs-pour-laboratoires,https://www.vwr.com/fr/fr/category/18667353/mixeurs-pour-laboratoires,,,False
+a,,Distributeurs de milieux de culture,/fr/fr/category/593308/automates-de-distribution-pour-botes-de-petri,https://www.vwr.com/fr/fr/category/593308/automates-de-distribution-pour-botes-de-petri,,,False
+a,,Compteurs de colonies,/fr/fr/category/584853/compteurs-de-colonies,https://www.vwr.com/fr/fr/category/584853/compteurs-de-colonies,,,False
+a,,Microscopie,/fr/fr/products/equipment-instruments/microscopy-equipment-instruments,https://www.vwr.com/fr/fr/products/equipment-instruments/microscopy-equipment-instruments,,,False
+a,,Microscopes,/fr/fr/category/591868/microscopes,https://www.vwr.com/fr/fr/category/591868/microscopes,,,False
+a,,Caméras,/fr/fr/category/10551710/camras,https://www.vwr.com/fr/fr/category/10551710/camras,,,False
+a,,Éclairage,/fr/fr/category/7447944/ampoules-pour-microscopes,https://www.vwr.com/fr/fr/category/7447944/ampoules-pour-microscopes,,,False
+a,,Loupes,/fr/fr/category/591562/loupes,https://www.vwr.com/fr/fr/category/591562/loupes,,,False
+a,,"Mélangeurs, Agitateurs et Broyeurs",/fr/fr/products/equipment-instruments/mixers-stirrers-shakers-grinders,https://www.vwr.com/fr/fr/products/equipment-instruments/mixers-stirrers-shakers-grinders,,,False
+a,,Homogénéisateurs,/fr/fr/category/590438/homognisateurs,https://www.vwr.com/fr/fr/category/590438/homognisateurs,,,False
+a,,Broyeurs,/fr/fr/category/592349/broyeurs,https://www.vwr.com/fr/fr/category/592349/broyeurs,,,False
+a,,Agitateurs,/fr/fr/category/595560/agitateurs,https://www.vwr.com/fr/fr/category/595560/agitateurs,,,False
+a,,Agitateurs,/fr/fr/category/597614/agitateurs,https://www.vwr.com/fr/fr/category/597614/agitateurs,,,False
+a,,Agitateurs Vortex,/fr/fr/category/596357/agitateurs-vortex,https://www.vwr.com/fr/fr/category/596357/agitateurs-vortex,,,False
+a,,Broyeurs,/fr/fr/category/561176/broyeurs-pour-tissus,https://www.vwr.com/fr/fr/category/561176/broyeurs-pour-tissus,,,False
+a,,Mortiers et Pilons,/fr/fr/category/564947/mortiers-et-pilons,https://www.vwr.com/fr/fr/category/564947/mortiers-et-pilons,,,False
+a,,Mesures physiques,/fr/fr/products/equipment-instruments/physical-measurements,https://www.vwr.com/fr/fr/products/equipment-instruments/physical-measurements,,,False
+a,,Viscosimètres,/fr/fr/category/599829/viscosimtres,https://www.vwr.com/fr/fr/category/599829/viscosimtres,,,False
+a,,Extracteurs Soxhlet,/fr/fr/category/587851/extracteurs-soxhlet,https://www.vwr.com/fr/fr/category/587851/extracteurs-soxhlet,,,False
+a,,Réfractomètres,/fr/fr/category/594851/rfractomtres,https://www.vwr.com/fr/fr/category/594851/rfractomtres,,,False
+a,,Polarimètres,/fr/fr/category/594147/polarimtres,https://www.vwr.com/fr/fr/category/594147/polarimtres,,,False
+a,,Dispositifs de distillation,/fr/fr/category/585999/dispositifs-de-distillation,https://www.vwr.com/fr/fr/category/585999/dispositifs-de-distillation,,,False
+a,,Testeurs de point d'éclair,/fr/fr/category/587886/testeurs-de-point-dclair,https://www.vwr.com/fr/fr/category/587886/testeurs-de-point-dclair,,,False
+a,,Densimètres,/fr/fr/category/585566/densimtres,https://www.vwr.com/fr/fr/category/585566/densimtres,,,False
+a,,Hydromètres,/fr/fr/category/561310/hydromtres,https://www.vwr.com/fr/fr/category/561310/hydromtres,,,False
+a,,Sondes de température,/fr/fr/category/10870157/sondes-et-capteurs-de-temprature,https://www.vwr.com/fr/fr/category/10870157/sondes-et-capteurs-de-temprature,,,False
+a,,Calorimètres,/fr/fr/category/582861/calorimtres,https://www.vwr.com/fr/fr/category/582861/calorimtres,,,False
+a,,Manomètres,/fr/fr/category/591624/manomtres,https://www.vwr.com/fr/fr/category/591624/manomtres,,,False
+a,,Appareils de mesure du point de fusion,/fr/fr/category/591658/appareils-de-mesure-du-point-de-fusion,https://www.vwr.com/fr/fr/category/591658/appareils-de-mesure-du-point-de-fusion,,,False
+a,,Pompe,/fr/fr/products/equipment-instruments/pumps,https://www.vwr.com/fr/fr/products/equipment-instruments/pumps,,,False
+a,,Pompes péristaltiques,/fr/fr/category/594515/pompes-pristaltiques,https://www.vwr.com/fr/fr/category/594515/pompes-pristaltiques,,,False
+a,,Pompes à liquides,/fr/fr/products/equipment-instruments/liquid-pumps,https://www.vwr.com/fr/fr/products/equipment-instruments/liquid-pumps,,,False
+a,,Pompes à vide,/fr/fr/category/12252709/pompes--vide,https://www.vwr.com/fr/fr/category/12252709/pompes--vide,,,False
+a,,Pompes à vide à palettes,/fr/fr/category/599631/pompes--vide--palettes,https://www.vwr.com/fr/fr/category/599631/pompes--vide--palettes,,,False
+a,,Thermomètres et Hygromètres,/fr/fr/products/equipment-instruments/thermometers-hygrometers,https://www.vwr.com/fr/fr/products/equipment-instruments/thermometers-hygrometers,,,False
+a,,Thermomètres numériques,/fr/fr/category/10715565/thermomtres-numriques,https://www.vwr.com/fr/fr/category/10715565/thermomtres-numriques,,,False
+a,,Thermomètres Analogiques,/fr/fr/products/equipment-instruments/analog-thermometers,https://www.vwr.com/fr/fr/products/equipment-instruments/analog-thermometers,,,False
+a,,Hygromètres,/fr/fr/category/590732/hygromtres,https://www.vwr.com/fr/fr/category/590732/hygromtres,,,False
+a,,Enregistreurs graphiques,/fr/fr/category/583868/enregistreurs-graphiques,https://www.vwr.com/fr/fr/category/583868/enregistreurs-graphiques,,,False
+a,,Chromatographie,/fr/fr/products/chromatography,https://www.vwr.com/fr/fr/products/chromatography,,,False
+a,,Préparation des échantillons,/fr/fr/products/chromatography/sample-preparation,https://www.vwr.com/fr/fr/products/chromatography/sample-preparation,,,False
+a,,Filtres-seringue,/fr/fr/category/555475/filtres-seringue,https://www.vwr.com/fr/fr/category/555475/filtres-seringue,,,False
+a,,Plaques d'extraction de phase pour échantillons,/fr/fr/category/9801010/plaques-dextraction-pour-phase-solide,https://www.vwr.com/fr/fr/category/9801010/plaques-dextraction-pour-phase-solide,,,False
+a,,Extracteurs automatiques,/fr/fr/category/587831/extracteurs-automatiques,https://www.vwr.com/fr/fr/category/587831/extracteurs-automatiques,,,False
+a,,Colonnes de préparation des échantillons,/fr/fr/category/549309/colonnes-pour-chromatographie,https://www.vwr.com/fr/fr/category/549309/colonnes-pour-chromatographie,,,False
+a,,Unité d'extraction en phase solide manuelle,/fr/fr/category/9801010/plaques-dextraction-pour-phase-solide,https://www.vwr.com/fr/fr/category/9801010/plaques-dextraction-pour-phase-solide,,,False
+a,,Sorbants pour extraction en phase solide,/fr/fr/category/10010950/sorbants-spe,https://www.vwr.com/fr/fr/category/10010950/sorbants-spe,,,False
+a,,"Colonnes, Cartouches et Disques d'extraction en phase solide",/fr/fr/category/549309/colonnes-pour-chromatographie,https://www.vwr.com/fr/fr/category/549309/colonnes-pour-chromatographie,,,False
+a,,Chromatographie Liquide,/fr/fr/products/chromatography/liquid-chromatography,https://www.vwr.com/fr/fr/products/chromatography/liquid-chromatography,,,False
+a,,Hotte et Masque pour salle blanche Tyvek® IsoClean®,/fr/fr/products/chromatography/liquid-chromatography-uhplc-instrument,https://www.vwr.com/fr/fr/products/chromatography/liquid-chromatography-uhplc-instrument,,,False
+a,,Colonnes pour la chromatographie,/fr/fr/category/549309/colonnes-pour-chromatographie,https://www.vwr.com/fr/fr/category/549309/colonnes-pour-chromatographie,,,False
+a,,Flacons pour la chromatographie,/fr/fr/search/Chromatography Vials?query=Chromatography Vials:relevance:category:578226:facet_consumablesproducttype.h_vial_type_lov:Chromatography vial,https://www.vwr.com/fr/fr/search/Chromatography Vials?query=Chromatography Vials:relevance:category:578226:facet_consumablesproducttype.h_vial_type_lov:Chromatography vial,,,False
+a,,Seringues,/fr/fr/products/chromatography/liquid-chromatography-syringes,https://www.vwr.com/fr/fr/products/chromatography/liquid-chromatography-syringes,,,False
+a,,"Raccords, Tubes et Accessoires",/fr/fr/products/chromatography/liquid-chromatography-fittings-tubing-accessories,https://www.vwr.com/fr/fr/products/chromatography/liquid-chromatography-fittings-tubing-accessories,,,False
+a,,Matériaux en vrac,/fr/fr/category/8621811/sorbants-hplc,https://www.vwr.com/fr/fr/category/8621811/sorbants-hplc,,,False
+a,,Chromatographie Gazeuse (GC),/fr/fr/products/chromatography/gas-chromatography,https://www.vwr.com/fr/fr/products/chromatography/gas-chromatography,,,False
+a,,Instruments pour CPG,/fr/fr/category/6807728/chromatographes-en-phase-gazeuse,https://www.vwr.com/fr/fr/category/6807728/chromatographes-en-phase-gazeuse,,,False
+a,,Logiciels de chromatographie,/fr/fr/category/46250536/logiciels-de-chromatographie,https://www.vwr.com/fr/fr/category/46250536/logiciels-de-chromatographie,,,False
+a,,Colonnes pour la chromatographie,/fr/fr/category/549309/colonnes-pour-chromatographie,https://www.vwr.com/fr/fr/category/549309/colonnes-pour-chromatographie,,,False
+a,,Raccords et Accessoires pour CPG,/fr/fr/products/chromatography/gc-fittings-and-accesories,https://www.vwr.com/fr/fr/products/chromatography/gc-fittings-and-accesories,,,False
+a,,Seringues chromatographie,/fr/fr/category/2993395/seringues-de-chromatographie,https://www.vwr.com/fr/fr/category/2993395/seringues-de-chromatographie,,,False
+a,,Aiguilles pour seringues,/fr/fr/category/24796062/aiguilles-pour-seringues,https://www.vwr.com/fr/fr/category/24796062/aiguilles-pour-seringues,,,False
+a,,Générateurs de gaz et Accessoires,/fr/fr/products/chromatography/gas-generators-and-accessories,https://www.vwr.com/fr/fr/products/chromatography/gas-generators-and-accessories,,,False
+a,,Réactifs de dérivatisation pour CPG,/fr/fr/search/derivatisation%20reagent,https://www.vwr.com/fr/fr/search/derivatisation%20reagent,,,False
+a,,Solvants pour CPG,/fr/fr/search/gc-gas-chromatography,https://www.vwr.com/fr/fr/search/gc-gas-chromatography,,,False
+a,,CCM / HPTLC,/fr/fr/products/chromatography/tlc-hptlc,https://www.vwr.com/fr/fr/products/chromatography/tlc-hptlc,,,False
+a,,Plaques,/fr/fr/category/16140840/plaques-ccm,https://www.vwr.com/fr/fr/category/16140840/plaques-ccm,,,False
+a,,Équipements et Accessoires pour CCM,/fr/fr/products/chromatography/equipment-and-accessories-for-tlc,https://www.vwr.com/fr/fr/products/chromatography/equipment-and-accessories-for-tlc,,,False
+a,,Solvants pour la Chromatographie en phase liquide à haute pression (HPLC),/fr/fr/search/HPLC%20Solvents,https://www.vwr.com/fr/fr/search/HPLC%20Solvents,,,False
+a,,Chromatographie préparative et Flash,/fr/fr/products/chromatography/preparative-flash-chromatography,https://www.vwr.com/fr/fr/products/chromatography/preparative-flash-chromatography,,,False
+a,,Instruments préparatifs,/fr/fr/category/10618808/systmes-complets-hplc-prparative,https://www.vwr.com/fr/fr/category/10618808/systmes-complets-hplc-prparative,,,False
+a,,Logiciels de chromatographie,/fr/fr/category/46250536/logiciels-de-chromatographie,https://www.vwr.com/fr/fr/category/46250536/logiciels-de-chromatographie,,,False
+a,,Colonnes de chromatographie préparative/flash,/fr/fr/category/549309/colonnes-pour-chromatographie,https://www.vwr.com/fr/fr/category/549309/colonnes-pour-chromatographie,,,False
+a,,Sorbants en vrac,/fr/fr/category/8621811/sorbants-hplc,https://www.vwr.com/fr/fr/category/8621811/sorbants-hplc,,,False
+a,,Solvants ACS,/fr/fr/search/acs,https://www.vwr.com/fr/fr/search/acs,,,False
+a,,Tubes et connecteurs,/fr/fr/category/576698/tuyaux,https://www.vwr.com/fr/fr/category/576698/tuyaux,,,False
+a,,Instruments de mesure du point d'éclair,/fr/fr/category/16101392/systmes-de-flash-chromatographie,https://www.vwr.com/fr/fr/category/16101392/systmes-de-flash-chromatographie,,,False
+a,,Santé,/fr/fr/products/healthcare,https://www.vwr.com/fr/fr/products/healthcare,,,False
+a,,Chimie clinique,/fr/fr/products/healthcare/clinical-chemistry,https://www.vwr.com/fr/fr/products/healthcare/clinical-chemistry,,,False
+a,,Analyseurs,/fr/fr/products/healthcare/analyzers,https://www.vwr.com/fr/fr/products/healthcare/analyzers,,,False
+a,,Tests de dépistage de drogues,/fr/fr/category/553135/tests-pour-le-dpistage-de-drogue,https://www.vwr.com/fr/fr/category/553135/tests-pour-le-dpistage-de-drogue,,,False
+a,,Tests sérologiques,/fr/fr/category/566094/pipettes-srologiques,https://www.vwr.com/fr/fr/category/566094/pipettes-srologiques,,,False
+a,,Chimie et Immunoessai,/fr/fr/category/3617266/tests-immunologiques,https://www.vwr.com/fr/fr/category/3617266/tests-immunologiques,,,False
+a,,Collecte et Transport des prélèvements de tissus et de sang,/fr/fr/products/healthcare/blood-and-specimen-collection-transport,https://www.vwr.com/fr/fr/products/healthcare/blood-and-specimen-collection-transport,,,False
+a,,Prélèvement de sang,/fr/fr/products/healthcare/blood-collection,https://www.vwr.com/fr/fr/products/healthcare/blood-collection,,,False
+a,,Bioprocédés en amont,/fr/fr/category/45057626/prlvementprparation-dchantillons-durine,https://www.vwr.com/fr/fr/category/45057626/prlvementprparation-dchantillons-durine,,,False
+a,,Conteneurs de prélèvement d'échantillons,/fr/fr/category/3278087/rcipients-de-collecte-dchantillon,https://www.vwr.com/fr/fr/category/3278087/rcipients-de-collecte-dchantillon,,,False
+a,,Écouvillons cliniques,/fr/fr/products/healthcare/clinical-swabs,https://www.vwr.com/fr/fr/products/healthcare/clinical-swabs,,,False
+a,,Sacs à échantillons,/fr/fr/category/542292/sachets-dchantillonnage,https://www.vwr.com/fr/fr/category/542292/sachets-dchantillonnage,,,False
+a,,Conteneurs de transport d'échantillons,/fr/fr/category/3278087/rcipients-de-collecte-dchantillon,https://www.vwr.com/fr/fr/category/3278087/rcipients-de-collecte-dchantillon,,,False
+a,,Poches réfrigérantes,/fr/fr/category/551673/poches-refroidissantes,https://www.vwr.com/fr/fr/category/551673/poches-refroidissantes,,,False
+a,,Champs chirurgicaux,/fr/fr/category/7463039/champs-opratoires,https://www.vwr.com/fr/fr/category/7463039/champs-opratoires,,,False
+a,,Indicateurs de température,/fr/fr/category/2991870/bandelettes-indicatrices-de-temprature,https://www.vwr.com/fr/fr/category/2991870/bandelettes-indicatrices-de-temprature,,,False
+a,,Écouvillons,/fr/fr/products/healthcare/swabs,https://www.vwr.com/fr/fr/products/healthcare/swabs,,,False
+a,,Tubes de prélèvement sanguin,/fr/fr/category/39513902/prlvementprparation-dchantillons-de-diagnostic-clinique,https://www.vwr.com/fr/fr/category/39513902/prlvementprparation-dchantillons-de-diagnostic-clinique,,,False
+a,,Histologie et Cytologie,/fr/fr/products/healthcare/histology-and-cytology,https://www.vwr.com/fr/fr/products/healthcare/histology-and-cytology,,,False
+a,,Consommables pour le traitement des tissus,/fr/fr/products/healthcare/tissue-processing-consumables,https://www.vwr.com/fr/fr/products/healthcare/tissue-processing-consumables,,,False
+a,,Équipement d'histologie et d'anatomopathologie,/fr/fr/products/healthcare/histology-and-anatomic-pathology-equipment,https://www.vwr.com/fr/fr/products/healthcare/histology-and-anatomic-pathology-equipment,,,False
+a,,Colorants histologiques,/fr/fr/category/3617557/colorants-pour-histologie,https://www.vwr.com/fr/fr/category/3617557/colorants-pour-histologie,,,False
+a,,Réactifs de microscopie et de coloration,/fr/fr/category/8546094/ractifs-pour-la-microscopie-et-la-coloration,https://www.vwr.com/fr/fr/category/8546094/ractifs-pour-la-microscopie-et-la-coloration,,,False
+a,,Archivage et Stockage,/fr/fr/products/healthcare/archiving-and-storage,https://www.vwr.com/fr/fr/products/healthcare/archiving-and-storage,,,False
+a,,Coloration,/fr/fr/category/11896506/colorants-dimagerie-in-vivo,https://www.vwr.com/fr/fr/category/11896506/colorants-dimagerie-in-vivo,,,False
+a,,Hématologie,/fr/fr/products/healthcare/hematology,https://www.vwr.com/fr/fr/products/healthcare/hematology,,,False
+a,,Compteurs de cellules,/fr/fr/products/healthcare/cell-counters,https://www.vwr.com/fr/fr/products/healthcare/cell-counters,,,False
+a,,Coloration hématologique,/fr/fr/category/3617555/colorants-pour-hmatologie,https://www.vwr.com/fr/fr/category/3617555/colorants-pour-hmatologie,,,False
+a,,Rotateurs et Rouleaux pour tubes,/fr/fr/category/596036/agitateurs-rotatifs,https://www.vwr.com/fr/fr/category/596036/agitateurs-rotatifs,,,False
+a,,Seringues médicales,/fr/fr/category/2993403/seringues-mdicales,https://www.vwr.com/fr/fr/category/2993403/seringues-mdicales,,,False
+a,,Aiguilles pour seringues,/fr/fr/category/24796062/aiguilles-pour-seringues,https://www.vwr.com/fr/fr/category/24796062/aiguilles-pour-seringues,,,False
+a,,Réactifs d'hématologie,/fr/fr/category/18365890/tampons-de-microscopie,https://www.vwr.com/fr/fr/category/18365890/tampons-de-microscopie,,,False
+a,,Équipement clinique général,/fr/fr/products/healthcare/clinical-general-equipment,https://www.vwr.com/fr/fr/products/healthcare/clinical-general-equipment,,,False
+a,,Centrifugeuses,/fr/fr/products/equipment-instruments/centrifuges,https://www.vwr.com/fr/fr/products/equipment-instruments/centrifuges,,,False
+a,,Microscopes,/fr/fr/category/591868/microscopes,https://www.vwr.com/fr/fr/category/591868/microscopes,,,False
+a,,Stockage à froid,/fr/fr/products/healthcare/cold-storage,https://www.vwr.com/fr/fr/products/healthcare/cold-storage,,,False
+a,,Hottes de sécurité biologique,/fr/fr/category/588457/postes-de-scurit-biologique,https://www.vwr.com/fr/fr/category/588457/postes-de-scurit-biologique,,,False
+a,,Purificateurs d'eau,/fr/fr/category/600279/purificateurs-deau,https://www.vwr.com/fr/fr/category/600279/purificateurs-deau,,,False
+a,,Microbiologie clinique,/fr/fr/products/healthcare/microbiology-for-clinical,https://www.vwr.com/fr/fr/products/healthcare/microbiology-for-clinical,,,False
+a,,Colorants microbiologiques,/fr/fr/category/3617559/colorants-pour-la-microbiologie,https://www.vwr.com/fr/fr/category/3617559/colorants-pour-la-microbiologie,,,False
+a,,Milieux déshydratés,/fr/fr/category/4535601/milieux-pour-microbiologie-dshydrats,https://www.vwr.com/fr/fr/category/4535601/milieux-pour-microbiologie-dshydrats,,,False
+a,,Supports préparés,/fr/fr/category/3619611/milieux-prts--lemploi-de-microbiologie,https://www.vwr.com/fr/fr/category/3619611/milieux-prts--lemploi-de-microbiologie,,,False
+a,,Colorants de microbiologie,/fr/fr/category/3617559/colorants-pour-la-microbiologie,https://www.vwr.com/fr/fr/category/3617559/colorants-pour-la-microbiologie,,,False
+a,,Incubateurs à CO2,/fr/fr/category/591045/incubateurs-co,https://www.vwr.com/fr/fr/category/591045/incubateurs-co,,,False
+a,,Tests parasitaires,/fr/fr/search/Parasite Testing?query=Parasite Testing:relevance:category:3617058,https://www.vwr.com/fr/fr/search/Parasite Testing?query=Parasite Testing:relevance:category:3617058,,,False
+a,,"Kits de Test Bactérien, Kits de Tests Viraux et Contrôle",/fr/fr/category/39513851/ractifs-et-kits-de-diagnostic-clinique,https://www.vwr.com/fr/fr/category/39513851/ractifs-et-kits-de-diagnostic-clinique,,,False
+a,,Consommables de microbiologie,/fr/fr/products/healthcare/microbiology-consumables,https://www.vwr.com/fr/fr/products/healthcare/microbiology-consumables,,,False
+a,,Compteurs de colonies,/fr/fr/category/584853/compteurs-de-colonies,https://www.vwr.com/fr/fr/category/584853/compteurs-de-colonies,,,False
+a,,Contrôles de qualité clinique,/fr/fr/search/Clinical Quality Controls,https://www.vwr.com/fr/fr/search/Clinical Quality Controls,,,False
+a,,"Environnement contrôlés, Sécurité & EPI",/fr/fr/products/controlled-environment,https://www.vwr.com/fr/fr/products/controlled-environment,,,False
+a,,Gants et Protection des mains,/fr/fr/category/14433167/Gloves,https://www.vwr.com/fr/fr/category/14433167/Gloves,,,False
+a,,Gants de laboratoire,/fr/fr/laboratory-gloves,https://www.vwr.com/fr/fr/laboratory-gloves,,,False
+a,,Gants pour salles blanches,/fr/fr/category/14433167/gloves?query=Gloves:relevance:allCategories:14433167:category:14433167:facet_consumablesproducttype.h_glove_type_lov_mv:Cleanroom%20gloves,https://www.vwr.com/fr/fr/category/14433167/gloves?query=Gloves:relevance:allCategories:14433167:category:14433167:facet_consumablesproducttype.h_glove_type_lov_mv:Cleanroom%20gloves,,,False
+a,,Gants résistants aux produits chimiques,/fr/fr/category/14433167/gloves?query=Gloves:relevance:allCategories:14433167:category:14433167:facet_consumablesproducttype.h_risk_lov_mv:Chemical:facet_consumablesproducttype.h_risk_lov_mv:Liquid:facet_consumablesproducttype.h_risk_lov_mv:Oil:facet_consumablesproducttype.h_risk_lov_mv:Grease:facet_consumablesproducttype.h_risk_lov_mv:Acid:facet_consumablesproducttype.h_risk_lov_mv:Fat,https://www.vwr.com/fr/fr/category/14433167/gloves?query=Gloves:relevance:allCategories:14433167:category:14433167:facet_consumablesproducttype.h_risk_lov_mv:Chemical:facet_consumablesproducttype.h_risk_lov_mv:Liquid:facet_consumablesproducttype.h_risk_lov_mv:Oil:facet_consumablesproducttype.h_risk_lov_mv:Grease:facet_consumablesproducttype.h_risk_lov_mv:Acid:facet_consumablesproducttype.h_risk_lov_mv:Fat,,,False
+a,,Gants industriels,/fr/fr/category/14433167/gloves?query=Gloves:relevance:allCategories:14433167:category:14433167:facet_consumablesproducttype.h_risk_lov_mv:Cut:facet_consumablesproducttype.h_risk_lov_mv:Abrasion:facet_consumablesproducttype.h_risk_lov_mv:Puncture:facet_consumablesproducttype.h_risk_lov_mv:Impact:facet_consumablesproducttype.h_risk_lov_mv:Tear:facet_consumablesproducttype.h_risk_lov_mv:Moisture,https://www.vwr.com/fr/fr/category/14433167/gloves?query=Gloves:relevance:allCategories:14433167:category:14433167:facet_consumablesproducttype.h_risk_lov_mv:Cut:facet_consumablesproducttype.h_risk_lov_mv:Abrasion:facet_consumablesproducttype.h_risk_lov_mv:Puncture:facet_consumablesproducttype.h_risk_lov_mv:Impact:facet_consumablesproducttype.h_risk_lov_mv:Tear:facet_consumablesproducttype.h_risk_lov_mv:Moisture,,,False
+a,,Gants pour applications spécifiques,/fr/fr/category/14433167/gloves?query=Gloves:relevance:allCategories:14433167:category:14433167:facet_consumablesproducttype.h_risk_lov_mv:Electricity%20%2F%20ESD:facet_consumablesproducttype.h_risk_lov_mv:Cold:facet_consumablesproducttype.h_risk_lov_mv:Heat:facet_consumablesproducttype.h_risk_lov_mv:Ozone:facet_consumablesproducttype.h_risk_lov_mv:Needlestick:facet_consumablesproducttype.h_risk_lov_mv:Welding:facet_consumablesproducttype.h_risk_lov_mv:Flame:facet_consumablesproducttype.h_risk_lov_mv:Temperature:facet_consumablesproducttype.h_risk_lov_mv:Vibration:facet_consumablesproducttype.h_risk_lov_mv:Solvent,https://www.vwr.com/fr/fr/category/14433167/gloves?query=Gloves:relevance:allCategories:14433167:category:14433167:facet_consumablesproducttype.h_risk_lov_mv:Electricity%20%2F%20ESD:facet_consumablesproducttype.h_risk_lov_mv:Cold:facet_consumablesproducttype.h_risk_lov_mv:Heat:facet_consumablesproducttype.h_risk_lov_mv:Ozone:facet_consumablesproducttype.h_risk_lov_mv:Needlestick:facet_consumablesproducttype.h_risk_lov_mv:Welding:facet_consumablesproducttype.h_risk_lov_mv:Flame:facet_consumablesproducttype.h_risk_lov_mv:Temperature:facet_consumablesproducttype.h_risk_lov_mv:Vibration:facet_consumablesproducttype.h_risk_lov_mv:Solvent,,,False
+a,,Protection individuelle & Produits,/fr/fr/products/controlled-environment/personal-and-product-protection,https://www.vwr.com/fr/fr/products/controlled-environment/personal-and-product-protection,,,False
+a,,Protection des yeux et du visage,/fr/fr/products/controlled-environment/eye-and-face-protection,https://www.vwr.com/fr/fr/products/controlled-environment/eye-and-face-protection,,,False
+a,,Protection respiratoire,/fr/fr/products/controlled-environment/respiratory-protection,https://www.vwr.com/fr/fr/products/controlled-environment/respiratory-protection,,,False
+a,,Protection auditive et de la tête,/fr/fr/products/controlled-environment/hearing-and-head-protection,https://www.vwr.com/fr/fr/products/controlled-environment/hearing-and-head-protection,,,False
+a,,Vêtements à usage unique,/fr/fr/category/548450/vtements--usage-unique,https://www.vwr.com/fr/fr/category/548450/vtements--usage-unique,,,False
+a,,Tenue de travail,/fr/fr/category/32956685/tenue-de-travail,https://www.vwr.com/fr/fr/category/32956685/tenue-de-travail,,,False
+a,,Chaussures,/fr/fr/category/569568/chaussures-et-bottes,https://www.vwr.com/fr/fr/category/569568/chaussures-et-bottes,,,False
+a,,Protection et Hygiène de la peau,/fr/fr/category/560673/soin-de-la-peau,https://www.vwr.com/fr/fr/category/560673/soin-de-la-peau,,,False
+a,,Protections anti-chutes,/fr/fr/products/controlled-environment/fall-protection,https://www.vwr.com/fr/fr/products/controlled-environment/fall-protection,,,False
+a,,Détection de gaz,/fr/fr/search/gas%20detector?query=gas%20detector:relevance:discontinued:false:tx_product:false:category:589472,https://www.vwr.com/fr/fr/search/gas%20detector?query=gas%20detector:relevance:discontinued:false:tx_product:false:category:589472,,,False
+a,,Protection contre les radiations,/fr/fr/search/Radiation%20Shields%20and%20boxes,https://www.vwr.com/fr/fr/search/Radiation%20Shields%20and%20boxes,,,False
+a,,Systèmes de détection de gaz,/fr/fr/category/589472/systmes-de-dtection-de-gaz,https://www.vwr.com/fr/fr/category/589472/systmes-de-dtection-de-gaz,,,False
+a,,Premiers secours et Urgences,/fr/fr/products/controlled-environment/first-aid-and-emergency,https://www.vwr.com/fr/fr/products/controlled-environment/first-aid-and-emergency,,,False
+a,,Trousses de premiers secours,/fr/fr/category/556190/matriel-durgence,https://www.vwr.com/fr/fr/category/556190/matriel-durgence,,,False
+a,,Pansements et Soin des plaies,/fr/fr/category/556202/pansements,https://www.vwr.com/fr/fr/category/556202/pansements,,,False
+a,,Solutions oculaires,/fr/fr/category/556104/stations-et-douches-pour-le-lavage-oculaire,https://www.vwr.com/fr/fr/category/556104/stations-et-douches-pour-le-lavage-oculaire,,,False
+a,,Douches de sécurité,/fr/fr/category/556196/douches,https://www.vwr.com/fr/fr/category/556196/douches,,,False
+a,,Couvertures anti-feu,/fr/fr/category/556160/couvertures-anti-feu,https://www.vwr.com/fr/fr/category/556160/couvertures-anti-feu,,,False
+a,,Équipements d'évacuation,/fr/fr/category/3617380/brancards,https://www.vwr.com/fr/fr/category/3617380/brancards,,,False
+a,,Protection et Nettoyage des Installations,/fr/fr/products/controlled-environment/facility-protection-and-cleaning,https://www.vwr.com/fr/fr/products/controlled-environment/facility-protection-and-cleaning,,,False
+a,,Contrôle des déversements,/fr/fr/category/2174069/matriaux-absorbants,https://www.vwr.com/fr/fr/category/2174069/matriaux-absorbants,,,False
+a,,Nettoyage et Désinfection,/fr/fr/products/controlled-environment/cleaning-and-disinfection,https://www.vwr.com/fr/fr/products/controlled-environment/cleaning-and-disinfection,,,False
+a,,Gestion des déchets et Recyclage,/fr/fr/products/controlled-environment/waste-management-and-recycling,https://www.vwr.com/fr/fr/products/controlled-environment/waste-management-and-recycling,,,False
+a,,Protections pour paillasse,/fr/fr/search/Bench%20and%20floor%20protection,https://www.vwr.com/fr/fr/search/Bench%20and%20floor%20protection,,,False
+a,,Tapis et Revêtements de sol,/fr/fr/category/2993425/tapis-anti-fatigue,https://www.vwr.com/fr/fr/category/2993425/tapis-anti-fatigue,,,False
+a,,Contrôle des décharges électrostatiques,/fr/fr/products/controlled-environment/electronic-static-discharge-control,https://www.vwr.com/fr/fr/products/controlled-environment/electronic-static-discharge-control,,,False
+a,,Rubans adhésifs,/fr/fr/category/573334/rubans-adhsifs,https://www.vwr.com/fr/fr/category/573334/rubans-adhsifs,,,False
+a,,Cadenas de sécurité,/fr/fr/category/569563/cadenas-de-scurit,https://www.vwr.com/fr/fr/category/569563/cadenas-de-scurit,,,False
+a,,Équipements et Accessoires,/fr/fr/products/controlled-environment/equipment-and-accessories,https://www.vwr.com/fr/fr/products/controlled-environment/equipment-and-accessories,,,False
+a,,Imprimantes et Etiquettes,/fr/fr/products/controlled-environment/printers-and-labels,https://www.vwr.com/fr/fr/products/controlled-environment/printers-and-labels,,,False
+a,,Ruban adhésif et Fournitures de bureau,/fr/fr/products/controlled-environment/tape-and-stationary,https://www.vwr.com/fr/fr/products/controlled-environment/tape-and-stationary,,,False
+a,,Emballage,/fr/fr/products/controlled-environment/packaging,https://www.vwr.com/fr/fr/products/controlled-environment/packaging,,,False
+a,,Housses,/fr/fr/search/covers?query=covers:relevance:discontinued:false:tx_product:false:category:3617078,https://www.vwr.com/fr/fr/search/covers?query=covers:relevance:discontinued:false:tx_product:false:category:3617078,,,False
+a,,Gestion des fluides,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management,,,False
+a,,Manipulation de plaquettes et de puces,/fr/fr/products/controlled-environment/wafer-and-die-handling,https://www.vwr.com/fr/fr/products/controlled-environment/wafer-and-die-handling,,,False
+a,,Manutention et Stockage de produits chimiques,/fr/fr/products/controlled-environment/chemical-handling-and-storage,https://www.vwr.com/fr/fr/products/controlled-environment/chemical-handling-and-storage,,,False
+a,,Surveillance environnementale,/fr/fr/category/595275/chantillonneurs-dair,https://www.vwr.com/fr/fr/category/595275/chantillonneurs-dair,,,False
+a,,Boîtes à gants et Sacs à gants,/fr/fr/category/821290/botes--gants-et-sacs--gants,https://www.vwr.com/fr/fr/category/821290/botes--gants-et-sacs--gants,,,False
+a,,Outils et Fournitures industrielles,/fr/fr/products/controlled-environment/tools-and-industrial-supplies,https://www.vwr.com/fr/fr/products/controlled-environment/tools-and-industrial-supplies,,,False
+a,,Abrasifs,/fr/fr/category/7545434/abrasifs,https://www.vwr.com/fr/fr/category/7545434/abrasifs,,,False
+a,,"Adhésifs, Mastics et Rubans",/fr/fr/category/3617154/adhsifs,https://www.vwr.com/fr/fr/category/3617154/adhsifs,,,False
+a,,Lubrifiants chimiques,/fr/fr/category/2993669/lubrifiants,https://www.vwr.com/fr/fr/category/2993669/lubrifiants,,,False
+a,,Électricité et Eclairage,/fr/fr/products/controlled-environment/electrical-lighting,https://www.vwr.com/fr/fr/products/controlled-environment/electrical-lighting,,,False
+a,,Outils électriques,/fr/fr/category/23607901/outils-lectriques,https://www.vwr.com/fr/fr/category/23607901/outils-lectriques,,,False
+a,,Sets d'outils,/fr/fr/category/23607911/sets-doutils,https://www.vwr.com/fr/fr/category/23607911/sets-doutils,,,False
+a,,"Fixations, Colliers et Sangles",/fr/fr/products/controlled-environment/fasteners-clamps-and-straps,https://www.vwr.com/fr/fr/products/controlled-environment/fasteners-clamps-and-straps,,,False
+a,,Outil Manuel,/fr/fr/products/controlled-environment/hand-tools,https://www.vwr.com/fr/fr/products/controlled-environment/hand-tools,,,False
+a,,Marqueurs de laboratoire,/fr/fr/category/22652565/marqueurs-de-laboratoires,https://www.vwr.com/fr/fr/category/22652565/marqueurs-de-laboratoires,,,False
+a,,Chariots et Caddies,/fr/fr/category/574854/chariots,https://www.vwr.com/fr/fr/category/574854/chariots,,,False
+a,,Bidons de sécurité,/fr/fr/category/547473/bidons-de-scurit,https://www.vwr.com/fr/fr/category/547473/bidons-de-scurit,,,False
+a,,Outils de mesure et de niveau,/fr/fr/category/7547342/outils-de-mesure-et-de-nivellement,https://www.vwr.com/fr/fr/category/7547342/outils-de-mesure-et-de-nivellement,,,False
+a,,Gestion des fluides,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management,,,False
+a,,Pompes de manutention de fluides,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/pumps,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/pumps,,,False
+a,,Pompes péristaltiques Masterflex®,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/masterflex-peristaltic-pumps,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/masterflex-peristaltic-pumps,,,False
+a,,Pompes à pistons,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/piston-pumps,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/piston-pumps,,,False
+a,,Pompes à engrenages,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/gear-pumps,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/gear-pumps,,,False
+a,,Pompes à seringues,/fr/fr/category/3617480/pousse-seringues,https://www.vwr.com/fr/fr/category/3617480/pousse-seringues,,,False
+a,,Pompes centrifuges,/fr/fr/category/38667641/pompes-centrifuges,https://www.vwr.com/fr/fr/category/38667641/pompes-centrifuges,,,False
+a,,Pompes à membrane,/fr/fr/category/38668093/pompes--membrane,https://www.vwr.com/fr/fr/category/38668093/pompes--membrane,,,False
+a,,Pompes de transfert/fûts,/fr/fr/category/594395/pompes-pour-conteneurtransfert,https://www.vwr.com/fr/fr/category/594395/pompes-pour-conteneurtransfert,,,False
+a,,Pompes HPLC/Gel PC,/fr/fr/category/590057/pompes-hplc,https://www.vwr.com/fr/fr/category/590057/pompes-hplc,,,False
+a,,Pompes microfluidiques,/fr/fr/category/38666123/pompes-microfluidiques,https://www.vwr.com/fr/fr/category/38666123/pompes-microfluidiques,,,False
+a,,Pompes à tubes et Pompes à tuyaux,/fr/fr/category/594395/pompes-pour-conteneurtransfert,https://www.vwr.com/fr/fr/category/594395/pompes-pour-conteneurtransfert,,,False
+a,,Pompes à cavité progressive,/fr/fr/category/42342809/pompes--cavit-progressive,https://www.vwr.com/fr/fr/category/42342809/pompes--cavit-progressive,,,False
+a,,Pompes à lobes rotatifs,/fr/fr/category/42342460/pompes--lobes-rotatifs,https://www.vwr.com/fr/fr/category/42342460/pompes--lobes-rotatifs,,,False
+a,,Tubes et Raccords,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/tubing-and-fittings,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/tubing-and-fittings,,,False
+a,,Tubes pour pompes Masterflex®,/fr/fr/category/2993847/peristaltic-pump-tubing?query=Peristaltic%20Pump%20Tubing:relevance:allCategories:2993847:category:2993847:facet_toplevelproducttype.h_brand:Masterflex%C2%AE,https://www.vwr.com/fr/fr/category/2993847/peristaltic-pump-tubing?query=Peristaltic%20Pump%20Tubing:relevance:allCategories:2993847:category:2993847:facet_toplevelproducttype.h_brand:Masterflex%C2%AE,,,False
+a,,Tubes de transfert flexibles,/fr/fr/c/576698?query=Tubing:relevance:allCategories:576698:discontinued:false:tx_product:false:category:576698:category:38666109,https://www.vwr.com/fr/fr/c/576698?query=Tubing:relevance:allCategories:576698:discontinued:false:tx_product:false:category:576698:category:38666109,,,False
+a,,Tubes de transfert rigides,/fr/fr/c/576698?query=Tubing:relevance:allCategories:576698:discontinued:false:tx_product:false:category:576698:category:38666109,https://www.vwr.com/fr/fr/c/576698?query=Tubing:relevance:allCategories:576698:discontinued:false:tx_product:false:category:576698:category:38666109,,,False
+a,,Raccords,/fr/fr/category/8487571/raccords-et-connecteurs,https://www.vwr.com/fr/fr/category/8487571/raccords-et-connecteurs,,,False
+a,,Clips pour tubes,/fr/fr/category/4535131/clips-pour-tubes,https://www.vwr.com/fr/fr/category/4535131/clips-pour-tubes,,,False
+a,,Joints,/fr/fr/category/22529756/joints,https://www.vwr.com/fr/fr/category/22529756/joints,,,False
+a,,Accessoires pour tubes,/fr/fr/products/fluid-handling/tubing-accessories,https://www.vwr.com/fr/fr/products/fluid-handling/tubing-accessories,,,False
+a,,Mesure et Contrôle des fluides,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/fluid-measurement-control,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/fluid-measurement-control,,,False
+a,,Vannes,/fr/fr/products/fluid-management/valves,https://www.vwr.com/fr/fr/products/fluid-management/valves,,,False
+a,,Indicateurs de débit,/fr/fr/category/38666079/indicateurs-de-dbit,https://www.vwr.com/fr/fr/category/38666079/indicateurs-de-dbit,,,False
+a,,Interrupteurs de débit,/fr/fr/category/38666099/dbitmtres,https://www.vwr.com/fr/fr/category/38666099/dbitmtres,,,False
+a,,Capteurs de débit,/fr/fr/category/38668872/sondes-de-dbit,https://www.vwr.com/fr/fr/category/38668872/sondes-de-dbit,,,False
+a,,Capteurs de niveau,/fr/fr/category/591531/capteurs-de-niveau,https://www.vwr.com/fr/fr/category/591531/capteurs-de-niveau,,,False
+a,,Débitmètres,/fr/fr/category/2326309/dbitmtres,https://www.vwr.com/fr/fr/category/2326309/dbitmtres,,,False
+a,,Assemblages et Consommables à usage unique,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables,,,False
+a,,Filtration pour la bioproduction,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables/bioprocess-filtration,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables/bioprocess-filtration,,,False
+a,,Systèmes de transfert de fluides,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables/fluid-transfer-assemblies,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables/fluid-transfer-assemblies,,,False
+a,,Ensembles d'échantillonnage,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables/sampling-solutions,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables/sampling-solutions,,,False
+a,,Sacs de bioprocédés,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables/bag-assemblies,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables/bag-assemblies,,,False
+a,,Fill Finish & Drug Substance Assemblies,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables/formulation-fill-finish-assemblies,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-assemblies-consumables/formulation-fill-finish-assemblies,,,False
+a,,Systèmes à usage unique,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-systems,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-systems,,,False
+a,,Mixing Systems,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-systems/mixing-systems,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-systems/mixing-systems,,,False
+a,,Bioprocess Containers,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-systems/bioprocess-containers,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-systems/bioprocess-containers,,,False
+a,,Custom Bioprocess Systems,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-systems/custom-bioprocess-systems,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/fluid-management/single-use-systems/custom-bioprocess-systems,,,False
+a,,Bioproduction Ingrédients & Excipients,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients,,,False
+a,,Ingrédients pharmaceutiques actifs,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients/active-pharmaceutical-ingredients,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients/active-pharmaceutical-ingredients,,,False
+a,,Excipients,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients/excipients,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients/excipients,,,False
+a,,Gestion des tampons,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients/buffer-management,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients/buffer-management,,,False
+a,,"Hydrated Buffers, Reagents, & Cell Culture Media",https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients/buffer-management/hydrated-buffers,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients/buffer-management/hydrated-buffers,,,False
+a,,J.T.Baker Direct Dispense Packaging System,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients/buffer-management/jt-baker-direct-dispense-packaging-system,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-ingredients/buffer-management/jt-baker-direct-dispense-packaging-system,,,False
+a,,Flowmor Packaging System,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/buffer-management/avantor-flowmor-packaging-system,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/buffer-management/avantor-flowmor-packaging-system,,,False
+a,,Services,,,,,True
+a,,Vue d'ensemble,/fr/fr/services,https://www.vwr.com/fr/fr/services,,,False
+a,,Services de laboratoire et de production,/fr/fr/services/lab-production,https://www.vwr.com/fr/fr/services/lab-production,,,False
+a,,Services d'approvisionnement et Gestion des articles,/fr/fr/services/procurement-and-material-management,https://www.vwr.com/fr/fr/services/procurement-and-material-management,,,False
+a,,Services d'approvisionnement et de chaîne logistique,/fr/fr/services/procurement-supply-chain,https://www.vwr.com/fr/fr/services/procurement-supply-chain,,,False
+a,,Solutions de gestion des stocks,/fr/fr/services/inventory-management-solutions,https://www.vwr.com/fr/fr/services/inventory-management-solutions,,,False
+a,,Solutions de gestion chimique,/fr/fr/services/chemical-management-solutions,https://www.vwr.com/fr/fr/services/chemical-management-solutions,,,False
+a,,Services généraux de laboratoire,/fr/fr/services/general-lab,https://www.vwr.com/fr/fr/services/general-lab,,,False
+a,,Services de laboratoire technique,/fr/fr/services/technical-lab,https://www.vwr.com/fr/fr/services/technical-lab,,,False
+a,,Services scientifiques,/fr/fr/services/scientific,https://www.vwr.com/fr/fr/services/scientific,,,False
+a,,Préparation des milieux de culture et des tampons,/fr/fr/services/media-buffer-preparation,https://www.vwr.com/fr/fr/services/media-buffer-preparation,,,False
+a,,Services de gestion des échantillons,/fr/fr/services/sample-management,https://www.vwr.com/fr/fr/services/sample-management,,,False
+a,,Services de production,/fr/fr/services/production,https://www.vwr.com/fr/fr/services/production,,,False
+a,,Environnement critique et assainissement,/fr/fr/services/critical-environment-sanitization,https://www.vwr.com/fr/fr/services/critical-environment-sanitization,,,False
+a,,Préparation des processus de production,/fr/fr/services/production-process-readiness,https://www.vwr.com/fr/fr/services/production-process-readiness,,,False
+a,,Planification et gestion des matériaux,/fr/fr/services/planning-material-management,https://www.vwr.com/fr/fr/services/planning-material-management,,,False
+a,,Services d’optimisation post-traitement,/fr/fr/services/downstream-optimization,https://www.vwr.com/fr/fr/services/downstream-optimization,,,False
+a,,Conseil en processus métiers,/fr/fr/services/business-process-consulting,https://www.vwr.com/fr/fr/services/business-process-consulting,,,False
+a,,Conseil en optimisation des processus,/fr/fr/services/business-process-consulting/lean-consulting,https://www.vwr.com/fr/fr/services/business-process-consulting/lean-consulting,,,False
+a,,Gestion de projet,/fr/fr/services/business-process-consulting/project-management,https://www.vwr.com/fr/fr/services/business-process-consulting/project-management,,,False
+a,,Approvisionnement et Sourcing,/fr/fr/services/procurement-sourcing,https://www.vwr.com/fr/fr/services/procurement-sourcing,,,False
+a,,Solutions d'approvisionnement Marketsource,/fr/fr/services/marketsource-sourcing-solutions,https://www.vwr.com/fr/fr/services/marketsource-sourcing-solutions,,,False
+a,,Gamme de produits en ligne Marketsource,/fr/fr/services/marketsource-online-product-portfolio,https://www.vwr.com/fr/fr/services/marketsource-online-product-portfolio,,,False
+a,,Services d'équipement et d'instrumentation,/fr/fr/services/equipment,https://www.vwr.com/fr/fr/services/equipment,,,False
+a,,Services techniques multi-fournisseurs,/fr/fr/services/multi-vendor-management,https://www.vwr.com/fr/fr/services/multi-vendor-management,,,False
+a,,Services de conformité,/fr/fr/services/laboratory-compliance,https://www.vwr.com/fr/fr/services/laboratory-compliance,,,False
+a,,Services d'entretien des équipements,/fr/fr/services/equipment-management,https://www.vwr.com/fr/fr/services/equipment-management,,,False
+a,,Unités de contrôle de température,/fr/fr/services/equipment/temperature-controlled-units,https://www.vwr.com/fr/fr/services/equipment/temperature-controlled-units,,,False
+a,,Balances et Pesées,/fr/fr/services/equipment/balances-scales-weighing,https://www.vwr.com/fr/fr/services/equipment/balances-scales-weighing,,,False
+a,,Chromatographie et Spectroscopie de Masse,/fr/fr/services/equipment/chromatography-and-mass-spectroscopy,https://www.vwr.com/fr/fr/services/equipment/chromatography-and-mass-spectroscopy,,,False
+a,,Hottes aspirantes et Armoires de sécurité,/fr/fr/services/equipment/fume-hood-and-safety-cabinets,https://www.vwr.com/fr/fr/services/equipment/fume-hood-and-safety-cabinets,,,False
+a,,Équipements et Instruments de laboratoire,/fr/fr/services/equipment/additional-laboratory-equipment-and-instruments,https://www.vwr.com/fr/fr/services/equipment/additional-laboratory-equipment-and-instruments,,,False
+a,,Étalonnage des pipettes et tests volumétriques,/fr/fr/services/equipment/pipette-calibration-and-volumetrics-testing,https://www.vwr.com/fr/fr/services/equipment/pipette-calibration-and-volumetrics-testing,,,False
+a,,Le parcours d'un médicament,/fr/fr/services/journey-of-a-drug,https://www.vwr.com/fr/fr/services/journey-of-a-drug,,,False
+a,,Services d'entretien des équipements,/fr/fr/services/downstream-optimization,https://www.vwr.com/fr/fr/services/downstream-optimization,,,False
+a,,Solutions numériques,,,,,True
+a,,Vue d'ensemble,/fr/fr/digital-solutions,https://www.vwr.com/fr/fr/digital-solutions,,,False
+a,,Optimisation des flux de travail,/fr/fr/digital-solutions/workflow-optimization,https://www.vwr.com/fr/fr/digital-solutions/workflow-optimization,,,False
+a,,Solutions logicielles,/fr/fr/digital-solutions/software-solutions,https://www.vwr.com/fr/fr/digital-solutions/software-solutions,,,False
+a,,Chemical Manager,/fr/fr/digital-solutions/chemical-manager,https://www.vwr.com/fr/fr/digital-solutions/chemical-manager,,,False
+a,,Gestionnaire d'équipement,/fr/fr/digital-solutions/equipment-manager,https://www.vwr.com/fr/fr/digital-solutions/equipment-manager,,,False
+a,,Solutions matérielles,/fr/fr/digital-solutions/hardware-solutions,https://www.vwr.com/fr/fr/digital-solutions/hardware-solutions,,,False
+a,,Commerce numérique,/fr/fr/digital-solutions/digital-commerce,https://www.vwr.com/fr/fr/digital-solutions/digital-commerce,,,False
+a,,Gestionnaire de stocks,/fr/fr/digital-solutions/inventory-manager,https://www.vwr.com/fr/fr/digital-solutions/inventory-manager,,,False
+a,,Outils e-Commerce,/fr/fr/digital-solutions/ecommerce-tools,https://www.vwr.com/fr/fr/digital-solutions/ecommerce-tools,,,False
+a,,Services d'Intégration B2B,/fr/fr/digital-solutions/b2b-integration-services,https://www.vwr.com/fr/fr/digital-solutions/b2b-integration-services,,,False
+a,,Informatique des données,/fr/fr/digital-solutions/data-informatics,https://www.vwr.com/fr/fr/digital-solutions/data-informatics,,,False
+a,,"Données, Indicateurs et Solutions analytiques",/fr/fr/digital-solutions/data-metrics-analytic-lab-solutions,https://www.vwr.com/fr/fr/digital-solutions/data-metrics-analytic-lab-solutions,,,False
+a,,Services numériques,/fr/fr/digital-solutions/digital-services,https://www.vwr.com/fr/fr/digital-solutions/digital-services,,,False
+a,,Applications,,,,,True
+a,,Vue d'ensemble,/fr/fr/applications,https://www.vwr.com/fr/fr/applications,,,False
+a,,Bioprocess,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications,,,False
+a,,Anticorps monoclonaux (AcM),https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/mabs-production-process,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/mabs-production-process,,,False
+a,,Protéines recombinantes,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/recombinant-proteins,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/recombinant-proteins,,,False
+a,,Thérapie génique,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/gene-therapies,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/gene-therapies,,,False
+a,,Thérapie cellulaire,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/cell-therapies,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/cell-therapies,,,False
+a,,Vaccins,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/vaccines,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/vaccines,,,False
+a,,ARNm,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/mrna-vaccines-therapies,https://corporate.avantorsciences.com/fr/fr/bioprocess-solutions/bioprocess-applications/mrna-vaccines-therapies,,,False
+a,,Sciences de la vie,/fr/fr/applications/life-sciences,https://www.vwr.com/fr/fr/applications/life-sciences,,,False
+a,,Biologie cellulaire,/fr/fr/applications/life-sciences/cell-biology,https://www.vwr.com/fr/fr/applications/life-sciences/cell-biology,,,False
+a,,Culture cellulaire et croissance,/fr/fr/applications/life-sciences/cell-culture-and-growth,https://www.vwr.com/fr/fr/applications/life-sciences/cell-culture-and-growth,,,False
+a,,Analyse cellulaire,/fr/fr/applications/life-sciences/cellular-analysis,https://www.vwr.com/fr/fr/applications/life-sciences/cellular-analysis,,,False
+a,,Génomique,/fr/fr/applications/life-sciences/genomics,https://www.vwr.com/fr/fr/applications/life-sciences/genomics,,,False
+a,,qPCR,/fr/fr/applications/life-sciences/qpcr,https://www.vwr.com/fr/fr/applications/life-sciences/qpcr,,,False
+a,,Édition génique,/fr/fr/applications/life-sciences/gene-editing,https://www.vwr.com/fr/fr/applications/life-sciences/gene-editing,,,False
+a,,Séquençage nouvelle génération,/fr/fr/applications/life-sciences/next-generation-sequencing,https://www.vwr.com/fr/fr/applications/life-sciences/next-generation-sequencing,,,False
+a,,Protéomique,/fr/fr/applications/life-sciences/proteomics,https://www.vwr.com/fr/fr/applications/life-sciences/proteomics,,,False
+a,,Technologie d'expression des protéines,/fr/fr/applications/life-sciences/protein-expression-technology,https://www.vwr.com/fr/fr/applications/life-sciences/protein-expression-technology,,,False
+a,,Méthodes de purification des protéines,/fr/fr/applications/life-sciences/protein-purification-methods,https://www.vwr.com/fr/fr/applications/life-sciences/protein-purification-methods,,,False
+a,,Électrophorèse des protéines et Western Blot,/fr/fr/applications/life-sciences/protein-electrophoresis-and-western-blotting,https://www.vwr.com/fr/fr/applications/life-sciences/protein-electrophoresis-and-western-blotting,,,False
+a,,Microbiologie,/fr/fr/applications/life-sciences/microbiology,https://www.vwr.com/fr/fr/applications/life-sciences/microbiology,,,False
+a,,Marques phares,/fr/fr/applications/life-sciences/featured-brands,https://www.vwr.com/fr/fr/applications/life-sciences/featured-brands,,,False
+a,,Littérature,/fr/fr/applications/life-sciences/literature,https://www.vwr.com/fr/fr/applications/life-sciences/literature,,,False
+a,,Bibliothèque de notes d'application,/fr/fr/applications/life-sciences/application-notes-library,https://www.vwr.com/fr/fr/applications/life-sciences/application-notes-library,,,False
+a,,Guides de sélection de produits,/fr/fr/support/managing-your-account/vwr-product-selectors,https://www.vwr.com/fr/fr/support/managing-your-account/vwr-product-selectors,,,False
+a,,Sélecteur d'anticorps IgGy,/fr/fr/category/3617058/anticorps,https://www.vwr.com/fr/fr/category/3617058/anticorps,,,False
+a,,Chromatographie,/fr/fr/applications/chromatography,https://www.vwr.com/fr/fr/applications/chromatography,,,False
+a,,Chromatographie pour l'industrie pharmaceutique,/fr/fr/applications/chromatography/pharma,https://www.vwr.com/fr/fr/applications/chromatography/pharma,,,False
+a,,Chromatographie liquide analytique,/fr/fr/applications/chromatography/liquid-chromatography-analytical,https://www.vwr.com/fr/fr/applications/chromatography/liquid-chromatography-analytical,,,False
+a,,Sélection de colonnes,/fr/fr/applications/chromatography/column-selection,https://www.vwr.com/fr/fr/applications/chromatography/column-selection,,,False
+a,,Colonnes HPLC et UHPLC d’Avantor® et support technique,/fr/fr/applications/chromatography/avantor-columns,https://www.vwr.com/fr/fr/applications/chromatography/avantor-columns,,,False
+a,,Chromatographie pour la biopharmacie,/fr/fr/applications/chromatography/biopharma,https://www.vwr.com/fr/fr/applications/chromatography/biopharma,,,False
+a,,CL pour macromolécules (Bio CL),/fr/fr/applications/chromatography/large-molecule-lc,https://www.vwr.com/fr/fr/applications/chromatography/large-molecule-lc,,,False
+a,,Chromatographie pour l'agroalimentaire,/fr/fr/applications/chromatography/food-and-beverage,https://www.vwr.com/fr/fr/applications/chromatography/food-and-beverage,,,False
+a,,Chromatographie et Environnement,/fr/fr/applications/chromatography/chromatography-for-environmental-pfas,https://www.vwr.com/fr/fr/applications/chromatography/chromatography-for-environmental-pfas,,,False
+a,,Purification,/fr/fr/applications/chromatography/purification,https://www.vwr.com/fr/fr/applications/chromatography/purification,,,False
+a,,Chromatographie Gazeuse,/fr/fr/applications/chromatography/gas-chromatography,https://www.vwr.com/fr/fr/applications/chromatography/gas-chromatography,,,False
+a,,CL-MS,/fr/fr/applications/chromatography/lc-ms-workflow,https://www.vwr.com/fr/fr/applications/chromatography/lc-ms-workflow,,,False
+a,,HPLC Large Molecule,/fr/fr/chromatography/lg-hplc,https://www.vwr.com/fr/fr/chromatography/lg-hplc,,,False
+a,,HPLC Small Molecule,/fr/fr/sm-hplc,https://www.vwr.com/fr/fr/sm-hplc,,,False
+a,,Chromatographie liquide - Préparation d'échantillons,/fr/fr/applications/chromatography/liquid-chromatography-sample-preparation,https://www.vwr.com/fr/fr/applications/chromatography/liquid-chromatography-sample-preparation,,,False
+a,,Guide SPE,/fr/fr/applications/chromatography/spe-guide,https://www.vwr.com/fr/fr/applications/chromatography/spe-guide,,,False
+a,,Bibliothèque d’applications chromatographie,/fr/fr/applications/chromatography/application-library,https://www.vwr.com/fr/fr/applications/chromatography/application-library,,,False
+a,,Matériel pédagogique de chromatographie,/fr/fr/applications/chromatography/educational-material,https://www.vwr.com/fr/fr/applications/chromatography/educational-material,,,False
+a,,Marques phares en chromatographie,/fr/fr/applications/chromatography/featured-brands,https://www.vwr.com/fr/fr/applications/chromatography/featured-brands,,,False
+a,,Contrôle et Tests qualité,/fr/fr/applications/quality-control,https://www.vwr.com/fr/fr/applications/quality-control,,,False
+a,,Spectroscopie Atomique,/fr/fr/applications/quality-control-testing/atomic-spectroscopy,https://www.vwr.com/fr/fr/applications/quality-control-testing/atomic-spectroscopy,,,False
+a,,Électrochimie,/fr/fr/applications/quality-control-testing/electrochemistry,https://www.vwr.com/fr/fr/applications/quality-control-testing/electrochemistry,,,False
+a,,Spectroscopie moléculaire,/fr/fr/applications/quality-control-testing/molecular-spectroscopy,https://www.vwr.com/fr/fr/applications/quality-control-testing/molecular-spectroscopy,,,False
+a,,Propriétés physiques et chimiques,/fr/fr/applications/quality-control-testing/physical-and-chemical-properties,https://www.vwr.com/fr/fr/applications/quality-control-testing/physical-and-chemical-properties,,,False
+a,,Analyses environnementales,/fr/fr/applications/environmental-testing,https://www.vwr.com/fr/fr/applications/environmental-testing,,,False
+a,,Titration,/fr/fr/products/chemicals/chemicals-by-methods/titration,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/titration,,,False
+a,,Chromatographie,/fr/fr/applications/chromatography,https://www.vwr.com/fr/fr/applications/chromatography,,,False
+a,,Spectrométrie de masse,/fr/fr/applications/chromatography/mass-spectrometry,https://www.vwr.com/fr/fr/applications/chromatography/mass-spectrometry,,,False
+a,,Marques phares en matière de contrôle et de tests qualité,/fr/fr/applications/quality-control-testing/featured-brands,https://www.vwr.com/fr/fr/applications/quality-control-testing/featured-brands,,,False
+a,,PROMOTIONS - Contrôle qualité et test,/fr/fr/applications/quality-control-testing/promotions,https://www.vwr.com/fr/fr/applications/quality-control-testing/promotions,,,False
+a,,Documentation sur le contrôle et les tests qualité,/fr/fr/applications/quality-control-testing/literature,https://www.vwr.com/fr/fr/applications/quality-control-testing/literature,,,False
+a,,Technologies avancées et matériaux appliqués,/fr/fr/applications/advanced-technologies,https://www.vwr.com/fr/fr/applications/advanced-technologies,,,False
+a,,Aviation et Défense,https://nusil.avantorsciences.com/pages/en/aerospace-defense,https://nusil.avantorsciences.com/pages/en/aerospace-defense,,,False
+a,,Espace,https://nusil.avantorsciences.com/pages/en/space,https://nusil.avantorsciences.com/pages/en/space,,,False
+a,,Semi-conducteurs et MEMS,/fr/fr/applications/semiconductor-mems,https://www.vwr.com/fr/fr/applications/semiconductor-mems,,,False
+a,,Optoélectronique et Electronique,https://nusil.avantorsciences.com/pages/en/optoelectronics-and-electronics,https://nusil.avantorsciences.com/pages/en/optoelectronics-and-electronics,,,False
+a,,Agroalimentaire,/fr/fr/applications/food-beverage,https://www.vwr.com/fr/fr/applications/food-beverage,,,False
+a,,Santé,/fr/fr/applications/healthcare,https://www.vwr.com/fr/fr/applications/healthcare,,,False
+a,,Cytologie,/fr/fr/applications/healthcare/cytology,https://www.vwr.com/fr/fr/applications/healthcare/cytology,,,False
+a,,Prélèvement de sang,/fr/fr/applications/healthcare/blood-collection,https://www.vwr.com/fr/fr/applications/healthcare/blood-collection,,,False
+a,,Hématologie,/fr/fr/applications/healthcare/hematology,https://www.vwr.com/fr/fr/applications/healthcare/hematology,,,False
+a,,Histologie,/fr/fr/applications/healthcare/histology,https://www.vwr.com/fr/fr/applications/healthcare/histology,,,False
+a,,Fécondation in vitro,/fr/fr/applications/healthcare/in-vitro-fertilisation,https://www.vwr.com/fr/fr/applications/healthcare/in-vitro-fertilisation,,,False
+a,,Prélèvement et transport d'échantillons,/fr/fr/applications/healthcare/specimen-collection-and-transport,https://www.vwr.com/fr/fr/applications/healthcare/specimen-collection-and-transport,,,False
+a,,Documentation médicale,/fr/fr/applications/healthcare/literature,https://www.vwr.com/fr/fr/applications/healthcare/literature,,,False
+a,,Marques phares du secteur de la santé,/fr/fr/applications/healthcare/featured-brands,https://www.vwr.com/fr/fr/applications/healthcare/featured-brands,,,False
+a,,Sécurité,/fr/fr/applications/safety,https://www.vwr.com/fr/fr/applications/safety,,,False
+a,,Sécurité en laboratoire,/fr/fr/applications/safety/laboratory-safety,https://www.vwr.com/fr/fr/applications/safety/laboratory-safety,,,False
+a,,Fabrication d'équipements de protection individuelle et de vêtements de travail,/fr/fr/applications/safety/manufacturing-personal-protection,https://www.vwr.com/fr/fr/applications/safety/manufacturing-personal-protection,,,False
+a,,"Maintenance, protection et hygiène des installations",/fr/fr/applications/safety/facilities-maintenance-protection-hygiene,https://www.vwr.com/fr/fr/applications/safety/facilities-maintenance-protection-hygiene,,,False
+a,,Documentation sur la sécurité,/fr/fr/applications/safety/literature,https://www.vwr.com/fr/fr/applications/safety/literature,,,False
+a,,Marques phares en matière de sécurité,/fr/fr/applications/controlled-environment/featured-brands,https://www.vwr.com/fr/fr/applications/controlled-environment/featured-brands,,,False
+a,,Solutions phares,/fr/fr/applications/featured-solutions,https://www.vwr.com/fr/fr/applications/featured-solutions,,,False
+a,,Nos marques,/fr/fr/brands,https://www.vwr.com/fr/fr/brands,,,False
+a,,Recherche et Développement,/fr/fr/applications/research-and-development,https://www.vwr.com/fr/fr/applications/research-and-development,,,False
+a,,Équipements et instrumentation,/fr/fr/applications/research-and-development/equipment-and-instrumentation,https://www.vwr.com/fr/fr/applications/research-and-development/equipment-and-instrumentation,,,False
+a,,Fours et incubateurs,/fr/fr/applications/research-and-development/ovens-and-incubators,https://www.vwr.com/fr/fr/applications/research-and-development/ovens-and-incubators,,,False
+a,,Centrifugation,/fr/fr/applications/research-and-development/centrifugation,https://www.vwr.com/fr/fr/applications/research-and-development/centrifugation,,,False
+a,,Titration,/fr/fr/products/chemicals/chemicals-by-methods/titration,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-methods/titration,,,False
+a,,Stockage à froid,/fr/fr/applications/food-beverage/cold-storage,https://www.vwr.com/fr/fr/applications/food-beverage/cold-storage,,,False
+a,,Pesage,/fr/fr/applications/research-and-development/weighing,https://www.vwr.com/fr/fr/applications/research-and-development/weighing,,,False
+a,,Synthèse Organique,/fr/fr/products/chemicals/chemicals-by-categories/organic-synthesis,https://www.vwr.com/fr/fr/products/chemicals/chemicals-by-categories/organic-synthesis,,,False
+a,,Spectrophotomètres,/fr/fr/applications/research-and-development/spectrophotometers,https://www.vwr.com/fr/fr/applications/research-and-development/spectrophotometers,,,False
+a,,Manipulation des liquides,/fr/fr/applications/research-and-development/liquid-handling,https://www.vwr.com/fr/fr/applications/research-and-development/liquid-handling,,,False
+a,,Microscopie,/fr/fr/applications/research-and-development/microscopy,https://www.vwr.com/fr/fr/applications/research-and-development/microscopy,,,False
+a,,Documentation R&D,/fr/fr/applications/research-and-development/literature,https://www.vwr.com/fr/fr/applications/research-and-development/literature,,,False
+a,,Marques phares en R&D,/fr/fr/applications/research-and-development/featured-brands,https://www.vwr.com/fr/fr/applications/research-and-development/featured-brands,,,False
+a,,Production,/fr/fr/applications/production,https://www.vwr.com/fr/fr/applications/production,,,False
+a,,Produits chimiques de production,/fr/fr/applications/production/chemicals,https://www.vwr.com/fr/fr/applications/production/chemicals,,,False
+a,,Fournitures et Equipements miniers,/fr/fr/applications/mining,https://www.vwr.com/fr/fr/applications/mining,,,False
+a,,Préparation des échantillons,/fr/fr/applications/mining/sample-prearation,https://www.vwr.com/fr/fr/applications/mining/sample-prearation,,,False
+a,,Analyse de flamme,/fr/fr/applications/mining/fire-assay,https://www.vwr.com/fr/fr/applications/mining/fire-assay,,,False
+a,,Chimie Humide,/fr/fr/applications/mining/wet-chemistry,https://www.vwr.com/fr/fr/applications/mining/wet-chemistry,,,False
+a,,Essais métallurgiques,/fr/fr/applications/mining/metallurgical,https://www.vwr.com/fr/fr/applications/mining/metallurgical,,,False
+a,,Raffinage,/fr/fr/applications/mining/refining,https://www.vwr.com/fr/fr/applications/mining/refining,,,False
+a,,Analyses environnementales,/fr/fr/applications/environmental-testing,https://www.vwr.com/fr/fr/applications/environmental-testing,,,False
+a,,Produits chimiques,/fr/fr/applications/mining/chemicals,https://www.vwr.com/fr/fr/applications/mining/chemicals,,,False
+a,,Sécurité,/fr/fr/applications/mining/safety-products,https://www.vwr.com/fr/fr/applications/mining/safety-products,,,False
+a,,Pesage,/fr/fr/applications/mining/weighing,https://www.vwr.com/fr/fr/applications/mining/weighing,,,False
+a,,Documentation minière,/fr/fr/applications/mining/literature,https://www.vwr.com/fr/fr/applications/mining/literature,,,False
+a,,Éducation scientifique,/fr/fr/applications/science-education,https://www.vwr.com/fr/fr/applications/science-education,,,False
+a,,Analyses environnementales,/fr/fr/applications/environmental-testing,https://www.vwr.com/fr/fr/applications/environmental-testing,,,False
+a,,Pétrochimie,/fr/fr/applications/petrochemical,https://www.vwr.com/fr/fr/applications/petrochemical,,,False
+a,,Normes et méthodes,/fr/fr/applications/petrochemical/standards-and-methods,https://www.vwr.com/fr/fr/applications/petrochemical/standards-and-methods,,,False
+a,,Agroalimentaire,/fr/fr/applications/food-beverage,https://www.vwr.com/fr/fr/applications/food-beverage,,,False
+a,,Autoclaves et Accessoires,/fr/fr/applications/food-beverage/autoclaves-and-accessories,https://www.vwr.com/fr/fr/applications/food-beverage/autoclaves-and-accessories,,,False
+a,,Stockage à froid,/fr/fr/applications/food-beverage/cold-storage,https://www.vwr.com/fr/fr/applications/food-beverage/cold-storage,,,False
+a,,Analyse alimentaire,/fr/fr/applications/food-beverage/food-analysis,https://www.vwr.com/fr/fr/applications/food-beverage/food-analysis,,,False
+a,,Kits de tests microbiologiques rapides,/fr/fr/applications/food-beverage/rapid-microbiology-test-kits,https://www.vwr.com/fr/fr/applications/food-beverage/rapid-microbiology-test-kits,,,False
+a,,Prélèvement d'échantillons,/fr/fr/applications/food-beverage/sample-collection,https://www.vwr.com/fr/fr/applications/food-beverage/sample-collection,,,False
+a,,Préparation des échantillons,/fr/fr/applications/food-beverage/sample-preparation,https://www.vwr.com/fr/fr/applications/food-beverage/sample-preparation,,,False
+a,,Mesure et enregistrement des données de température et d'humidité,/fr/fr/applications/food-beverage/temperature-humidity-measurement,https://www.vwr.com/fr/fr/applications/food-beverage/temperature-humidity-measurement,,,False
+a,,Documentation agroalimentaire,/fr/fr/applications/food-beverage/literature,https://www.vwr.com/fr/fr/applications/food-beverage/literature,,,False
+a,,Articles techniques sur l'agroalimentaire,/fr/fr/applications/food-beverage/technical-articles,https://www.vwr.com/fr/fr/applications/food-beverage/technical-articles,,,False
+a,,Recherche Académique,/fr/fr/applications/featured-solutions/resources-academic-research,https://www.vwr.com/fr/fr/applications/featured-solutions/resources-academic-research,,,False
+a,,Conception et mobilier de laboratoire,/fr/fr/applications/lab-design-furniture,https://www.vwr.com/fr/fr/applications/lab-design-furniture,,,False
+a,,VWR LabConcept,/fr/fr/applications/lab-design-furniture/vwr-rediship,https://www.vwr.com/fr/fr/applications/lab-design-furniture/vwr-rediship,,,False
+a,,Concevoir et planifier votre laboratoire,/fr/fr/applications/lab-design-furniture/design-and-plan,https://www.vwr.com/fr/fr/applications/lab-design-furniture/design-and-plan,,,False
+a,,Inspirez-vous,/fr/fr/applications/lab-design-furniture/inspiration,https://www.vwr.com/fr/fr/applications/lab-design-furniture/inspiration,,,False
+a,,Mobilier de laboratoire,/fr/fr/applications/lab-design-furniture/furniture-products,https://www.vwr.com/fr/fr/applications/lab-design-furniture/furniture-products,,,False
+a,,Marques phares de conception et de mobilier de laboratoire,/fr/fr/applications/lab-design-furniture/featured-brands,https://www.vwr.com/fr/fr/applications/lab-design-furniture/featured-brands,,,False
+a,,Ressources de mobilier,/fr/fr/applications/lab-design-furniture/literature,https://www.vwr.com/fr/fr/applications/lab-design-furniture/literature,,,False
+a,,Chaises ergonomiques BIMOS,/fr/fr/applications/lab-design-furniture/bimos-ergonomic-chairs,https://www.vwr.com/fr/fr/applications/lab-design-furniture/bimos-ergonomic-chairs,,,False
+a,,Science et technologie avancées des batteries,/fr/fr/applications/advanced-battery-science,https://www.vwr.com/fr/fr/applications/advanced-battery-science,,,False
+a,,Gestion des installations,/fr/fr/applications/advanced-battery-science/facility-management,https://www.vwr.com/fr/fr/applications/advanced-battery-science/facility-management,,,False
+a,,"Métaux, Exploitation minière et Raffinage",/fr/fr/applications/advanced-battery-science/metals-mining-and-refining,https://www.vwr.com/fr/fr/applications/advanced-battery-science/metals-mining-and-refining,,,False
+a,,Production de matériaux pour batteries,/fr/fr/applications/advanced-battery-science/battery-materials-production,https://www.vwr.com/fr/fr/applications/advanced-battery-science/battery-materials-production,,,False
+a,,"Assemblages de cellules, Modules et Packs de batteries",/fr/fr/applications/advanced-battery-science/battery-cell-module-and-pack-assembly,https://www.vwr.com/fr/fr/applications/advanced-battery-science/battery-cell-module-and-pack-assembly,,,False
+a,,Recyclage des batteries,/fr/fr/applications/advanced-battery-science/battery-recycling,https://www.vwr.com/fr/fr/applications/advanced-battery-science/battery-recycling,,,False
+a,,"R&D, tests d'assurance qualité/contrôle qualité des batteries",/fr/fr/applications/advanced-battery-science/battery-rd-testing,https://www.vwr.com/fr/fr/applications/advanced-battery-science/battery-rd-testing,,,False
+a,,Produits chimiques et matières premières pour la production,/fr/fr/applications/advanced-battery-science/chemicals-and-raw-materials-for-production,https://www.vwr.com/fr/fr/applications/advanced-battery-science/chemicals-and-raw-materials-for-production,,,False
+a,,Équipements et Instruments avancés pour batteries,/fr/fr/applications/advanced-battery-science/equipment-instruments,https://www.vwr.com/fr/fr/applications/advanced-battery-science/equipment-instruments,,,False
+a,,EPI et sécurité des batteries,/fr/fr/applications/advanced-battery-science/personal-protective-equipment-safety,https://www.vwr.com/fr/fr/applications/advanced-battery-science/personal-protective-equipment-safety,,,False
+a,,Consommables avancés pour batteries,/fr/fr/applications/advanced-battery-science/lab-consumables,https://www.vwr.com/fr/fr/applications/advanced-battery-science/lab-consumables,,,False
+a,,Services avancés pour batteries,/fr/fr/applications/advanced-battery-science/services,https://www.vwr.com/fr/fr/applications/advanced-battery-science/services,,,False
+a,,Assistance,,,,,True
+a,,Service Client,/fr/fr/support/customer-service,https://www.vwr.com/fr/fr/support/customer-service,,,False
+a,,ISO Certifications,/fr/fr/support/iso-certifications,https://www.vwr.com/fr/fr/support/iso-certifications,,,False
+a,,Local Certifications,/fr/fr/support/local-compliance-certification,https://www.vwr.com/fr/fr/support/local-compliance-certification,,,False
+a,,Promotions,/fr/fr/support/promotions,https://www.vwr.com/fr/fr/support/promotions,,,False
+a,,Ressources,/fr/fr/support/support-materials,https://www.vwr.com/fr/fr/support/support-materials,,,False
+a,,Demander à Avantor,/fr/fr/support/ask-avantor,https://www.vwr.com/fr/fr/support/ask-avantor,,,False
+a,,Ressources,/fr/fr/support/resources,https://www.vwr.com/fr/fr/support/resources,,,False
+a,,Codes pays du certificat d'analyse,/fr/fr/support/certificate-of-analysis-country-codes,https://www.vwr.com/fr/fr/support/certificate-of-analysis-country-codes,,,False
+a,,Définitions des grades,/fr/fr/support/grade-definitions,https://www.vwr.com/fr/fr/support/grade-definitions,,,False
+a,,Définitions du silicone,/fr/fr/support/silicone-glossary,https://www.vwr.com/fr/fr/support/silicone-glossary,,,False
+a,,Parcours en sciences de la vie,/fr/fr/support/journey-of-life-sciences,https://www.vwr.com/fr/fr/support/journey-of-life-sciences,,,False
+a,,Littérature,/fr/fr/support/literature,https://www.vwr.com/fr/fr/support/literature,,,False
+a,,Promotions,/fr/fr/support/promotions,https://www.vwr.com/fr/fr/support/promotions,,,False
+a,,Déstockage,/fr/fr/support/promotions/clearance-sale,https://www.vwr.com/fr/fr/support/promotions/clearance-sale,,,False
+a,,Événements,/fr/fr/support/events,https://www.vwr.com/fr/fr/support/events,,,False
+a,,Webinaires,/fr/fr/support/webinars,https://www.vwr.com/fr/fr/support/webinars,,,False
+a,,Liste des événements,/fr/fr/support/events-list,https://www.vwr.com/fr/fr/support/events-list,,,False
+a,,"0 0,00 €",,,0 article(s) actuellement dans votre panier.,,True
+a,,Saisie de commande,/fr/fr/my-account/quick-order,https://www.vwr.com/fr/fr/my-account/quick-order,,,True
+a,,ACHETER LES ESSENTIELS,/fr/fr/brands/vwr,https://www.vwr.com/fr/fr/brands/vwr,,,True
+a,,,/fr/fr/search/garments?query=garments:relevance:stockLevelStatus:inStock,https://www.vwr.com/fr/fr/search/garments?query=garments:relevance:stockLevelStatus:inStock,,,True
+a,,Vêtements,/fr/fr/search/garments?query=garments:relevance:stockLevelStatus:inStock,https://www.vwr.com/fr/fr/search/garments?query=garments:relevance:stockLevelStatus:inStock,,,True
+a,,,/fr/fr/gloves,https://www.vwr.com/fr/fr/gloves,,,True
+a,,Gants,/fr/fr/gloves,https://www.vwr.com/fr/fr/gloves,,,True
+a,,,/fr/fr/category/564703/mops,https://www.vwr.com/fr/fr/category/564703/mops,,,True
+a,,Solutions de nettoyage,/fr/fr/category/564703/mops,https://www.vwr.com/fr/fr/category/564703/mops,,,True
+a,,,/fr/fr/search/Education,https://www.vwr.com/fr/fr/search/Education,,,True
+a,,Science & Education,/fr/fr/search/Education,https://www.vwr.com/fr/fr/search/Education,,,True
+a,,,/fr/fr/category/582902/centrifuges,https://www.vwr.com/fr/fr/category/582902/centrifuges,,,True
+a,,Centrifugeuses,/fr/fr/category/582902/centrifuges,https://www.vwr.com/fr/fr/category/582902/centrifuges,,,True
+a,,,/fr/fr/manufacturers/dwk/everyday-brilliance/rtx,https://www.vwr.com/fr/fr/manufacturers/dwk/everyday-brilliance/rtx,,,True
+a,,Sécurisez vos workflows pharmaceutiques,/fr/fr/manufacturers/dwk/everyday-brilliance/rtx,https://www.vwr.com/fr/fr/manufacturers/dwk/everyday-brilliance/rtx,,,True
+a,,ACHETEZ MAINTENANT,/fr/fr/manufacturers/dwk/everyday-brilliance/rtx,https://www.vwr.com/fr/fr/manufacturers/dwk/everyday-brilliance/rtx,,,True
+a,,,/fr/fr/product/BP0000867922/spectrophotomtres-de-laboratoire-dr4900,https://www.vwr.com/fr/fr/product/BP0000867922/spectrophotomtres-de-laboratoire-dr4900,,,True
+a,,Découvrez le nouveau Hach DR4900,/fr/fr/product/BP0000867922/spectrophotomtres-de-laboratoire-dr4900,https://www.vwr.com/fr/fr/product/BP0000867922/spectrophotomtres-de-laboratoire-dr4900,,,True
+a,,ACHETEZ MAINTENANT,/fr/fr/product/BP0000867922/spectrophotomtres-de-laboratoire-dr4900,https://www.vwr.com/fr/fr/product/BP0000867922/spectrophotomtres-de-laboratoire-dr4900,,,True
+a,,,/fr/fr/product/BP0000335007/transferpette-pro-adjustable-volume-single-channel-micropipettes,https://www.vwr.com/fr/fr/product/BP0000335007/transferpette-pro-adjustable-volume-single-channel-micropipettes,,,True
+a,,Une NOUVELLE approche du confort et de la maîtrise avec les pipettes,/fr/fr/product/BP0000335007/transferpette-pro-adjustable-volume-single-channel-micropipettes,https://www.vwr.com/fr/fr/product/BP0000335007/transferpette-pro-adjustable-volume-single-channel-micropipettes,,,True
+a,,ACHETEZ MAINTENANT,/fr/fr/product/BP0000335007/transferpette-pro-adjustable-volume-single-channel-micropipettes,https://www.vwr.com/fr/fr/product/BP0000335007/transferpette-pro-adjustable-volume-single-channel-micropipettes,,,True
+a,,,/fr/fr/product/7033470/vtements-pour-salle-propre-kimtech-a5,https://www.vwr.com/fr/fr/product/7033470/vtements-pour-salle-propre-kimtech-a5,,,True
+a,,Vêtements stériles pour salle propre Kimtech™,/fr/fr/product/7033470/vtements-pour-salle-propre-kimtech-a5,https://www.vwr.com/fr/fr/product/7033470/vtements-pour-salle-propre-kimtech-a5,,,True
+a,,ACHETEZ MAINTENANT,/fr/fr/product/7033470/vtements-pour-salle-propre-kimtech-a5,https://www.vwr.com/fr/fr/product/7033470/vtements-pour-salle-propre-kimtech-a5,,,True
+a,,,/fr/fr/search/VWR%20Collection?query=VWR%20Collection:relevance:stockLevelStatus:inStock,https://www.vwr.com/fr/fr/search/VWR%20Collection?query=VWR%20Collection:relevance:stockLevelStatus:inStock,,,True
+a,,VWR®,/fr/fr/search/VWR%20Collection?query=VWR%20Collection:relevance:stockLevelStatus:inStock,https://www.vwr.com/fr/fr/search/VWR%20Collection?query=VWR%20Collection:relevance:stockLevelStatus:inStock,,,True
+a,,,/fr/fr/search/Thermo%20Fisher%20Scientific?query=Thermo%20Fisher%20Scientific:relevance:stockLevelStatus:inStock,https://www.vwr.com/fr/fr/search/Thermo%20Fisher%20Scientific?query=Thermo%20Fisher%20Scientific:relevance:stockLevelStatus:inStock,,,True
+a,,Thermo Scientific™,/fr/fr/search/Thermo%20Fisher%20Scientific?query=Thermo%20Fisher%20Scientific:relevance:stockLevelStatus:inStock,https://www.vwr.com/fr/fr/search/Thermo%20Fisher%20Scientific?query=Thermo%20Fisher%20Scientific:relevance:stockLevelStatus:inStock,,,True
+a,,,/fr/fr/search/Merck?query=Merck:relevance:stockLevelStatus:inStock:vendor_name:Merck,https://www.vwr.com/fr/fr/search/Merck?query=Merck:relevance:stockLevelStatus:inStock:vendor_name:Merck,,,True
+a,,Merck,/fr/fr/search/Merck?query=Merck:relevance:stockLevelStatus:inStock:vendor_name:Merck,https://www.vwr.com/fr/fr/search/Merck?query=Merck:relevance:stockLevelStatus:inStock:vendor_name:Merck,,,True
+a,,,/fr/fr/search/Corning?query=Corning:relevance:vendor_name:Corning:stockLevelStatus:inStock,https://www.vwr.com/fr/fr/search/Corning?query=Corning:relevance:vendor_name:Corning:stockLevelStatus:inStock,,,True
+a,,Corning,/fr/fr/search/Corning?query=Corning:relevance:vendor_name:Corning:stockLevelStatus:inStock,https://www.vwr.com/fr/fr/search/Corning?query=Corning:relevance:vendor_name:Corning:stockLevelStatus:inStock,,,True
+a,,,/fr/fr/search/Cytiva?query=Cytiva:relevance:vendor_name:Cytiva:stockLevelStatus:inStock,https://www.vwr.com/fr/fr/search/Cytiva?query=Cytiva:relevance:vendor_name:Cytiva:stockLevelStatus:inStock,,,True
+a,,Cytiva,/fr/fr/search/Cytiva?query=Cytiva:relevance:vendor_name:Cytiva:stockLevelStatus:inStock,https://www.vwr.com/fr/fr/search/Cytiva?query=Cytiva:relevance:vendor_name:Cytiva:stockLevelStatus:inStock,,,True
+a,,Promotions,/fr/fr/support/promotions,https://www.vwr.com/fr/fr/support/promotions,,,True
+a,,Création d'un nouveau laboratoire,/fr/fr/services/lab-startup-program,https://www.vwr.com/fr/fr/services/lab-startup-program,,,True
+a,,Déstockage,/fr/fr/support/promotions/clearance-sale,https://www.vwr.com/fr/fr/support/promotions/clearance-sale,,,True
+a,,Tous les produits,/fr/fr/products,https://www.vwr.com/fr/fr/products,,,True
+a,,Littérature,/fr/fr/support/literature,https://www.vwr.com/fr/fr/support/literature,,,True
+a,,Suivi Commande,/fr/fr/support/managing-your-account/wims-order-tracking,https://www.vwr.com/fr/fr/support/managing-your-account/wims-order-tracking,,,True
+a,,Contact international,/fr/fr/support/contact,https://www.vwr.com/fr/fr/support/contact,,,True
+a,,Contact Local,/fr/fr/support/local-contacts,https://www.vwr.com/fr/fr/support/local-contacts,,,True
+a,,Faire un retour,/fr/fr/support/managing-your-account/vwr-returns,https://www.vwr.com/fr/fr/support/managing-your-account/vwr-returns,,,True
+a,,Centre d'assistance,/fr/fr/support/help-center,https://www.vwr.com/fr/fr/support/help-center,,,True
+a,,À propos d’Avantor,https://corporate.avantorsciences.com/us/en/about/who-we-are,https://corporate.avantorsciences.com/us/en/about/who-we-are,,,True
+a,,Comment expédier,/fr/fr/support/how-to-ship,https://www.vwr.com/fr/fr/support/how-to-ship,,,True
+a,,Comment vendre,/fr/fr/support/how-to-sell,https://www.vwr.com/fr/fr/support/how-to-sell,,,True
+a,,Actualités,https://ir.avantorsciences.com/investors/news-and-events/news/default.aspx,https://ir.avantorsciences.com/investors/news-and-events/news/default.aspx,,,True
+a,,Informations financières,https://ir.avantorsciences.com/investors/financials/default.aspx,https://ir.avantorsciences.com/investors/financials/default.aspx,,,True
+a,,Informations boursières,https://ir.avantorsciences.com/investors/stock-information/default.aspx,https://ir.avantorsciences.com/investors/stock-information/default.aspx,,,True
+a,,Rejoignez-nous,https://careers.avantorsciences.com/global/en/home,https://careers.avantorsciences.com/global/en/home,,,True
+a,,Postes à pourvoir,https://careers.avantorsciences.com/global/en/search-results,https://careers.avantorsciences.com/global/en/search-results,,,True
+a,,Conditions générales,/fr/fr/support/terms-and-conditions,https://www.vwr.com/fr/fr/support/terms-and-conditions,,,True
+a,,Conditions d’utilisation,/fr/fr/terms,https://www.vwr.com/fr/fr/terms,,,True
+a,,Politique de confidentialité,/fr/fr/privacy-policy,https://www.vwr.com/fr/fr/privacy-policy,,,True
+a,,Déclaration relative à l’égalité des chances,https://careers.avantorsciences.com/global/en/eeo-statement,https://careers.avantorsciences.com/global/en/eeo-statement,,,True
+a,,Déclaration de vigilance,/fr/fr/about/country-policies-statements,https://www.vwr.com/fr/fr/about/country-policies-statements,,,True
+a,,Préférences de cookies,,,,,True
+a,,Ne pas partager mes informations personnelles,javascript:void(0),javascript:void(0),,,True
+button,,Paramètres des cookies,,,"Paramètres des cookies, Ouvre la boîte de dialogue du centre de préférences",,False
+button,,Tout refuser,,,,,False
+button,,Autoriser tous les cookies,,,,,False
+button,,,,,Fermer,,False
+button,,,,,Fermer le centre de préférences,,False
+a,,Plus d’informations,https://cookiepedia.co.uk/giving-consent-to-cookies,https://cookiepedia.co.uk/giving-consent-to-cookies,"Pour en savoir plus sur la protection de votre vie privée, s'ouvre dans un nouvel onglet",,False
+button,,Tout autoriser,,,,,False
+button,,,,,,,False
+button,,,,,,,False
+button,,,,,,,False
+button,,,,,,,False
+button,,Back Button,,,Back,,False
+button,,Filter Icon,,,Filtre Liste des cookies,,False
+button,,Clear,,,,,False
+button,,Apply,,,,,False
+button,,Cancel,,,,,False
+button,,Tout refuser,,,,,False
+button,,Confirmer la sélection,,,,,False
+a,,,https://www.onetrust.com/solutions/consent-and-preferences/?utm_source=cmp&utm_medium=cmpbanner,https://www.onetrust.com/solutions/consent-and-preferences/?utm_source=cmp&utm_medium=cmpbanner,Powered by OneTrust S'ouvre dans un nouvel onglet,,False

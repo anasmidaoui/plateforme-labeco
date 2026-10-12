@@ -1,0 +1,252 @@
+<div class="max-w-7xl mx-auto px-gutter w-full py-space-lg">
+  <nav class="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant mb-space-md" aria-label="Fil d'Ariane">
+    <a routerLink="/" class="hover:text-primary transition-colors">Accueil</a>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <span class="text-on-surface font-semibold">Votre panier de laboratoire</span>
+  </nav>
+
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-sm mb-space-lg">
+    <div>
+      <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">
+        Votre panier de commande
+        <span class="font-headline-md text-headline-md text-outline">({{ cart.count() }} article{{ cart.count() > 1 ? 's' : '' }})</span>
+      </h1>
+      <p class="font-code-sm text-code-sm text-outline mt-1">
+        Session B2B active • N° {{ sessionRef }} • Dépôt Casablanca Central
+      </p>
+    </div>
+    <!-- Où le panier est conservé : sur le compte, pour ce navigateur, ou seulement ici si le serveur ne répond pas. -->
+    @switch (cart.sync()) {
+      @case ('synced') {
+        <div class="flex items-center gap-space-sm font-body-sm text-body-sm text-tertiary">
+          <span class="material-symbols-outlined text-[18px]">cloud_done</span>
+          @if (auth.isAuthenticated()) {
+            <span>Panier enregistré sur votre compte : retrouvez-le sur tous vos appareils</span>
+          } @else {
+            <span>Panier enregistré.
+              <a routerLink="/connexion" [queryParams]="{ suite: '/panier' }" class="text-primary font-semibold hover:underline">Connectez-vous</a>
+              pour le retrouver sur vos autres appareils</span>
+          }
+        </div>
+      }
+      @case ('offline') {
+        <div class="flex items-center gap-space-sm font-body-sm text-body-sm text-amber-700" role="status">
+          <span class="material-symbols-outlined text-[18px]">warning</span>
+          <span>Serveur momentanément injoignable : votre panier est conservé sur cet appareil</span>
+        </div>
+      }
+    }
+  </div>
+
+  @if (cart.lines().length) {
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+      <!-- Lignes du panier -->
+      <div class="lg:col-span-8 flex flex-col gap-space-md">
+        @for (line of cart.lines(); track line.product.id) {
+          <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-md flex flex-col sm:flex-row gap-space-md">
+            <a [routerLink]="['/produit', line.product.slug]"
+               class="w-full sm:w-28 h-28 shrink-0 bg-surface-container-low rounded flex items-center justify-center p-2">
+              <img [src]="line.product.image" [alt]="line.product.imageAlt" class="max-h-full max-w-full object-contain">
+            </a>
+
+            <div class="flex-1 min-w-0 flex flex-col gap-space-xs">
+              <div class="flex flex-wrap items-center gap-space-sm">
+                <span class="font-code-sm text-code-sm text-outline font-semibold">REF. {{ line.product.ref }}</span>
+                <app-stock-badge [status]="line.product.stockStatus" [leadTime]="line.product.leadTime" [quantity]="line.product.stockQty" />
+                <span class="font-code-sm text-code-sm text-outline">Lot : 2026-0{{ $index + 1 }}B</span>
+              </div>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">
+                <a [routerLink]="['/produit', line.product.slug]" class="hover:text-primary transition-colors">{{ line.product.name }}</a>
+              </h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">{{ line.product.highlights[0] }}</p>
+
+              <div class="flex flex-wrap items-center justify-between gap-space-md mt-auto pt-space-sm">
+                <div class="flex items-center gap-space-sm">
+                  <div class="flex items-center gap-1">
+                    <button type="button" (click)="cart.setQuantity(line.product.id, line.quantity - 1)" aria-label="Diminuer la quantité"
+                            class="w-8 h-8 flex items-center justify-center rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">remove</span>
+                    </button>
+                    <input type="number" min="1" [value]="line.quantity"
+                           (input)="cart.setQuantity(line.product.id, $any($event.target).valueAsNumber)"
+                           [attr.aria-label]="'Quantité pour ' + line.product.shortName"
+                           class="w-14 h-8 text-center font-code-md text-code-md bg-surface-container-lowest rounded ring-1 ring-outline-variant outline-none">
+                    <button type="button" (click)="cart.setQuantity(line.product.id, line.quantity + 1)" aria-label="Augmenter la quantité"
+                            class="w-8 h-8 flex items-center justify-center rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">add</span>
+                    </button>
+                  </div>
+                  <button type="button" (click)="cart.remove(line.product.id)"
+                          class="flex items-center gap-1 font-label-md text-label-md text-outline hover:text-error transition-colors">
+                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                    <span>Retirer</span>
+                  </button>
+                </div>
+
+                <div class="text-right">
+                  @if (line.unitPrice < line.product.price) {
+                    <div class="font-code-sm text-code-sm text-emerald-700">
+                      Palier volume : {{ line.unitPrice | dh: 'exact' }} DH / {{ line.product.unit }}
+                    </div>
+                  } @else {
+                    <div class="font-code-sm text-code-sm text-outline">{{ line.unitPrice | dh: 'exact' }} DH / {{ line.product.unit }}</div>
+                  }
+                  <div class="font-headline-sm text-headline-sm text-on-surface font-bold">
+                    {{ line.unitPrice * line.quantity | dh: 'exact' }} <span class="font-label-md text-label-md">DH HT</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <div class="flex flex-wrap items-center justify-between gap-space-sm">
+          <a routerLink="/catalogue" class="inline-flex items-center gap-1 font-label-lg text-label-lg text-primary hover:text-primary-container transition-colors">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+            <span>Continuer mes achats</span>
+          </a>
+          <button type="button" (click)="cart.clear()" class="inline-flex items-center gap-1 font-label-md text-label-md text-outline hover:text-error transition-colors">
+            <span class="material-symbols-outlined text-[16px]">remove_shopping_cart</span>
+            <span>Vider le panier</span>
+          </button>
+        </div>
+
+        <!-- Suggestions -->
+        @if (suggestions().length) {
+          <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-md">
+            <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Souvent commandé avec ces références</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+              @for (item of suggestions(); track item.id) {
+                <div class="flex items-center gap-space-sm p-space-sm bg-surface-container-low rounded-lg">
+                  <img [src]="item.image" [alt]="item.imageAlt" class="w-12 h-12 object-contain shrink-0">
+                  <div class="min-w-0 flex-1">
+                    <a [routerLink]="['/produit', item.slug]" class="block font-label-md text-label-md text-on-surface hover:text-primary truncate transition-colors">{{ item.shortName }}</a>
+                    <span class="font-code-sm text-code-sm text-outline">{{ item.price | dh }} DH HT</span>
+                  </div>
+                  <button type="button" (click)="cart.add(item)" aria-label="Ajouter au panier"
+                          class="p-1.5 bg-primary text-on-primary rounded hover:bg-primary-container transition-colors shrink-0">
+                    <span class="material-symbols-outlined text-[16px]">add</span>
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Récapitulatif -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-44 flex flex-col gap-space-md">
+        <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Récapitulatif financier</h2>
+            <span class="font-code-sm text-code-sm text-outline">Devise : MAD (DH)</span>
+          </div>
+
+          <div class="flex flex-col gap-space-sm font-body-md text-body-md">
+            <div class="flex items-center justify-between">
+              <span class="text-on-surface-variant">Sous-total HT ({{ cart.count() }} article{{ cart.count() > 1 ? 's' : '' }})</span>
+              <span class="font-code-md text-code-md text-on-surface">{{ cart.totals().subtotalHt | dh: 'exact' }} DH</span>
+            </div>
+            @if (cart.totals().volumeDiscount > 0) {
+              <div class="flex items-center justify-between text-emerald-700">
+                <span>Remise volume appliquée</span>
+                <span class="font-code-md text-code-md">-{{ cart.totals().volumeDiscount | dh: 'exact' }} DH</span>
+              </div>
+            }
+            <div class="flex items-center justify-between">
+              <span class="text-on-surface-variant flex items-center gap-1">
+                TVA légale (20%)
+                <span class="material-symbols-outlined text-[15px] text-outline" title="TVA marocaine récupérable">info</span>
+              </span>
+              <span class="font-code-md text-code-md text-on-surface">{{ cart.totals().vat | dh: 'exact' }} DH</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-on-surface-variant">Transport spécialisé labo</span>
+              @if (cart.totals().shipping === 0) {
+                <span class="flex items-center gap-1 font-label-md text-label-md text-emerald-700">
+                  <span class="material-symbols-outlined text-[15px]">verified</span>
+                  Offert (&gt; {{ freeShippingThreshold | dh }} DH)
+                </span>
+              } @else {
+                <span class="font-code-md text-code-md text-on-surface">{{ cart.totals().shipping | dh: 'exact' }} DH</span>
+              }
+            </div>
+            @if (missingForFreeShipping() > 0) {
+              <p class="font-body-sm text-body-sm text-tertiary bg-surface-container-low rounded p-2">
+                Plus que {{ missingForFreeShipping() | dh }} DH HT pour bénéficier du transport offert.
+              </p>
+            }
+          </div>
+
+          <div class="pt-space-md border-t border-surface-container-high">
+            <div class="flex items-end justify-between">
+              <div>
+                <div class="font-label-lg text-label-lg text-on-surface font-semibold">Total TTC</div>
+                <div class="font-code-sm text-code-sm text-outline">Montant net à ordonnancer</div>
+              </div>
+              <span class="font-headline-lg text-headline-lg text-primary font-bold">{{ cart.totals().totalTtc | dh: 'exact' }} DH</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-space-xs">
+            <label for="convention" class="font-label-md text-label-md text-outline uppercase tracking-wider">Convention cadre ou marché public</label>
+            <div class="flex gap-1">
+              <input id="convention" type="text" name="convention" [ngModel]="conventionCode()" (ngModelChange)="conventionCode.set($event)"
+                     placeholder="N° de convention" class="flex-1 min-w-0 h-10 px-3 bg-surface-container-low font-code-md text-code-md rounded outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              <button type="button" (click)="applyConvention()"
+                      class="h-10 px-4 bg-surface-container-high hover:bg-surface-container-highest text-on-surface rounded font-label-md text-label-md font-semibold transition-colors shrink-0">Appliquer</button>
+            </div>
+            @if (conventionApplied()) {
+              <span class="font-body-sm text-body-sm text-emerald-700">Convention enregistrée : les tarifs négociés seront appliqués à la facturation.</span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-space-sm">
+            <button type="button" (click)="checkout()"
+                    class="w-full py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold flex items-center justify-center gap-space-xs transition-colors">
+              <span class="material-symbols-outlined text-[20px]">lock</span>
+              <span>Valider la commande (paiement / BC)</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </button>
+            <button type="button" (click)="convertToQuote()"
+                    class="w-full py-2.5 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs transition-colors">
+              <span class="material-symbols-outlined text-[18px]">description</span>
+              <span>Convertir en devis proforma officiel</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-sm">
+          <div class="flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-[20px] text-tertiary shrink-0">receipt_long</span>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Bons de commande administratifs et mandats acceptés pour les marchés publics.</p>
+          </div>
+          <div class="flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-[20px] text-tertiary shrink-0">ac_unit</span>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Chaîne du froid contrôlée avec relevé de température joint à la livraison.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  } @else {
+    <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-xl text-center max-w-2xl mx-auto">
+      <span class="material-symbols-outlined text-[48px] text-outline">shopping_cart</span>
+      <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold mt-space-sm">Votre panier est vide</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs mb-space-lg">
+        Parcourez le catalogue ou demandez directement une cotation à nos ingénieurs pour vos besoins récurrents.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-space-sm">
+        <a routerLink="/catalogue"
+           class="inline-flex items-center gap-space-xs px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[18px]">grid_view</span>
+          <span>Explorer le catalogue</span>
+        </a>
+        <a routerLink="/devis"
+           class="inline-flex items-center gap-space-xs px-6 py-3 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-lg text-label-lg font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[18px]">request_quote</span>
+          <span>Demander un devis</span>
+        </a>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,164 @@
+<div class="p-gutter flex flex-col gap-space-lg">
+  <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+    <div>
+      <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">
+        Facturation &amp; encaissements
+      </h1>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+        Une commande se facture dès son expédition, depuis la page Commandes. Une facture émise ne se modifie plus :
+        on l'encaisse, ou on l'annule pour refacturer.
+      </p>
+    </div>
+    <a routerLink="/commandes"
+       class="inline-flex items-center gap-space-xs px-4 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors self-start whitespace-nowrap shrink-0">
+      <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+      <span>Commandes à facturer</span>
+    </a>
+  </header>
+
+  <!-- Indicateurs -->
+  <section class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+    <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Encours clients</div>
+      <div class="flex items-baseline gap-1 mt-space-xs">
+        <span class="font-headline-lg text-headline-lg text-on-surface font-bold">{{ (billing.outstanding()?.outstandingTtc ?? 0) | dh: 'entier' }}</span>
+        <span class="font-label-md text-label-md text-on-surface-variant">DH TTC</span>
+      </div>
+      <div class="font-body-sm text-body-sm text-outline">{{ billing.outstanding()?.openInvoices ?? 0 }} facture(s) à encaisser</div>
+    </article>
+    <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Dont en retard</div>
+      <div class="flex items-baseline gap-1 mt-space-xs">
+        <span class="font-headline-lg text-headline-lg font-bold"
+              [class]="(billing.outstanding()?.overdueInvoices ?? 0) > 0 ? 'text-red-700' : 'text-on-surface'">{{ (billing.outstanding()?.overdueTtc ?? 0) | dh: 'entier' }}</span>
+        <span class="font-label-md text-label-md text-on-surface-variant">DH TTC</span>
+      </div>
+      <div class="font-body-sm text-body-sm text-outline">{{ billing.outstanding()?.overdueInvoices ?? 0 }} facture(s) échue(s)</div>
+    </article>
+    <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Factures émises</div>
+      <div class="font-headline-lg text-headline-lg text-on-surface font-bold mt-space-xs">{{ billing.invoices().length }}</div>
+      <div class="font-body-sm text-body-sm text-outline">numérotation continue par année</div>
+    </article>
+  </section>
+
+  @if (billing.unavailable()) {
+    <p class="p-space-md rounded-lg bg-amber-500/10 text-amber-800 font-body-sm text-body-sm" role="status">
+      billing-service ne répond pas : la liste affichée peut être incomplète.
+    </p>
+  }
+
+  <!-- Filtres -->
+  <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-wrap items-center gap-space-md">
+    <div class="flex flex-wrap gap-1">
+      @for (tab of tabs(); track tab.id) {
+        <button type="button" (click)="filter.set(tab.id)"
+                class="px-3 py-1.5 rounded-lg font-label-md text-label-md transition-colors"
+                [class]="filter() === tab.id ? 'bg-primary text-on-primary font-semibold' : 'text-on-surface-variant hover:bg-surface-container-low'">
+          {{ tab.label }} <span class="font-code-sm text-code-sm opacity-80">{{ tab.count }}</span>
+        </button>
+      }
+    </div>
+    <div class="relative flex-1 min-w-[220px]">
+      <span class="material-symbols-outlined text-[20px] absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+      <input type="search" [ngModel]="query()" (ngModelChange)="setQuery($event)"
+             placeholder="N° de facture, commande ou client" aria-label="Rechercher une facture"
+             class="w-full h-10 pl-10 pr-3 bg-surface-container-low font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="p-space-sm rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm" role="alert">{{ message }}</p>
+  }
+
+  <!-- Tableau -->
+  <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left min-w-[900px]">
+        <thead class="bg-surface-container-low">
+          <tr>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Facture</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Client</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Règlement</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Statut</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">TTC</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (invoice of filtered(); track invoice.id) {
+            <tr class="border-t border-surface-container-low hover:bg-surface-container-low/60 transition-colors">
+              <td class="px-space-md py-3">
+                <span class="block font-code-md text-code-md text-primary font-semibold">{{ invoice.number }}</span>
+                <span class="block font-body-sm text-body-sm text-outline">{{ invoice.issuedAt }} · {{ invoice.orderReference }}</span>
+              </td>
+              <td class="px-space-md py-3 font-body-sm text-body-sm text-on-surface">{{ invoice.customerCompany }}</td>
+              <td class="px-space-md py-3 font-body-sm text-body-sm text-on-surface-variant">
+                <span class="block">{{ paymentLabels[invoice.paymentMethod] }}</span>
+                <span class="block text-outline">
+                  @if (invoice.status === 'payee') {
+                    réglée le {{ invoice.paidAt }}@if (invoice.paymentReference) { · {{ invoice.paymentReference }} }
+                  } @else if (invoice.status === 'annulee') {
+                    {{ invoice.cancelReason }}
+                  } @else {
+                    échéance {{ invoice.dueAt === invoice.issuedAt ? 'à réception' : invoice.dueAt }}
+                  }
+                </span>
+              </td>
+              <td class="px-space-md py-3">
+                <span class="px-2 py-0.5 font-label-md text-label-md rounded" [class]="palette(invoice.status)">{{ statusLabels[invoice.status] }}</span>
+              </td>
+              <td class="px-space-md py-3 font-code-md text-code-md text-right">{{ invoice.totalTtc | dh: 'exact' }} DH</td>
+              <td class="px-space-md py-3">
+                <div class="flex items-center justify-end gap-1">
+                  <a [routerLink]="['/facture', invoice.id]" title="Voir et imprimer"
+                     class="p-1.5 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">visibility</span>
+                  </a>
+                  @if (invoice.status === 'emise' || invoice.status === 'en-retard') {
+                    <button type="button" (click)="start(invoice, 'payer')" title="Enregistrer le règlement"
+                            class="p-1.5 rounded text-primary hover:bg-surface-container transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">payments</span>
+                    </button>
+                    <button type="button" (click)="start(invoice, 'annuler')" title="Annuler la facture"
+                            class="p-1.5 rounded text-outline hover:text-error hover:bg-surface-container transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">cancel</span>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+            @if (pending(); as action) {
+              @if (action.invoiceId === invoice.id) {
+                <tr class="bg-surface-container-low">
+                  <td colspan="6" class="px-space-md py-space-sm">
+                    <form class="flex flex-wrap items-center gap-space-sm" (submit)="$event.preventDefault(); confirm(invoice)">
+                      <label class="font-label-md text-label-md text-on-surface" [attr.for]="'note-' + invoice.id">
+                        {{ action.kind === 'payer' ? 'Référence du règlement (facultative)' : "Motif de l'annulation" }}
+                      </label>
+                      <input [id]="'note-' + invoice.id" name="note" type="text" [ngModel]="action.note" (ngModelChange)="setNote($event)"
+                             [placeholder]="action.kind === 'payer' ? 'VIR-2026-1188, chèque n°…' : 'Erreur de quantité, avoir…'"
+                             class="flex-1 min-w-[220px] h-9 px-3 bg-surface-container-lowest font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                      <button type="submit" [disabled]="busy()"
+                              class="h-9 px-4 rounded-lg font-label-md text-label-md font-semibold transition-colors disabled:opacity-60"
+                              [class]="action.kind === 'payer' ? 'bg-primary text-on-primary hover:bg-primary-container' : 'bg-error text-on-error'">
+                        {{ action.kind === 'payer' ? 'Marquer réglée' : 'Annuler la facture' }}
+                      </button>
+                      <button type="button" (click)="pending.set(null)" class="h-9 px-3 font-label-md text-label-md text-on-surface-variant hover:underline">Fermer</button>
+                    </form>
+                  </td>
+                </tr>
+              }
+            }
+          } @empty {
+            <tr>
+              <td colspan="6" class="px-space-md py-space-xl text-center font-body-md text-body-md text-on-surface-variant">
+                Aucune facture dans cette vue.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

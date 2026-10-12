@@ -1,0 +1,122 @@
+package ma.labeco.inventory.api;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import javax.crypto.spec.SecretKeySpec;
+import ma.labeco.common.security.JwtKeys;
+import ma.labeco.inventory.config.SecurityConfig;
+import ma.labeco.inventory.infrastructure.StockAdminRepository;
+import ma.labeco.inventory.infrastructure.StockAdminRepository.WarehouseStock;
+import ma.labeco.inventory.infrastructure.StockRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+/** La disponibilite se lit sans jeton ; seule l'administration saisit le stock. */
+@WebMvcTest({AdminStockController.class, AvailabilityController.class})
+@Import(SecurityConfig.class)
+@TestPropertySource(properties = "labeco.jwt.secret=" + AdminStockSecurityTest.SECRET)
+class AdminStockSecurityTest {
+
+    static final String SECRET = "secret-de-test-inventory-service-32o";
+
+    private static final String BODY = "{\"warehouses\":[{\"code\":\"CASA\",\"qtyOnHand\":40,\"leadTime\":\"48h\"}]}";
+
+    @Autowired
+    private MockMvc mvc;
+
+    @MockitoBean
+    private StockAdminRepository stock;
+
+    @MockitoBean
+    private StockRepository availability;
+
+    private static String token(String role) {
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(JwtKeys.ISSUER)
+                .subject("u")
+                .issuedAt(Instant.now())
+                .expiresAt(Instant.now().plus(Duration.ofHours(1)))
+                .claim(JwtKeys.ROLE_CLAIM, role)
+                .build();
+        var key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        return "Bearer " + JwtKeys.encoder(key).encode(JwtEncoderParameters.from(
+                JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
+    }
+
+    @Test
+    void laDisponibiliteResteLisibleSansJeton() throws Exception {
+        mvc.perform(post("/api/inventory/availability").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"variantIds\":[1]}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void unClientNeSaisitPasLeStock() throws Exception {
+        mvc.perform(put("/api/inventory/admin/stock/12").header("Authorization", token("client"))
+                        .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isForbidden());
+        verify(stock, never()).upsert(anyLong(), anyString(), anyInt(), anyInt(), any(), any());
+    }
+
+    @Test
+    void lAdministrationSaisitLeStockEtVoitLaPastilleResultante() throws Exception {
+        when(stock.lockReserved(12L, "CASA")).thenReturn(Optional.of(2));
+        when(stock.stock(12L)).thenReturn(List.of(
+                new WarehouseStock("CASA", "Depot central", "Casablanca", 40, 2, 5, "48h", null),
+                new WarehouseStock("TNG", "Depot Tanger", "Tanger", 0, 0, 5, "48h", null)));
+
+        mvc.perform(put("/api/inventory/admin/stock/12").header("Authorization", token("admin"))
+                        .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stockStatus").value("in-stock"))
+                .andExpect(jsonPath("$.qtyAvailable").value(38));
+        verify(stock).upsert(12L, "CASA", 40, 5, "48h", null);
+    }
+
+    @Test
+    void leStockNePeutPasDescendreSousLesReservations() throws Exception {
+        when(stock.lockReserved(12L, "CASA")).thenReturn(Optional.of(50));
+
+        mvc.perform(put("/api/inventory/admin/stock/12").header("Authorization", token("admin"))
+                        .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("BELOW_RESERVED"));
+        verify(stock, never()).upsert(anyLong(), anyString(), anyInt(), anyInt(), any(), any());
+    }
+
+    @Test
+    void unEntrepotInconnuEstRefuse() throws Exception {
+        when(stock.lockReserved(12L, "XYZ")).thenReturn(Optional.empty());
+
+        mvc.perform(put("/api/inventory/admin/stock/12").header("Authorization", token("admin"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"warehouses\":[{\"code\":\"XYZ\",\"qtyOnHand\":1}]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("UNKNOWN_WAREHOUSE"));
+    }
+}

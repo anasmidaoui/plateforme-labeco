@@ -1,0 +1,12 @@
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\api\ApiErrorHandler.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\api\CartController.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\api\dto\CartDtos.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\application\CartOwner.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\application\CartService.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\application\port\CartStore.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\CartServiceApplication.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\config\CartConfig.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\config\SecurityConfig.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\domain\Cart.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\domain\CartLine.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\cart-service\src\main\java\ma\labeco\cart\infrastructure\RedisCartStore.java

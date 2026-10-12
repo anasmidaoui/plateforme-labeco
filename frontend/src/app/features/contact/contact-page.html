@@ -1,0 +1,196 @@
+<div class="max-w-7xl mx-auto px-gutter w-full py-space-lg">
+  <nav class="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant mb-space-md" aria-label="Fil d'Ariane">
+    <a routerLink="/" class="flex items-center gap-1 hover:text-primary transition-colors">
+      <span class="material-symbols-outlined text-[16px]">home</span><span>Accueil</span>
+    </a>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <span class="text-on-surface font-semibold">Assistance &amp; contact</span>
+  </nav>
+
+  <header class="mb-space-lg max-w-3xl">
+    <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">
+      Assistance &amp; contact
+    </h1>
+    <p class="font-body-lg text-body-lg text-on-surface-variant mt-space-xs">
+      Une question sur un produit, une commande, un étalonnage ou votre compte ? Écrivez-nous : votre message
+      arrive directement au service client, qui vous répond par e-mail.
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+    <!-- Formulaire -->
+    <section class="lg:col-span-8">
+      @if (sentReference(); as reference) {
+        <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-xl text-center">
+          <div class="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-700 flex items-center justify-center mx-auto mb-space-md">
+            <span class="material-symbols-outlined text-[32px]">mark_email_read</span>
+          </div>
+          <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold mb-space-sm">Message bien reçu</h2>
+          <p class="font-body-md text-body-md text-on-surface-variant mb-space-md">
+            Il porte la référence <strong class="font-code-md text-code-md text-primary">{{ reference }}</strong> :
+            rappelez-la si vous nous appelez. Le service client vous répond à l'adresse indiquée, en général dans la journée ouvrée.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-space-sm">
+            <button type="button" (click)="newMessage()"
+                    class="px-6 py-3 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-lg text-label-lg font-semibold transition-colors">
+              Écrire un autre message
+            </button>
+            <a routerLink="/catalogue" class="px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold transition-colors">
+              Retour au catalogue
+            </a>
+          </div>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate
+              class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md md:p-space-lg flex flex-col gap-space-md">
+          <fieldset>
+            <legend class="font-label-lg text-label-lg text-on-surface font-semibold mb-space-sm">Objet de votre demande</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+              @for (option of subjects; track option.value) {
+                <label class="flex items-start gap-space-sm p-space-sm rounded-lg ring-1 cursor-pointer transition-colors"
+                       [class]="subject() === option.value ? 'ring-2 ring-primary bg-primary/5' : 'ring-outline-variant hover:bg-surface-container-low'">
+                  <input type="radio" formControlName="subject" [value]="option.value" class="mt-1 accent-primary">
+                  <span class="min-w-0">
+                    <span class="block font-label-md text-label-md text-on-surface font-semibold">{{ option.label }}</span>
+                    <span class="block font-body-sm text-body-sm text-on-surface-variant">{{ option.hint }}</span>
+                  </span>
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label-md text-label-md text-on-surface">Nom et prénom *</span>
+              <input type="text" formControlName="name" autocomplete="name"
+                     class="h-11 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary"
+                     [class.ring-error]="invalid('name')">
+              @if (invalid('name')) {
+                <span class="font-body-sm text-body-sm text-error">Indiquez votre nom.</span>
+              }
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label-md text-label-md text-on-surface">Établissement</span>
+              <input type="text" formControlName="company" autocomplete="organization" placeholder="Laboratoire, université, hôpital…"
+                     class="h-11 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label-md text-label-md text-on-surface">E-mail professionnel *</span>
+              <input type="email" formControlName="email" autocomplete="email" placeholder="prenom.nom@laboratoire.ma"
+                     class="h-11 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary"
+                     [class.ring-error]="invalid('email')">
+              @if (invalid('email')) {
+                <span class="font-body-sm text-body-sm text-error">Adresse e-mail invalide : la réponse vous sera envoyée ici.</span>
+              }
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label-md text-label-md text-on-surface">Téléphone</span>
+              <input type="tel" formControlName="phone" autocomplete="tel" placeholder="+212 6 00 00 00 00"
+                     class="h-11 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary"
+                     [class.ring-error]="invalid('phone')">
+              @if (invalid('phone')) {
+                <span class="font-body-sm text-body-sm text-error">Numéro de téléphone invalide.</span>
+              }
+            </label>
+            @if (subject() === 'commande' || subject() === 'compte') {
+              <label class="flex flex-col gap-1 md:col-span-2">
+                <span class="font-label-md text-label-md text-on-surface">Référence de commande ou de facture</span>
+                <input type="text" formControlName="orderReference" placeholder="CMD-2026-0431 ou FAC-2026-00012"
+                       class="h-11 px-3 bg-surface-container-low font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              </label>
+            }
+          </div>
+
+          <label class="flex flex-col gap-1">
+            <span class="flex items-center justify-between font-label-md text-label-md text-on-surface">
+              <span>Votre message *</span>
+              <span class="font-code-sm text-code-sm text-outline">{{ messageLength() }} / {{ maxLength }}</span>
+            </span>
+            <textarea formControlName="message" rows="7" [attr.maxlength]="maxLength"
+                      placeholder="Décrivez votre besoin : références, quantités, numéro de série de l'appareil…"
+                      class="px-3 py-2 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary resize-y"
+                      [class.ring-error]="invalid('message')"></textarea>
+            @if (invalid('message')) {
+              <span class="font-body-sm text-body-sm text-error">Votre message doit faire au moins 10 caractères.</span>
+            }
+          </label>
+
+          <!-- Champ piège : invisible pour un humain, rempli par les robots. -->
+          <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+            <label>Site web <input type="text" formControlName="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+
+          @if (error(); as message) {
+            <p class="p-space-sm rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm" role="alert">{{ message }}</p>
+          }
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pt-space-xs">
+            <p class="font-body-sm text-body-sm text-on-surface-variant">
+              Vos données servent uniquement à vous répondre (loi 09-08) —
+              <a routerLink="/confidentialite" class="text-primary hover:underline">politique de confidentialité</a>.
+            </p>
+            <button type="submit" [disabled]="sending()"
+                    class="inline-flex items-center justify-center gap-space-xs px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-lg text-label-lg font-semibold transition-colors disabled:opacity-60 shrink-0">
+              <span class="material-symbols-outlined text-[18px]">send</span>
+              <span>{{ sending() ? 'Envoi…' : 'Envoyer le message' }}</span>
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+
+    <!-- Coordonnées -->
+    <aside class="lg:col-span-4 flex flex-col gap-space-md">
+      <div class="bg-inverse-surface text-inverse-on-surface rounded-xl p-space-md flex flex-col gap-space-sm">
+        <h2 class="font-headline-sm text-headline-sm text-surface-container-lowest font-semibold">Nous joindre directement</h2>
+        <a [href]="company.phoneHref" class="flex items-center gap-space-sm hover:text-tertiary-fixed transition-colors">
+          <span class="material-symbols-outlined text-[20px] text-tertiary-fixed">call</span>
+          <span class="font-code-md text-code-md">{{ company.phone }}</span>
+        </a>
+        <a [href]="'mailto:' + company.email" class="flex items-center gap-space-sm hover:text-tertiary-fixed transition-colors">
+          <span class="material-symbols-outlined text-[20px] text-tertiary-fixed">mail</span>
+          <span class="font-body-sm text-body-sm">{{ company.email }}</span>
+        </a>
+        <p class="flex items-center gap-space-sm font-body-sm text-body-sm text-outline-variant">
+          <span class="material-symbols-outlined text-[20px] text-tertiary-fixed">schedule</span>
+          <span>{{ company.hours }}</span>
+        </p>
+      </div>
+
+      <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+        <h2 class="font-label-lg text-label-lg text-on-surface font-semibold mb-space-sm">Nos dépôts</h2>
+        <ul class="flex flex-col gap-space-sm">
+          @for (site of company.sites; track site.city) {
+            <li class="flex items-start gap-space-sm">
+              <span class="material-symbols-outlined text-[20px] text-primary shrink-0">warehouse</span>
+              <span class="min-w-0">
+                <span class="block font-label-md text-label-md text-on-surface">{{ site.label }} — {{ site.city }}</span>
+                <span class="block font-body-sm text-body-sm text-on-surface-variant">{{ site.role }}</span>
+                @if (!isToFill(site.address)) {
+                  <span class="block font-body-sm text-body-sm text-outline">{{ site.address }}</span>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+        <a routerLink="/depots" class="inline-block mt-space-sm font-label-md text-label-md text-primary hover:underline">Livraisons et retraits</a>
+      </div>
+
+      <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-xs">
+        <h2 class="font-label-lg text-label-lg text-on-surface font-semibold mb-1">Plus rapide selon votre besoin</h2>
+        <a routerLink="/devis" class="flex items-center gap-space-sm py-1 font-body-sm text-body-sm text-on-surface hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-[18px] text-primary">request_quote</span>
+          <span>Demander un devis proforma</span>
+        </a>
+        <a routerLink="/compte" class="flex items-center gap-space-sm py-1 font-body-sm text-body-sm text-on-surface hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-[18px] text-primary">local_shipping</span>
+          <span>Suivre une commande dans mon espace</span>
+        </a>
+        <a routerLink="/cgv" class="flex items-center gap-space-sm py-1 font-body-sm text-body-sm text-on-surface hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-[18px] text-primary">description</span>
+          <span>Conditions générales de vente</span>
+        </a>
+      </div>
+    </aside>
+  </div>
+</div>

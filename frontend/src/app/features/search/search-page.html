@@ -1,0 +1,185 @@
+<div class="max-w-7xl mx-auto px-gutter w-full py-space-lg">
+  <!-- Barre de recherche principale -->
+  <form class="relative flex items-center gap-space-sm mb-space-lg" (submit)="$event.preventDefault(); search()">
+    <div class="relative flex-1">
+      <span class="material-symbols-outlined text-[20px] absolute left-3 top-1/2 -translate-y-1/2 text-outline">science</span>
+      <input type="text" name="q" [ngModel]="draft()" (ngModelChange)="draft.set($event)"
+             placeholder="Référence, désignation, marque ou CAS…" aria-label="Rechercher dans le catalogue"
+             class="w-full h-12 pl-10 pr-10 bg-surface-container-lowest font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary transition-all">
+      @if (draft()) {
+        <button type="button" (click)="draft.set(''); search('')" aria-label="Effacer la recherche"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      }
+    </div>
+    <button type="submit"
+            class="h-12 px-6 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-lg text-label-lg font-semibold flex items-center gap-space-xs transition-colors">
+      <span class="material-symbols-outlined text-[20px]">search</span>
+      <span class="hidden sm:inline">Rechercher</span>
+    </button>
+  </form>
+
+  <!-- Résumé des résultats -->
+  <div class="mb-space-lg">
+    <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+      <span class="text-primary">{{ total() }}</span> résultat{{ total() > 1 ? 's' : '' }} trouvé{{ total() > 1 ? 's' : '' }}
+      @if (query()) { pour <span class="text-primary">« {{ query() }} »</span> }
+      dans le catalogue LabEco
+    </h1>
+    <p class="flex items-center gap-1 font-body-sm text-body-sm text-tertiary mt-space-xs">
+      <span class="material-symbols-outlined text-[16px]">verified</span>
+      Conforme ISO 8655 • Expédition dépôt Casablanca
+    </p>
+  </div>
+
+  <!-- Termes associés -->
+  @if (relatedTerms().length) {
+    <div class="flex flex-wrap items-center gap-space-sm mb-space-lg">
+      <span class="flex items-center gap-1 font-label-md text-label-md text-outline">
+        <span class="material-symbols-outlined text-[16px]">psychology_alt</span>
+        Termes associés :
+      </span>
+      @for (term of relatedTerms(); track term) {
+        <button type="button" (click)="search(term)"
+                class="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-container-lowest ring-1 ring-outline-variant text-primary font-label-md text-label-md rounded hover:bg-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[14px]">subdirectory_arrow_right</span>
+          <span>{{ term }}</span>
+        </button>
+      }
+    </div>
+  }
+
+  <div class="flex flex-col lg:flex-row gap-space-lg">
+    <!-- Filtres compacts -->
+    <aside class="lg:w-64 shrink-0 flex flex-col gap-space-md">
+      <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-md">
+        <span class="font-label-md text-label-md uppercase tracking-wider text-outline">Divisions concernées</span>
+        <div class="flex flex-col gap-1 mt-space-sm">
+          @for (entry of page()?.categories ?? []; track entry.id) {
+            <a [routerLink]="['/catalogue']" [queryParams]="{ categorie: entry.id, q: query() }"
+               class="flex items-center justify-between font-body-sm text-body-sm text-on-surface hover:text-primary transition-colors py-0.5">
+              <span class="truncate">{{ entry.name }}</span>
+              <span class="font-code-sm text-code-sm text-outline shrink-0 ml-2">{{ entry.count }}</span>
+            </a>
+          } @empty {
+            <span class="font-body-sm text-body-sm text-outline">Aucune division correspondante.</span>
+          }
+        </div>
+      </div>
+
+      <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-md">
+        <span class="font-label-md text-label-md uppercase tracking-wider text-outline">Disponibilité</span>
+        <label class="flex items-center gap-space-sm cursor-pointer mt-space-sm">
+          <input type="checkbox" [checked]="state().stockOnly" (change)="toggleStock()" class="w-4 h-4 rounded accent-primary">
+          <span class="font-body-sm text-body-sm text-on-surface">Stock immédiat uniquement</span>
+        </label>
+      </div>
+
+      <div class="bg-inverse-surface text-inverse-on-surface rounded-lg p-space-md">
+        <span class="material-symbols-outlined text-[22px] text-tertiary-fixed">support_agent</span>
+        <h2 class="font-label-lg text-label-lg text-surface-container-lowest font-semibold mt-space-xs">Référence introuvable ?</h2>
+        <p class="font-body-sm text-body-sm text-outline-variant mt-1 mb-space-sm">
+          Nos ingénieurs sourcent les produits hors catalogue et répondent sous 2 heures ouvrées.
+        </p>
+        <a routerLink="/devis"
+           class="inline-flex items-center gap-1 px-3 py-2 bg-tertiary-container hover:bg-tertiary text-on-tertiary rounded font-label-md text-label-md font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[16px]">request_quote</span>
+          <span>Demander une cotation</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Liste des résultats -->
+    <div class="flex-1 min-w-0">
+      <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high px-space-md py-space-sm flex flex-wrap items-center justify-between gap-space-sm mb-space-md">
+        <span class="font-body-sm text-body-sm text-on-surface-variant">
+          Résultats classés par {{ state().sort === 'pertinence' ? 'pertinence métier' : 'critère sélectionné' }}
+          @if ((page()?.totalPages ?? 0) > 1) { · page {{ state().page }} sur {{ page()!.totalPages }} }
+        </span>
+        <div class="flex items-center gap-space-sm">
+          <select [ngModel]="state().sort" (ngModelChange)="setSort($event)" aria-label="Trier les résultats"
+                  class="h-9 px-2 bg-surface-container-low font-label-md text-label-md rounded outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+            <option value="pertinence">Pertinence</option>
+            <option value="prix-croissant">Prix croissant</option>
+            <option value="prix-decroissant">Prix décroissant</option>
+            <option value="nouveautes">Nouveautés</option>
+            <option value="notes">Mieux notés</option>
+          </select>
+          <div class="flex items-center rounded ring-1 ring-outline-variant overflow-hidden">
+            <button type="button" (click)="view.set('list')" aria-label="Affichage en liste"
+                    class="p-2 transition-colors" [class]="view() === 'list' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'">
+              <span class="material-symbols-outlined text-[18px]">view_list</span>
+            </button>
+            <button type="button" (click)="view.set('grid')" aria-label="Affichage en grille"
+                    class="p-2 transition-colors" [class]="view() === 'grid' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant'">
+              <span class="material-symbols-outlined text-[18px]">grid_view</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      @if (load().status === 'error') {
+        <div role="alert" class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-xl text-center">
+          <span class="material-symbols-outlined text-[40px] text-outline">warning</span>
+          <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mt-space-sm">La recherche est momentanément indisponible</h2>
+          <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs mb-space-md">Le service catalogue ne répond pas. Réessayez dans un instant.</p>
+          <button type="button" (click)="search(query())"
+                  class="inline-flex items-center gap-space-xs px-4 py-2.5 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[18px]">sync</span>
+            <span>Réessayer</span>
+          </button>
+        </div>
+      } @else if (page() === null) {
+        <div class="flex items-center justify-center gap-space-sm p-space-xl text-outline font-body-sm text-body-sm" role="status">
+          <span class="material-symbols-outlined text-[20px] animate-spin">sync</span>
+          <span>Recherche en cours…</span>
+        </div>
+      } @else if (page()!.items.length) {
+        <div [class]="(view() === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-space-md' : 'flex flex-col gap-space-md') + (load().status === 'loading' ? ' opacity-60 transition-opacity' : '')"
+             [attr.aria-busy]="load().status === 'loading'">
+          @for (product of page()!.items; track product.id) {
+            <app-product-card [product]="product" [layout]="view()" />
+          }
+        </div>
+
+        @if (pages().length > 1) {
+          <nav aria-label="Pages de résultats" class="flex flex-wrap items-center justify-center gap-1 mt-space-lg">
+            <button type="button" (click)="goToPage(state().page - 1)" [disabled]="state().page <= 1" aria-label="Page précédente"
+                    class="h-9 w-9 flex items-center justify-center rounded ring-1 ring-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary disabled:opacity-40 disabled:pointer-events-none">
+              <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+            </button>
+            @for (item of pages(); track $index) {
+              @if (item === ellipsis) {
+                <span class="px-1 text-outline">…</span>
+              } @else {
+                <button type="button" (click)="goToPage(item)" [attr.aria-current]="item === state().page ? 'page' : null"
+                        class="h-9 min-w-9 px-2 rounded font-label-md text-label-md transition-colors"
+                        [class]="item === state().page ? 'bg-primary text-on-primary font-semibold' : 'bg-surface-container-lowest ring-1 ring-outline-variant text-on-surface-variant hover:text-primary'">
+                  {{ item }}
+                </button>
+              }
+            }
+            <button type="button" (click)="goToPage(state().page + 1)" [disabled]="state().page >= page()!.totalPages" aria-label="Page suivante"
+                    class="h-9 w-9 flex items-center justify-center rounded ring-1 ring-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary disabled:opacity-40 disabled:pointer-events-none">
+              <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </button>
+          </nav>
+        }
+      } @else {
+        <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-xl text-center">
+          <span class="material-symbols-outlined text-[40px] text-outline">search_off</span>
+          <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mt-space-sm">Aucun résultat pour « {{ query() }} »</h2>
+          <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs mb-space-md">
+            Vérifiez l'orthographe du numéro CAS ou de la référence, ou explorez le catalogue par division.
+          </p>
+          <a routerLink="/catalogue"
+             class="inline-flex items-center gap-space-xs px-4 py-2.5 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[18px]">grid_view</span>
+            <span>Parcourir le catalogue</span>
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+</div>

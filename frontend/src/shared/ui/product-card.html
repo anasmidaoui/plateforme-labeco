@@ -1,0 +1,115 @@
+@if (layout() === 'grid') {
+  <div class="bg-surface-container-lowest rounded-lg shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between relative group h-full">
+    <div class="h-1 bg-tertiary-container w-full"></div>
+    <div class="p-space-md flex-1 flex flex-col">
+      <div class="flex items-center justify-between mb-2 gap-2">
+        <app-stock-badge [status]="product().stockStatus" [leadTime]="product().leadTime" [quantity]="product().stockQty" />
+        @if (product().reviewCount > 0) {
+          <app-rating-stars [rating]="product().rating" [reviews]="product().reviewCount" />
+        }
+      </div>
+
+      <a [routerLink]="['/produit', product().slug]"
+         class="h-44 w-full bg-surface-container-low rounded flex items-center justify-center mb-space-md overflow-hidden p-2">
+        <img [src]="product().image" [alt]="product().imageAlt" loading="lazy"
+             class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform">
+      </a>
+
+      <span class="font-code-sm text-code-sm text-outline font-semibold mb-1">REF. {{ product().ref }}</span>
+      <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-sm line-clamp-2">
+        <a [routerLink]="['/produit', product().slug]" class="hover:text-primary transition-colors">{{ product().name }}</a>
+      </h3>
+
+      @if (product().cas || product().purity) {
+        <div class="flex flex-wrap items-center gap-1 mb-space-sm">
+          @if (product().cas) {
+            <span class="px-1.5 py-0.5 bg-surface-container-low text-on-surface-variant font-code-sm text-code-sm rounded">CAS {{ product().cas }}</span>
+          }
+          @if (product().purity) {
+            <span class="px-1.5 py-0.5 bg-secondary-container/50 text-on-secondary-container font-code-sm text-code-sm rounded">{{ product().purity }}</span>
+          }
+        </div>
+      }
+
+      <div class="mt-auto pt-space-sm border-t border-surface-container-low">
+        <div class="font-body-sm text-body-sm text-outline">Prix unitaire B2B</div>
+        <div class="flex items-baseline gap-1 mb-space-sm">
+          @if (product().price > 0) {
+            <span class="font-headline-md text-headline-md text-primary font-bold">{{ product().price | dh }}</span>
+          } @else {
+            <span class="font-label-md text-label-md text-on-surface-variant italic">Prix sur demande</span>
+          }
+          <span class="font-label-md text-label-md text-on-surface font-semibold">DH HT</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-space-md pt-0 flex items-center gap-2">
+      <button type="button" (click)="addToCart()" [disabled]="product().stockStatus === 'out-of-stock'"
+              class="flex-1 py-2.5 px-3 bg-primary hover:bg-primary-container disabled:bg-surface-container-high disabled:text-outline text-on-primary rounded font-label-md text-label-md font-semibold flex items-center justify-center gap-1 transition-colors">
+        <span class="material-symbols-outlined text-[18px]">{{ justAdded() ? 'check' : 'add_shopping_cart' }}</span>
+        <span>{{ justAdded() ? 'Ajouté' : 'Ajouter' }}</span>
+      </button>
+      <a [routerLink]="['/devis']" [queryParams]="{ ref: product().ref }" aria-label="Demander un devis pour cette référence"
+         class="p-2.5 bg-surface-container-low hover:bg-surface-container text-primary rounded transition-colors">
+        <span class="material-symbols-outlined text-[18px]">request_quote</span>
+      </a>
+    </div>
+  </div>
+} @else {
+  <div class="bg-surface-container-lowest rounded-lg shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col sm:flex-row group ring-1 ring-surface-container-high">
+    <a [routerLink]="['/produit', product().slug]"
+       class="sm:w-48 shrink-0 h-40 sm:h-auto bg-surface-container-low flex items-center justify-center p-3">
+      <img [src]="product().image" [alt]="product().imageAlt" loading="lazy"
+           class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform">
+    </a>
+    <div class="flex-1 min-w-0 p-space-md flex flex-col gap-space-sm">
+      <div class="flex flex-wrap items-center gap-space-sm">
+        <app-stock-badge [status]="product().stockStatus" [leadTime]="product().leadTime" [quantity]="product().stockQty" />
+        <span class="font-code-sm text-code-sm text-outline font-semibold">REF. {{ product().ref }}</span>
+        @if (product().cas) {
+          <span class="font-code-sm text-code-sm text-outline">CAS {{ product().cas }}</span>
+        }
+        @if (product().reviewCount > 0) {
+          <app-rating-stars [rating]="product().rating" [reviews]="product().reviewCount" />
+        }
+      </div>
+      <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">
+        <a [routerLink]="['/produit', product().slug]" class="hover:text-primary transition-colors">{{ product().name }}</a>
+      </h3>
+      <ul class="hidden md:flex flex-col gap-0.5 font-body-sm text-body-sm text-on-surface-variant">
+        @for (highlight of product().highlights.slice(0, 2); track highlight) {
+          <li class="flex items-start gap-1.5">
+            <span class="material-symbols-outlined text-[15px] text-tertiary mt-0.5">check_small</span>
+            <span>{{ highlight }}</span>
+          </li>
+        }
+      </ul>
+      <div class="mt-auto flex flex-wrap items-end justify-between gap-space-md pt-space-sm border-t border-surface-container-low">
+        <div>
+          <div class="font-body-sm text-body-sm text-outline">{{ product().packaging }}</div>
+          <div class="flex items-baseline gap-1">
+            @if (product().price > 0) {
+            <span class="font-headline-md text-headline-md text-primary font-bold">{{ product().price | dh }}</span>
+          } @else {
+            <span class="font-label-md text-label-md text-on-surface-variant italic">Prix sur demande</span>
+          }
+            <span class="font-label-md text-label-md text-on-surface font-semibold">DH HT</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a [routerLink]="['/devis']" [queryParams]="{ ref: product().ref }"
+             class="py-2.5 px-3 bg-surface-container-low hover:bg-surface-container text-primary rounded font-label-md text-label-md font-semibold flex items-center gap-1 transition-colors">
+            <span class="material-symbols-outlined text-[18px]">request_quote</span>
+            <span class="hidden sm:inline">Devis</span>
+          </a>
+          <button type="button" (click)="addToCart()" [disabled]="product().stockStatus === 'out-of-stock'"
+                  class="py-2.5 px-4 bg-primary hover:bg-primary-container disabled:bg-surface-container-high disabled:text-outline text-on-primary rounded font-label-md text-label-md font-semibold flex items-center gap-1 transition-colors">
+            <span class="material-symbols-outlined text-[18px]">{{ justAdded() ? 'check' : 'add_shopping_cart' }}</span>
+            <span>{{ justAdded() ? 'Ajouté' : 'Ajouter' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
