@@ -1,0 +1,55 @@
+name: Déployer LabEco
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-labeco
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, labeco]
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: /home/anasem/apps/labeco
+    steps:
+      - name: Récupérer le nouveau code
+        run: |
+          git pull --ff-only
+          git log -1 --oneline
+
+      - name: Construire les images une par une (CI)
+        run: |
+          for s in identity-service catalog-service pricing-service \
+                   inventory-service cart-service order-service \
+                   quote-service billing-service frontend; do
+            echo "::group::Build $s"
+            docker compose --profile full build "$s"
+            echo "::endgroup::"
+          done
+
+      - name: Redémarrer les services (CD)
+        run: docker compose --profile full up -d
+
+      - name: Attendre que tous les services soient healthy
+        run: |
+          for i in $(seq 1 36); do
+            STATUS=$(docker compose --profile full ps -a --format '{{.Name}} {{.State}} {{.Health}}')
+            if ! echo "$STATUS" | grep -qE 'starting|unhealthy|exited|restarting|created'; then
+              echo "$STATUS"
+              echo "Tous les services sont en marche."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "$STATUS"
+          echo "Des services ne sont pas healthy après 3 minutes."
+          exit 1
+
+      - name: Supprimer les anciennes images
+        if: success()
+        run: docker image prune -f
