@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 
-import { CatalogFilters, CatalogSort, EMPTY_FILTERS, HazardClass } from '../../../core/models/catalog';
+import { CatalogFilters, CatalogSort, EMPTY_FILTERS } from '../../../core/models/catalog';
 import { CatalogService } from '../../../core/services/catalog-service';
 import { PageItem, paginationWindow } from '../../../shared/utils/pagination';
 import { DirhamPipe } from '../../../shared/pipes/dirham-pipe';
@@ -110,9 +110,6 @@ export class CatalogPage {
     for (const brand of filters.brands) {
       chips.push({ label: `Marque : ${brand}`, clear: () => this.toggleBrand(brand) });
     }
-    for (const hazard of filters.hazards) {
-      chips.push({ label: `Danger : ${hazard}`, clear: () => this.toggleHazard(hazard) });
-    }
     if (filters.stockOnly) {
       chips.push({ label: 'En stock immédiat', clear: () => this.patch({ stockOnly: false }) });
     }
@@ -160,16 +157,6 @@ export class CatalogPage {
       brands: filters.brands.includes(brand)
         ? filters.brands.filter((candidate) => candidate !== brand)
         : [...filters.brands, brand],
-    }));
-    this.page.set(1);
-  }
-
-  protected toggleHazard(hazard: HazardClass): void {
-    this.filters.update((filters) => ({
-      ...filters,
-      hazards: filters.hazards.includes(hazard)
-        ? filters.hazards.filter((candidate) => candidate !== hazard)
-        : [...filters.hazards, hazard],
     }));
     this.page.set(1);
   }

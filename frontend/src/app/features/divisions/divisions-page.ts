@@ -19,8 +19,4 @@ export class DivisionsPage {
   protected readonly catalog = inject(CatalogService);
 
   protected readonly divisions = computed(() => this.catalog.categories());
-
-  protected readonly totalProducts = computed(() =>
-    this.divisions().reduce((sum, division) => sum + division.productCount, 0),
-  );
 }
