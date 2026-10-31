@@ -1,3 +1,4 @@
+import { ViewportScroller } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -48,6 +49,13 @@ export class AdminLayout {
       ? '/commandes'
       : '/catalogue',
   );
+
+  constructor() {
+    // La barre du haut (h-16) reste collée en haut de l'écran : sans ce
+    // décalage, elle masquerait le titre des sections visées par une ancre
+    // (#categories, #devis).
+    inject(ViewportScroller).setOffset([0, 80]);
+  }
 
   protected searchConsole(): void {
     const q = this.consoleQuery().trim();
