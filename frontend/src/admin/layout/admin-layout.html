@@ -48,12 +48,6 @@
         <span class="material-symbols-outlined text-[20px]">inventory_2</span>
         <span class="flex-1">Produits &amp; Stocks</span>
       </a>
-      <a routerLink="/catalogue" fragment="categories"
-         (click)="sidebarOpen.set(false)"
-         class="flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors">
-        <span class="material-symbols-outlined text-[20px]">category</span>
-        <span class="flex-1">Catégories</span>
-      </a>
       <a routerLink="/commandes" [queryParams]="{ vue: 'comptes' }"
          (click)="sidebarOpen.set(false)"
          class="flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors">

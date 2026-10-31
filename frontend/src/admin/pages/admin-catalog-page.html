@@ -33,6 +33,22 @@
        [attr.role]="note.kind === 'ok' ? 'status' : 'alert'">{{ note.text }}</p>
   }
 
+  <!-- Divisions -->
+  <section id="categories" class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+    <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Divisions du catalogue</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+      @for (category of catalog.categories(); track category.id) {
+        <div class="p-space-md bg-surface-container-low rounded-lg flex items-start gap-space-sm">
+          <span class="material-symbols-outlined text-[20px] text-primary shrink-0">{{ category.icon }}</span>
+          <div class="min-w-0">
+            <div class="font-label-lg text-label-lg text-on-surface font-semibold">{{ category.name }}</div>
+            <div class="font-code-sm text-code-sm text-outline">{{ category.productCount }} références au référentiel</div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
   <!-- Indicateurs -->
   <section class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
     <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
@@ -209,22 +225,6 @@
         }
       </ul>
     }
-  </section>
-
-  <!-- Divisions -->
-  <section id="categories" class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
-    <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Divisions du catalogue</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
-      @for (category of catalog.categories(); track category.id) {
-        <div class="p-space-md bg-surface-container-low rounded-lg flex items-start gap-space-sm">
-          <span class="material-symbols-outlined text-[20px] text-primary shrink-0">{{ category.icon }}</span>
-          <div class="min-w-0">
-            <div class="font-label-lg text-label-lg text-on-surface font-semibold">{{ category.name }}</div>
-            <div class="font-code-sm text-code-sm text-outline">{{ category.productCount }} références au référentiel</div>
-          </div>
-        </div>
-      }
-    </div>
   </section>
 </div>
 

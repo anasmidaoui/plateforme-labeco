@@ -53,7 +53,7 @@ export class AdminLayout {
   constructor() {
     // La barre du haut (h-16) reste collée en haut de l'écran : sans ce
     // décalage, elle masquerait le titre des sections visées par une ancre
-    // (#categories, #devis).
+    // (#devis).
     inject(ViewportScroller).setOffset([0, 80]);
   }
 
