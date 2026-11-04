@@ -100,8 +100,8 @@
   --font-body-sm: 'IBM Plex Sans', sans-serif;
   --font-label-lg: 'IBM Plex Sans', sans-serif;
   --font-label-md: 'IBM Plex Sans', sans-serif;
-  --font-code-md: 'JetBrains Mono', monospace;
-  --font-code-sm: 'JetBrains Mono', monospace;
+  --font-code-md: 'Inter', 'IBM Plex Sans', sans-serif;
+  --font-code-sm: 'Inter', 'IBM Plex Sans', sans-serif;
 
   /* --- Échelle typographique -------------------------------------------- */
   --text-headline-xl: 36px;

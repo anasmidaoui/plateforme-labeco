@@ -134,7 +134,7 @@
         <path [attr.d]="totalPath()" fill="url(#gradTotal)" stroke="#007786" stroke-width="2"></path>
         <path [attr.d]="reagentPath()" fill="url(#gradReagents)" stroke="#005596" stroke-width="2"></path>
         @for (point of series; track point.label; let i = $index) {
-          <text [attr.x]="x(i)" y="238" text-anchor="middle" font-size="11" fill="#717782" font-family="JetBrains Mono, monospace">{{ point.label }}</text>
+          <text [attr.x]="x(i)" y="238" text-anchor="middle" font-size="11" fill="#717782" font-family="Inter, IBM Plex Sans, sans-serif">{{ point.label }}</text>
         }
       </svg>
     </div>

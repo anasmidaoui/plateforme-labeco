@@ -11,9 +11,6 @@
         Votre panier de commande
         <span class="font-headline-md text-headline-md text-outline">({{ cart.count() }} article{{ cart.count() > 1 ? 's' : '' }})</span>
       </h1>
-      <p class="font-code-sm text-code-sm text-outline mt-1">
-        Session B2B active • N° {{ sessionRef }} • Dépôt Casablanca Central
-      </p>
     </div>
     <!-- Où le panier est conservé : sur le compte, pour ce navigateur, ou seulement ici si le serveur ne répond pas. -->
     @switch (cart.sync()) {
@@ -105,33 +102,28 @@
             <span class="material-symbols-outlined text-[18px]">arrow_back</span>
             <span>Continuer mes achats</span>
           </a>
-          <button type="button" (click)="cart.clear()" class="inline-flex items-center gap-1 font-label-md text-label-md text-outline hover:text-error transition-colors">
-            <span class="material-symbols-outlined text-[16px]">remove_shopping_cart</span>
-            <span>Vider le panier</span>
-          </button>
-        </div>
-
-        <!-- Suggestions -->
-        @if (suggestions().length) {
-          <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-md">
-            <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Souvent commandé avec ces références</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
-              @for (item of suggestions(); track item.id) {
-                <div class="flex items-center gap-space-sm p-space-sm bg-surface-container-low rounded-lg">
-                  <img [src]="item.image" [alt]="item.imageAlt" class="w-12 h-12 object-contain shrink-0">
-                  <div class="min-w-0 flex-1">
-                    <a [routerLink]="['/produit', item.slug]" class="block font-label-md text-label-md text-on-surface hover:text-primary truncate transition-colors">{{ item.shortName }}</a>
-                    <span class="font-code-sm text-code-sm text-outline">{{ item.price | dh }} DH HT</span>
-                  </div>
-                  <button type="button" (click)="cart.add(item)" aria-label="Ajouter au panier"
-                          class="p-1.5 bg-primary text-on-primary rounded hover:bg-primary-container transition-colors shrink-0">
-                    <span class="material-symbols-outlined text-[16px]">add</span>
-                  </button>
-                </div>
-              }
+          @if (confirmingClear()) {
+            <div class="flex flex-wrap items-center gap-space-sm" role="alert">
+              <span class="font-body-sm text-body-sm text-on-surface">
+                Retirer les {{ cart.count() }} article{{ cart.count() > 1 ? 's' : '' }} du panier ?
+              </span>
+              <button type="button" (click)="clearCart()"
+                      class="inline-flex items-center gap-1 px-3 py-1.5 bg-error text-on-error rounded font-label-md text-label-md font-semibold hover:opacity-90 transition-opacity">
+                <span class="material-symbols-outlined text-[16px]">remove_shopping_cart</span>
+                <span>Oui, vider</span>
+              </button>
+              <button type="button" (click)="confirmingClear.set(false)"
+                      class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container-high text-on-surface rounded font-label-md text-label-md font-semibold transition-colors">
+                Annuler
+              </button>
             </div>
-          </div>
-        }
+          } @else {
+            <button type="button" (click)="confirmingClear.set(true)" class="inline-flex items-center gap-1 font-label-md text-label-md text-outline hover:text-error transition-colors">
+              <span class="material-symbols-outlined text-[16px]">remove_shopping_cart</span>
+              <span>Vider le panier</span>
+            </button>
+          }
+        </div>
       </div>
 
       <!-- Récapitulatif -->
@@ -231,10 +223,7 @@
   } @else {
     <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-xl text-center max-w-2xl mx-auto">
       <span class="material-symbols-outlined text-[48px] text-outline">shopping_cart</span>
-      <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold mt-space-sm">Votre panier est vide</h2>
-      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs mb-space-lg">
-        Parcourez le catalogue ou demandez directement une cotation à nos ingénieurs pour vos besoins récurrents.
-      </p>
+      <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold mt-space-sm mb-space-lg">Votre panier est vide</h2>
       <div class="flex flex-wrap items-center justify-center gap-space-sm">
         <a routerLink="/catalogue"
            class="inline-flex items-center gap-space-xs px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold transition-colors">
