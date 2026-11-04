@@ -21,7 +21,7 @@ public class AdminErrorHandler {
     public ProblemDetail business(BusinessException e) {
         HttpStatus status = switch (e.getCode()) {
             case "PRODUCT_NOT_FOUND" -> HttpStatus.NOT_FOUND;
-            case "REF_TAKEN" -> HttpStatus.CONFLICT;
+            case "REF_TAKEN", "BRAND_TAKEN" -> HttpStatus.CONFLICT;
             default -> HttpStatus.BAD_REQUEST;
         };
         return problem(status, e.getCode(), e.getMessage());

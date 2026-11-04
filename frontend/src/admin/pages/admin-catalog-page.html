@@ -229,7 +229,7 @@
 </div>
 
 @if (editing() !== undefined) {
-  <app-product-editor [slug]="editing() ?? null" [categories]="categories()" [brands]="catalog.brands()"
+  <app-product-editor [slug]="editing() ?? null" [categories]="categories()" [brands]="brandNames().length ? brandNames() : catalog.brands()"
                       (closed)="editing.set(undefined)" (created)="onCreated($event)"
                       (activeChanged)="onActiveChanged($event)" />
 }

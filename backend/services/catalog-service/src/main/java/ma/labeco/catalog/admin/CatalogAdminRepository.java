@@ -1,11 +1,14 @@
 package ma.labeco.catalog.admin;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import ma.labeco.catalog.admin.AdminDtos.AdminBrand;
 import ma.labeco.catalog.admin.AdminDtos.AdminCategory;
 import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
 import ma.labeco.catalog.admin.AdminDtos.AdminVariant;
@@ -132,19 +135,64 @@ public class CatalogAdminRepository {
                 .param("name", clean)
                 .query(Long.class)
                 .optional();
-        if (existing.isPresent()) {
-            return existing.get();
-        }
-        String base = ProductRules.slugOf(clean);
+        return existing.orElseGet(() -> insertBrand(clean, null));
+    }
+
+    public boolean brandExists(String name) {
+        return db.sql("SELECT EXISTS (SELECT 1 FROM brand WHERE lower(name) = lower(:name))")
+                .param("name", name)
+                .query(Boolean.class)
+                .single();
+    }
+
+    /** @return l'identifiant de la marque creee */
+    public long insertBrand(String name, String website) {
+        String base = ProductRules.slugOf(name);
         String slug = base;
         for (int n = 2; slugTaken("brand", slug); n++) {
             slug = base + "-" + n;
         }
-        return db.sql("INSERT INTO brand (slug, name) VALUES (:slug, :name) RETURNING id")
-                .param("slug", slug)
-                .param("name", clean)
+        Map<String, Object> params = new HashMap<>();
+        params.put("slug", slug);
+        params.put("name", name);
+        params.put("website", website);
+        return db.sql("INSERT INTO brand (slug, name, website) VALUES (:slug, :name, :website) RETURNING id")
+                .params(params)
                 .query(Long.class)
                 .single();
+    }
+
+    private static final String BRANDS = """
+            SELECT b.slug, b.name, b.website, b.created_at,
+                   COUNT(p.id) FILTER (WHERE p.is_active)     AS active_products,
+                   COUNT(p.id) FILTER (WHERE NOT p.is_active) AS archived_products
+            FROM brand b
+            LEFT JOIN product p ON p.brand_id = b.id
+            """;
+
+    /** Toutes les marques, celles sans aucune reference comprises. */
+    public List<AdminBrand> brands() {
+        return db.sql(BRANDS + "GROUP BY b.id ORDER BY lower(b.name)")
+                .query(CatalogAdminRepository::brand)
+                .list();
+    }
+
+    public Optional<AdminBrand> findBrand(long id) {
+        return db.sql(BRANDS + "WHERE b.id = :id GROUP BY b.id")
+                .param("id", id)
+                .query(CatalogAdminRepository::brand)
+                .optional();
+    }
+
+    private static AdminBrand brand(ResultSet rs, int n) throws SQLException {
+        return new AdminBrand(
+                rs.getString("slug"),
+                rs.getString("name"),
+                rs.getString("website"),
+                rs.getInt("active_products"),
+                rs.getInt("archived_products"),
+                rs.getObject("created_at", OffsetDateTime.class)
+                        .atZoneSameInstant(MOROCCO).toLocalDate().toString());
     }
 
     public String uniqueProductSlug(String name) {

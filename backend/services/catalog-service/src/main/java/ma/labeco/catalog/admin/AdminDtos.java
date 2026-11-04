@@ -79,4 +79,15 @@ public final class AdminDtos {
     /** Categorie de rattachement (niveau 2), avec sa division. */
     public record AdminCategory(String slug, String name, String divisionSlug, String divisionName) {
     }
+
+    /** Marque et nombre de references qui la portent, au catalogue et aux archives. */
+    public record AdminBrand(String slug, String name, String website, int activeProducts,
+                             int archivedProducts, String createdAt) {
+    }
+
+    /** Creation d'une marque sans passer par une fiche produit. */
+    public record NewBrand(
+            @NotBlank(message = "Le nom de la marque est obligatoire.") @Size(max = 120) String name,
+            @Size(max = 300, message = "L'adresse du site est trop longue.") String website) {
+    }
 }

@@ -3,9 +3,11 @@ package ma.labeco.catalog.admin;
 import jakarta.validation.Valid;
 import java.util.List;
 import ma.labeco.catalog.admin.AdminDtos.ActiveChange;
+import ma.labeco.catalog.admin.AdminDtos.AdminBrand;
 import ma.labeco.catalog.admin.AdminDtos.AdminCategory;
 import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
 import ma.labeco.catalog.admin.AdminDtos.ArchivedProduct;
+import ma.labeco.catalog.admin.AdminDtos.NewBrand;
 import ma.labeco.catalog.admin.AdminDtos.NewProduct;
 import ma.labeco.catalog.admin.AdminDtos.ProductUpdate;
 import org.springframework.http.HttpStatus;
@@ -33,6 +35,17 @@ public class AdminCatalogController {
     @GetMapping("/categories")
     public List<AdminCategory> categories() {
         return admin.categories();
+    }
+
+    @GetMapping("/brands")
+    public List<AdminBrand> brands() {
+        return admin.brands();
+    }
+
+    @PostMapping("/brands")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AdminBrand createBrand(@Valid @RequestBody NewBrand request) {
+        return admin.createBrand(request);
     }
 
     @GetMapping("/products/archived")

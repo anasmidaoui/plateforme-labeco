@@ -12,7 +12,9 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
+import ma.labeco.catalog.admin.AdminDtos.AdminBrand;
 import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
+import ma.labeco.catalog.admin.AdminDtos.NewBrand;
 import ma.labeco.catalog.admin.AdminDtos.NewProduct;
 import ma.labeco.catalog.admin.AdminDtos.ProductUpdate;
 import ma.labeco.catalog.admin.CatalogAdminRepository.ProductFields;
@@ -109,5 +111,35 @@ class CatalogAdminServiceTest {
                 "NEW-001", "Boîte de 100", "boîte"));
 
         verify(repo).insertVariant(77L, "NEW-001", "Boîte de 100", "boîte");
+    }
+
+    @Test
+    void ajouteUneMarqueNettoyee() {
+        when(repo.insertBrand("Sartorius", "https://www.sartorius.com")).thenReturn(9L);
+        when(repo.findBrand(9L)).thenReturn(Optional.of(
+                new AdminBrand("sartorius", "Sartorius", "https://www.sartorius.com", 0, 0, "2026-11-04")));
+
+        AdminBrand brand = service.createBrand(new NewBrand("  Sartorius ", " www.sartorius.com "));
+
+        assertThat(brand.slug()).isEqualTo("sartorius");
+        verify(repo).insertBrand("Sartorius", "https://www.sartorius.com");
+    }
+
+    @Test
+    void refuseUneMarqueDejaPresenteQuelleQueSoitLaCasse() {
+        when(repo.brandExists("vwr")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.createBrand(new NewBrand("vwr", null)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("existe déjà");
+        verify(repo, never()).insertBrand(any(), any());
+    }
+
+    @Test
+    void leSiteDeLaMarqueEstFacultatifMaisDoitEtreUneAdresse() {
+        assertThat(CatalogAdminService.website("  ")).isNull();
+        assertThat(CatalogAdminService.website("http://merck.ma/fr")).isEqualTo("http://merck.ma/fr");
+        assertThatThrownBy(() -> CatalogAdminService.website("pas une adresse"))
+                .isInstanceOf(BusinessException.class);
     }
 }

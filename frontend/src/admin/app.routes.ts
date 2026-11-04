@@ -50,6 +50,11 @@ export const routes: Routes = [
         title: 'Gestion du catalogue | Console LabEco',
         loadComponent: () => import('./pages/admin-catalog-page').then((m) => m.AdminCatalogPage),
       },
+      {
+        path: 'marques',
+        title: 'Marques | Console LabEco',
+        loadComponent: () => import('./pages/admin-brands-page').then((m) => m.AdminBrandsPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

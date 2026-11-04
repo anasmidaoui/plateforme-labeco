@@ -20,60 +20,48 @@
     </div>
 
     <nav class="flex-1 overflow-y-auto py-space-md flex flex-col gap-0.5 px-space-sm">
-      <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive #dashLink="routerLinkActive"
-         (click)="sidebarOpen.set(false)"
-         [class]="dashLink.isActive ? 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary' : 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors'">
+      <a routerLink="/" (click)="sidebarOpen.set(false)" [class]="navClass('tableau')">
         <span class="material-symbols-outlined text-[20px]">dashboard</span>
         <span class="flex-1">Tableau de bord</span>
       </a>
-      <a routerLink="/commandes" routerLinkActive #ordersLink="routerLinkActive"
-         (click)="sidebarOpen.set(false)"
-         [class]="ordersLink.isActive ? 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary' : 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors'">
+      <a routerLink="/commandes" (click)="sidebarOpen.set(false)" [class]="navClass('commandes')">
         <span class="material-symbols-outlined text-[20px]">receipt_long</span>
         <span class="flex-1">Commandes</span>
         <span class="px-1.5 py-0.5 bg-tertiary-container text-on-tertiary font-code-sm text-code-sm rounded">{{ commerce.stats().activeOrders }}</span>
       </a>
-      <a routerLink="/factures" routerLinkActive #invoicesLink="routerLinkActive"
-         (click)="sidebarOpen.set(false)"
-         [class]="invoicesLink.isActive ? 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary' : 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors'">
+      <a routerLink="/factures" (click)="sidebarOpen.set(false)" [class]="navClass('factures')">
         <span class="material-symbols-outlined text-[20px]">payments</span>
         <span class="flex-1">Facturation</span>
         @if ((billing.outstanding()?.overdueInvoices ?? 0) > 0) {
           <span class="px-1.5 py-0.5 bg-error text-on-error font-code-sm text-code-sm rounded" title="Factures en retard">{{ billing.outstanding()?.overdueInvoices }}</span>
         }
       </a>
-      <a routerLink="/catalogue" routerLinkActive #catalogLink="routerLinkActive"
-         (click)="sidebarOpen.set(false)"
-         [class]="catalogLink.isActive ? 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary' : 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors'">
+      <a routerLink="/catalogue" (click)="sidebarOpen.set(false)" [class]="navClass('catalogue')">
         <span class="material-symbols-outlined text-[20px]">inventory_2</span>
         <span class="flex-1">Produits &amp; Stocks</span>
       </a>
-      <a routerLink="/commandes" [queryParams]="{ vue: 'comptes' }"
-         (click)="sidebarOpen.set(false)"
-         class="flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors">
+      <a routerLink="/marques" (click)="sidebarOpen.set(false)" [class]="navClass('marques')">
+        <span class="material-symbols-outlined text-[20px]">verified</span>
+        <span class="flex-1">Marques</span>
+      </a>
+      <a routerLink="/commandes" [queryParams]="{ vue: 'comptes' }" (click)="sidebarOpen.set(false)" [class]="navClass('comptes')">
         <span class="material-symbols-outlined text-[20px]">corporate_fare</span>
         <span class="flex-1">Comptes Pro &amp; Clients</span>
       </a>
-      <a routerLink="/" fragment="devis"
-         (click)="sidebarOpen.set(false)"
-         class="flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors">
+      <a routerLink="/" fragment="devis" (click)="sidebarOpen.set(false)" [class]="navClass('devis')">
         <span class="material-symbols-outlined text-[20px]">request_quote</span>
         <span class="flex-1">Devis B2B</span>
         <span class="px-1.5 py-0.5 bg-secondary text-on-secondary font-code-sm text-code-sm rounded">{{ commerce.stats().pendingQuotes }}</span>
       </a>
-      <a routerLink="/messages" routerLinkActive #messagesLink="routerLinkActive"
-         (click)="sidebarOpen.set(false)"
-         [class]="messagesLink.isActive ? 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary' : 'flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors'">
+      <a routerLink="/messages" (click)="sidebarOpen.set(false)" [class]="navClass('messages')">
         <span class="material-symbols-outlined text-[20px]">mail</span>
         <span class="flex-1">Messages clients</span>
       </a>
-      <a routerLink="/" fragment="statistiques"
-         (click)="sidebarOpen.set(false)"
-         class="flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors">
+      <a routerLink="/" fragment="statistiques" (click)="sidebarOpen.set(false)" [class]="navClass('statistiques')">
         <span class="material-symbols-outlined text-[20px]">analytics</span>
         <span class="flex-1">Statistiques</span>
       </a>
-      <a [href]="shopUrl" class="flex items-center gap-space-sm px-3 py-2.5 rounded-lg font-label-lg text-label-lg text-outline-variant hover:bg-surface-container-highest/10 hover:text-surface-container-lowest transition-colors">
+      <a [href]="shopUrl" [class]="navClass('boutique')">
         <span class="material-symbols-outlined text-[20px]">storefront</span>
         <span class="flex-1">Retour à la boutique</span>
       </a>

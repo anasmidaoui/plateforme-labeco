@@ -82,6 +82,21 @@ export interface AdminCategory {
   divisionName: string;
 }
 
+/** Marque et nombre de références qui la portent. */
+export interface AdminBrand {
+  slug: string;
+  name: string;
+  website?: string | null;
+  activeProducts: number;
+  archivedProducts: number;
+  createdAt: string;
+}
+
+export interface NewBrand {
+  name: string;
+  website: string;
+}
+
 export interface VariantPrice {
   amountHt: number;
   tiers: { minQty: number; unitPrice: number }[];
@@ -131,6 +146,8 @@ export abstract class AdminCatalogApi {
   abstract create(product: NewProduct): Observable<AdminProduct>;
   abstract archived(): Observable<ArchivedProduct[]>;
   abstract categories(): Observable<AdminCategory[]>;
+  abstract brands(): Observable<AdminBrand[]>;
+  abstract createBrand(brand: NewBrand): Observable<AdminBrand>;
   /** null si la variante n'a encore aucun prix. */
   abstract currentPrice(variantId: string): Observable<number | null>;
   abstract priceHistory(variantId: string): Observable<PriceHistoryEntry[]>;
@@ -142,6 +159,7 @@ export abstract class AdminCatalogApi {
 const catalogError = toUserErrorWith(
   "catalog-service ne répond pas : la fiche n'a pas été enregistrée.",
 );
+const brandError = toUserErrorWith("catalog-service ne répond pas : la marque n'a pas été enregistrée.");
 const pricingError = toUserErrorWith(
   "pricing-service ne répond pas : le prix n'a pas été enregistré.",
 );
@@ -192,6 +210,14 @@ export class HttpAdminCatalogApi extends AdminCatalogApi {
     return this.http
       .get<AdminCategory[]>(`${this.catalog}/categories`)
       .pipe(catchError(catalogError));
+  }
+
+  brands(): Observable<AdminBrand[]> {
+    return this.http.get<AdminBrand[]>(`${this.catalog}/brands`).pipe(catchError(brandError));
+  }
+
+  createBrand(brand: NewBrand): Observable<AdminBrand> {
+    return this.http.post<AdminBrand>(`${this.catalog}/brands`, brand).pipe(catchError(brandError));
   }
 
   currentPrice(variantId: string): Observable<number | null> {

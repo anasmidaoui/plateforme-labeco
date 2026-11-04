@@ -115,7 +115,8 @@ appliquée faute de police.
 | Police | Poids |
 |---|---|
 | IBM Plex Sans (variable, latin + latin-ext) | 75 Ko |
-| JetBrains Mono (variable, latin + latin-ext) | 42 Ko |
+| Inter (variable, latin + latin-ext) — chiffres et références | 133 Ko |
+| JetBrains Mono (variable, latin + latin-ext) — déclarée, plus utilisée | 42 Ko |
 | Material Symbols — **sous-ensemble de 112 icônes** | 121 Ko |
 
 La police d'icônes complète pèse **3,9 Mo** ; seules les 112 icônes réellement

@@ -1,0 +1,114 @@
+<div class="p-gutter flex flex-col gap-space-lg">
+  <header>
+    <div class="flex items-center gap-space-sm font-code-sm text-code-sm text-tertiary uppercase tracking-wider mb-1">
+      <span>Référentiel fabricants</span>
+    </div>
+    <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">Marques</h1>
+    <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+      @if (brands(); as list) {
+        {{ list.length }} marque{{ list.length > 1 ? 's' : '' }} au référentiel, dont {{ unused() }} sans référence au catalogue.
+      } @else {
+        Chargement des marques…
+      }
+    </p>
+  </header>
+
+  <!-- Ajout -->
+  <form (submit)="$event.preventDefault(); add()"
+        class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-md">
+    <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Ajouter une marque</h2>
+    <div class="flex flex-col md:flex-row md:items-end gap-space-md">
+      <label class="flex flex-col gap-1 flex-1 min-w-0">
+        <span class="font-label-md text-label-md text-on-surface">Nom de la marque</span>
+        <input id="brand-name" name="name" type="text" maxlength="120" required autocomplete="off"
+               [ngModel]="name()" (ngModelChange)="name.set($event)" placeholder="Ex. Sartorius"
+               class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+      </label>
+      <label class="flex flex-col gap-1 flex-1 min-w-0">
+        <span class="font-label-md text-label-md text-on-surface">Site web <span class="text-outline">(facultatif)</span></span>
+        <input id="brand-website" name="website" type="text" maxlength="300" autocomplete="off"
+               [ngModel]="website()" (ngModelChange)="website.set($event)" placeholder="www.sartorius.com"
+               class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+      </label>
+      <button type="submit" [disabled]="busy() || !name().trim() || duplicate()"
+              class="h-10 inline-flex items-center justify-center gap-space-xs px-4 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors disabled:opacity-60 shrink-0">
+        <span class="material-symbols-outlined text-[18px]">add_circle</span>
+        <span>{{ busy() ? 'Ajout…' : 'Ajouter la marque' }}</span>
+      </button>
+    </div>
+    @if (duplicate()) {
+      <p class="font-body-sm text-body-sm text-error" role="alert">Cette marque existe déjà dans la liste ci-dessous.</p>
+    }
+  </form>
+
+  @if (message(); as note) {
+    <p class="p-space-sm rounded-lg font-body-sm text-body-sm"
+       [class]="note.kind === 'ok' ? 'bg-emerald-500/10 text-emerald-800' : 'bg-error-container text-on-error-container'"
+       [attr.role]="note.kind === 'ok' ? 'status' : 'alert'">{{ note.text }}</p>
+  }
+
+  <!-- Liste -->
+  <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high overflow-hidden">
+    <div class="p-space-md flex flex-wrap items-center gap-space-md border-b border-surface-container-low">
+      <div class="relative flex-1 min-w-[220px]">
+        <span class="material-symbols-outlined text-[20px] absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+        <input id="brand-search" type="search" [ngModel]="query()" (ngModelChange)="query.set($event)"
+               placeholder="Rechercher une marque" aria-label="Rechercher une marque"
+               class="w-full h-10 pl-10 pr-3 bg-surface-container-low font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+      </div>
+      <span class="font-body-sm text-body-sm text-on-surface-variant">{{ filtered().length }} affichée{{ filtered().length > 1 ? 's' : '' }}</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left min-w-[720px]">
+        <thead class="bg-surface-container-low">
+          <tr>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Marque</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Site web</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Au catalogue</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Archivées</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Ajoutée le</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (brand of filtered(); track brand.slug) {
+            <tr class="border-t border-surface-container-low transition-colors"
+                [class]="brand.slug === added() ? 'bg-emerald-500/10' : 'hover:bg-surface-container-low/60'">
+              <td class="px-space-md py-3">
+                <div class="font-label-md text-label-md text-on-surface">{{ brand.name }}</div>
+                <div class="font-code-sm text-code-sm text-outline">{{ brand.slug }}</div>
+              </td>
+              <td class="px-space-md py-3 font-body-sm text-body-sm">
+                @if (brand.website) {
+                  <a [href]="brand.website" target="_blank" rel="noopener"
+                     class="inline-flex items-center gap-1 text-primary hover:underline">
+                    <span class="truncate max-w-[260px]">{{ host(brand.website) }}</span>
+                    <span class="material-symbols-outlined text-[14px]">north_east</span>
+                  </a>
+                } @else {
+                  <span class="text-outline">—</span>
+                }
+              </td>
+              <td class="px-space-md py-3 font-code-md text-code-md text-right"
+                  [class.text-outline]="brand.activeProducts === 0">{{ brand.activeProducts }}</td>
+              <td class="px-space-md py-3 font-code-md text-code-md text-right text-outline">{{ brand.archivedProducts }}</td>
+              <td class="px-space-md py-3 font-code-sm text-code-sm text-right text-on-surface-variant">{{ brand.createdAt }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="px-space-md py-space-lg text-center font-body-sm text-body-sm text-on-surface-variant">
+                @if (brands() === null) {
+                  {{ message() ? 'Liste des marques indisponible.' : 'Chargement…' }}
+                } @else if (query().trim()) {
+                  Aucune marque ne contient « {{ query().trim() }} ».
+                } @else {
+                  Aucune marque au référentiel. Ajoutez la première avec le formulaire ci-dessus.
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -126,9 +126,9 @@ Deux points d'attention hérités du passage de Tailwind 3 (Stitch) à Tailwind 
 - `shadow-sm` a décalé d'un cran entre les deux versions — la valeur v3 est restaurée
   via `--shadow-sm`.
 
-Typographies : **IBM Plex Sans** pour le texte, **JetBrains Mono** pour les références,
-CAS, lots et montants. Icônes : **Material Symbols Outlined**. Les trois sont chargées
-depuis Google Fonts dans `index.html`.
+Typographies : **IBM Plex Sans** pour le texte, **Inter** pour les références,
+CAS, lots et montants (`font-code-*`). Icônes : **Material Symbols Outlined**. Toutes
+sont auto-hébergées dans `src/fonts/` (voir `src/fonts.css`).
 
 Les visuels produits (`public/assets/img/`) proviennent des maquettes Stitch.
 

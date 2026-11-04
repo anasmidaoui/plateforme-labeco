@@ -24,6 +24,12 @@ export class AdminCatalogPage {
   /** Référence ouverte dans l'éditeur : un slug, null pour une création, undefined fermé. */
   protected readonly editing = signal<string | null | undefined>(undefined);
   protected readonly categories = signal<AdminCategory[]>([]);
+  /**
+   * Marques proposées dans l'éditeur, celles encore sans référence comprises
+   * (ajoutées depuis la page Marques). Vide si catalog-service ne répond pas :
+   * on retombe alors sur les marques des produits chargés.
+   */
+  protected readonly brandNames = signal<string[]>([]);
   /** Références archivées, chargées à la demande. */
   protected readonly archived = signal<ArchivedProduct[] | null>(null);
   protected readonly busy = signal(false);
@@ -70,6 +76,10 @@ export class AdminCatalogPage {
     this.admin.categories().subscribe({
       next: (categories) => this.categories.set(categories),
       error: (error: Error) => this.message.set({ kind: 'error', text: error.message }),
+    });
+    this.admin.brands().subscribe({
+      next: (brands) => this.brandNames.set(brands.map((brand) => brand.name)),
+      error: () => this.brandNames.set([]),
     });
   }
 

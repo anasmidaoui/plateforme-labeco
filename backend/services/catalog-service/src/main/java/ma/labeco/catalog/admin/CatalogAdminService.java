@@ -2,20 +2,23 @@ package ma.labeco.catalog.admin;
 
 import java.util.List;
 import java.util.Objects;
+import ma.labeco.catalog.admin.AdminDtos.AdminBrand;
 import ma.labeco.catalog.admin.AdminDtos.AdminCategory;
 import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
 import ma.labeco.catalog.admin.AdminDtos.ArchivedProduct;
+import ma.labeco.catalog.admin.AdminDtos.NewBrand;
 import ma.labeco.catalog.admin.AdminDtos.NewProduct;
 import ma.labeco.catalog.admin.AdminDtos.ProductUpdate;
 import ma.labeco.catalog.admin.CatalogAdminRepository.ProductFields;
 import ma.labeco.catalog.admin.CatalogAdminRepository.ProductKey;
 import ma.labeco.catalog.domain.ProductRules;
 import ma.labeco.common.core.BusinessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Gestion du catalogue par l'administration : fiche, archivage, creation.
+ * Gestion du catalogue par l'administration : fiche, archivage, creation, marques.
  *
  * <p>Prix et stock n'en font pas partie : ils appartiennent a pricing-service
  * et inventory-service, que la console appelle directement. Ici, on ne touche
@@ -43,6 +46,45 @@ public class CatalogAdminService {
 
     public List<ArchivedProduct> archived() {
         return repo.archived();
+    }
+
+    public List<AdminBrand> brands() {
+        return repo.brands();
+    }
+
+    /**
+     * Ajoute une marque avant toute fiche produit. Le nom est unique sans
+     * tenir compte de la casse, comme pour la creation depuis une fiche.
+     */
+    public AdminBrand createBrand(NewBrand request) {
+        String name = request.name().trim();
+        if (repo.brandExists(name)) {
+            throw brandTaken(name);
+        }
+        try {
+            long id = repo.insertBrand(name, website(request.website()));
+            return repo.findBrand(id).orElseThrow();
+        } catch (DuplicateKeyException e) {
+            // Meme nom ajoute au meme instant par un autre poste.
+            throw brandTaken(name);
+        }
+    }
+
+    /** Adresse du site : facultative, https:// ajoute si on l'a omis. */
+    static String website(String raw) {
+        String clean = ProductRules.optional(raw);
+        if (clean == null) {
+            return null;
+        }
+        String url = clean.matches("(?i)^https?://.*") ? clean : "https://" + clean;
+        if (!url.matches("(?i)^https?://[^\\s/]+\\.[^\\s]+$")) {
+            throw new BusinessException("INVALID_WEBSITE", "Adresse de site invalide : " + clean);
+        }
+        return url;
+    }
+
+    private static BusinessException brandTaken(String name) {
+        return new BusinessException("BRAND_TAKEN", "La marque %s existe déjà.".formatted(name));
     }
 
     @Transactional
