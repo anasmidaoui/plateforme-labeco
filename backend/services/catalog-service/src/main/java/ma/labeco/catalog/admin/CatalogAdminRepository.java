@@ -145,6 +145,46 @@ public class CatalogAdminRepository {
                 .single();
     }
 
+    /** Nom deja porte par une autre marque que celle-ci, casse ignoree. */
+    public boolean brandNameTaken(String name, String exceptSlug) {
+        return db.sql("SELECT EXISTS (SELECT 1 FROM brand WHERE lower(name) = lower(:name) AND slug <> :slug)")
+                .param("name", name)
+                .param("slug", exceptSlug)
+                .query(Boolean.class)
+                .single();
+    }
+
+    /** @return false si la marque n'existe pas */
+    public boolean updateBrand(String slug, String name, String website) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("slug", slug);
+        params.put("name", name);
+        params.put("website", website);
+        return db.sql("UPDATE brand SET name = :name, website = :website WHERE slug = :slug")
+                .params(params)
+                .update() > 0;
+    }
+
+    /** Remplace le logo de la marque. @return false si la marque n'existe pas */
+    public boolean saveLogo(String slug, byte[] content, String mimeType) {
+        return db.sql("""
+                        INSERT INTO brand_logo (brand_id, content, mime_type)
+                        SELECT id, :content, :mime FROM brand WHERE slug = :slug
+                        ON CONFLICT (brand_id) DO UPDATE
+                        SET content = EXCLUDED.content, mime_type = EXCLUDED.mime_type, updated_at = now()
+                        """)
+                .param("slug", slug)
+                .param("content", content)
+                .param("mime", mimeType)
+                .update() > 0;
+    }
+
+    public void deleteLogo(String slug) {
+        db.sql("DELETE FROM brand_logo WHERE brand_id = (SELECT id FROM brand WHERE slug = :slug)")
+                .param("slug", slug)
+                .update();
+    }
+
     /** @return l'identifiant de la marque creee */
     public long insertBrand(String name, String website) {
         String base = ProductRules.slugOf(name);
@@ -164,6 +204,7 @@ public class CatalogAdminRepository {
 
     private static final String BRANDS = """
             SELECT b.slug, b.name, b.website, b.created_at,
+                   (SELECT l.updated_at FROM brand_logo l WHERE l.brand_id = b.id) AS logo_at,
                    COUNT(p.id) FILTER (WHERE p.is_active)     AS active_products,
                    COUNT(p.id) FILTER (WHERE NOT p.is_active) AS archived_products
             FROM brand b
@@ -184,11 +225,22 @@ public class CatalogAdminRepository {
                 .optional();
     }
 
+    public Optional<AdminBrand> findBrand(String slug) {
+        return db.sql(BRANDS + "WHERE b.slug = :slug GROUP BY b.id")
+                .param("slug", slug)
+                .query(CatalogAdminRepository::brand)
+                .optional();
+    }
+
     private static AdminBrand brand(ResultSet rs, int n) throws SQLException {
+        String slug = rs.getString("slug");
+        OffsetDateTime logoAt = rs.getObject("logo_at", OffsetDateTime.class);
         return new AdminBrand(
-                rs.getString("slug"),
+                slug,
                 rs.getString("name"),
                 rs.getString("website"),
+                // Servi par CatalogController ; ?v= change a chaque logo, le navigateur garde l'ancien sinon.
+                logoAt == null ? null : "/api/catalog/brands/" + slug + "/logo?v=" + logoAt.toEpochSecond(),
                 rs.getInt("active_products"),
                 rs.getInt("archived_products"),
                 rs.getObject("created_at", OffsetDateTime.class)

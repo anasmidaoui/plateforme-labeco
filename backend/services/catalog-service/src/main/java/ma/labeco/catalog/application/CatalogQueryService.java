@@ -119,6 +119,10 @@ public class CatalogQueryService {
         }).toList();
     }
 
+    public Optional<CatalogRepository.BrandLogo> brandLogo(String brandSlug) {
+        return repo.findBrandLogo(brandSlug);
+    }
+
     public Optional<ProductDetail> findBySlug(String slug) {
         return repo.findProductBySlug(slug).map(p -> {
             long productId = ((Number) p.get("id")).longValue();

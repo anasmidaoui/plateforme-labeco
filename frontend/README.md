@@ -65,6 +65,7 @@ pré-remplit le compte de démonstration du site.
 | `/` | Tableau de bord |
 | `/commandes`, `/factures`, `/facture/:id` | Commandes, facturation, facture imprimable |
 | `/catalogue` | Gestion du catalogue : fiche, prix, stock, archivage, export CSV |
+| `/marques` | Marques : ajout, modification du nom et du site, logo |
 | `/messages` | Messages reçus par la page Contact |
 
 ## Architecture

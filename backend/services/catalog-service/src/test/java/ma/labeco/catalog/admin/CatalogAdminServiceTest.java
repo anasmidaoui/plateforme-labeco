@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 import ma.labeco.catalog.admin.AdminDtos.AdminBrand;
 import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
+import ma.labeco.catalog.admin.AdminDtos.BrandUpdate;
 import ma.labeco.catalog.admin.AdminDtos.NewBrand;
 import ma.labeco.catalog.admin.AdminDtos.NewProduct;
 import ma.labeco.catalog.admin.AdminDtos.ProductUpdate;
@@ -117,7 +118,7 @@ class CatalogAdminServiceTest {
     void ajouteUneMarqueNettoyee() {
         when(repo.insertBrand("Sartorius", "https://www.sartorius.com")).thenReturn(9L);
         when(repo.findBrand(9L)).thenReturn(Optional.of(
-                new AdminBrand("sartorius", "Sartorius", "https://www.sartorius.com", 0, 0, "2026-11-04")));
+                new AdminBrand("sartorius", "Sartorius", "https://www.sartorius.com", null, 0, 0, "2026-11-04")));
 
         AdminBrand brand = service.createBrand(new NewBrand("  Sartorius ", " www.sartorius.com "));
 
@@ -141,5 +142,74 @@ class CatalogAdminServiceTest {
         assertThat(CatalogAdminService.website("http://merck.ma/fr")).isEqualTo("http://merck.ma/fr");
         assertThatThrownBy(() -> CatalogAdminService.website("pas une adresse"))
                 .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    void renommeUneMarqueSansToucherASonSlug() {
+        when(repo.updateBrand("asus", "ASUS", "https://www.asus.com/fr/")).thenReturn(true);
+        when(repo.findBrand("asus")).thenReturn(Optional.of(
+                new AdminBrand("asus", "ASUS", "https://www.asus.com/fr/", null, 0, 0, "2026-11-05")));
+
+        AdminBrand brand = service.updateBrand("asus", new BrandUpdate(" ASUS ", "www.asus.com/fr/"));
+
+        assertThat(brand.slug()).isEqualTo("asus");
+        verify(repo).brandNameTaken("ASUS", "asus");
+        verify(repo).updateBrand("asus", "ASUS", "https://www.asus.com/fr/");
+    }
+
+    @Test
+    void refuseLeNomDUneAutreMarque() {
+        when(repo.brandNameTaken("Merck", "asus")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.updateBrand("asus", new BrandUpdate("Merck", null)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("existe déjà");
+        verify(repo, never()).updateBrand(any(), any(), any());
+    }
+
+    @Test
+    void signaleUneMarqueInconnue() {
+        assertThatThrownBy(() -> service.updateBrand("inconnue", new BrandUpdate("Inconnue", null)))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo("BRAND_NOT_FOUND");
+    }
+
+    @Test
+    void reconnaitLImageAuContenuDuFichier() {
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0};
+        byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0};
+        byte[] webp = {'R', 'I', 'F', 'F', 1, 2, 3, 4, 'W', 'E', 'B', 'P', 'V', 'P'};
+        byte[] svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"><script/></svg>".getBytes();
+
+        assertThat(CatalogAdminService.imageType(png)).isEqualTo("image/png");
+        assertThat(CatalogAdminService.imageType(jpeg)).isEqualTo("image/jpeg");
+        assertThat(CatalogAdminService.imageType(webp)).isEqualTo("image/webp");
+        assertThat(CatalogAdminService.imageType(svg)).isNull();
+        assertThat(CatalogAdminService.imageType(new byte[] {(byte) 0x89, 'P'})).isNull();
+    }
+
+    @Test
+    void enregistreUnLogoAvecLeTypeLuDansLeFichier() {
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0};
+        when(repo.saveLogo("asus", png, "image/png")).thenReturn(true);
+        when(repo.findBrand("asus")).thenReturn(Optional.of(new AdminBrand("asus", "ASUS", null,
+                "/api/catalog/brands/asus/logo?v=1", 0, 0, "2026-11-05")));
+
+        assertThat(service.setBrandLogo("asus", png).logoUrl()).startsWith("/api/catalog/brands/asus/logo");
+    }
+
+    @Test
+    void refuseUnLogoQuiNEstPasUneImageOuTropLourd() {
+        assertThatThrownBy(() -> service.setBrandLogo("asus", "<svg/>".getBytes()))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("PNG, JPEG ou WebP");
+        byte[] huge = new byte[CatalogAdminService.MAX_LOGO_BYTES + 1];
+        huge[0] = (byte) 0xFF;
+        huge[1] = (byte) 0xD8;
+        huge[2] = (byte) 0xFF;
+        assertThatThrownBy(() -> service.setBrandLogo("asus", huge))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("trop lourd");
+        verify(repo, never()).saveLogo(any(), any(), any());
     }
 }

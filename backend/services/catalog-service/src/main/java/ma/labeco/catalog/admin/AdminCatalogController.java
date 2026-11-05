@@ -7,10 +7,12 @@ import ma.labeco.catalog.admin.AdminDtos.AdminBrand;
 import ma.labeco.catalog.admin.AdminDtos.AdminCategory;
 import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
 import ma.labeco.catalog.admin.AdminDtos.ArchivedProduct;
+import ma.labeco.catalog.admin.AdminDtos.BrandUpdate;
 import ma.labeco.catalog.admin.AdminDtos.NewBrand;
 import ma.labeco.catalog.admin.AdminDtos.NewProduct;
 import ma.labeco.catalog.admin.AdminDtos.ProductUpdate;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,6 +48,22 @@ public class AdminCatalogController {
     @ResponseStatus(HttpStatus.CREATED)
     public AdminBrand createBrand(@Valid @RequestBody NewBrand request) {
         return admin.createBrand(request);
+    }
+
+    @PutMapping("/brands/{slug}")
+    public AdminBrand updateBrand(@PathVariable String slug, @Valid @RequestBody BrandUpdate request) {
+        return admin.updateBrand(slug, request);
+    }
+
+    /** Corps brut : le fichier image tel quel, son type est verifie sur son contenu. */
+    @PutMapping("/brands/{slug}/logo")
+    public AdminBrand setBrandLogo(@PathVariable String slug, @RequestBody byte[] image) {
+        return admin.setBrandLogo(slug, image);
+    }
+
+    @DeleteMapping("/brands/{slug}/logo")
+    public AdminBrand removeBrandLogo(@PathVariable String slug) {
+        return admin.removeBrandLogo(slug);
     }
 
     @GetMapping("/products/archived")

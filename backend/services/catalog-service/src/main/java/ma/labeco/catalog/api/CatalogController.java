@@ -1,5 +1,6 @@
 package ma.labeco.catalog.api;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import ma.labeco.catalog.api.dto.CatalogDtos.Category;
@@ -11,6 +12,8 @@ import ma.labeco.catalog.api.dto.CatalogDtos.ProductDetail;
 import ma.labeco.catalog.api.dto.CatalogDtos.Suggestion;
 import ma.labeco.catalog.application.CatalogQueryService;
 import ma.labeco.catalog.infrastructure.CatalogRepository;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -69,6 +72,21 @@ public class CatalogController {
     public ResponseEntity<ProductDetail> product(@PathVariable String slug) {
         return catalog.findBySlug(slug)
                 .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    /**
+     * Logo d'une marque, sans authentification : la boutique peut l'afficher.
+     * L'adresse donnee par la console porte ?v= (date du logo) : un nouveau
+     * logo change d'adresse, l'ancienne peut donc rester en cache un an.
+     */
+    @GetMapping("/brands/{slug}/logo")
+    public ResponseEntity<byte[]> brandLogo(@PathVariable String slug) {
+        return catalog.brandLogo(slug)
+                .map(logo -> ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType(logo.mimeType()))
+                        .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())
+                        .body(logo.content()))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 

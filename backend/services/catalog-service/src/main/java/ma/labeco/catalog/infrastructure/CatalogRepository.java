@@ -241,6 +241,22 @@ public class CatalogRepository {
                 .update();
     }
 
+    /** Logo depose depuis la console. */
+    public record BrandLogo(byte[] content, String mimeType) {
+    }
+
+    public Optional<BrandLogo> findBrandLogo(String brandSlug) {
+        return db.sql("""
+                        SELECT l.content, l.mime_type
+                        FROM brand_logo l
+                        JOIN brand b ON b.id = l.brand_id
+                        WHERE b.slug = :slug
+                        """)
+                .param("slug", brandSlug)
+                .query((rs, n) -> new BrandLogo(rs.getBytes("content"), rs.getString("mime_type")))
+                .optional();
+    }
+
     public Optional<Map<String, Object>> findProductBySlug(String slug) {
         return db.sql("""
                 SELECT p.id, p.slug, p.name, p.short_name, p.cas, p.formula, p.purity,

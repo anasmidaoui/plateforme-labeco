@@ -87,6 +87,8 @@ export interface AdminBrand {
   slug: string;
   name: string;
   website?: string | null;
+  /** Adresse de l'image, null sans logo ; elle change à chaque nouveau logo. */
+  logoUrl?: string | null;
   activeProducts: number;
   archivedProducts: number;
   createdAt: string;
@@ -148,6 +150,11 @@ export abstract class AdminCatalogApi {
   abstract categories(): Observable<AdminCategory[]>;
   abstract brands(): Observable<AdminBrand[]>;
   abstract createBrand(brand: NewBrand): Observable<AdminBrand>;
+  /** Nom et site ; le slug ne change pas. */
+  abstract updateBrand(slug: string, brand: NewBrand): Observable<AdminBrand>;
+  /** Le fichier tel quel : PNG, JPEG ou WebP, 512 Ko au plus. */
+  abstract setBrandLogo(slug: string, logo: Blob): Observable<AdminBrand>;
+  abstract removeBrandLogo(slug: string): Observable<AdminBrand>;
   /** null si la variante n'a encore aucun prix. */
   abstract currentPrice(variantId: string): Observable<number | null>;
   abstract priceHistory(variantId: string): Observable<PriceHistoryEntry[]>;
@@ -160,6 +167,7 @@ const catalogError = toUserErrorWith(
   "catalog-service ne répond pas : la fiche n'a pas été enregistrée.",
 );
 const brandError = toUserErrorWith("catalog-service ne répond pas : la marque n'a pas été enregistrée.");
+const logoError = toUserErrorWith("catalog-service ne répond pas : le logo n'a pas été enregistré.");
 const pricingError = toUserErrorWith(
   "pricing-service ne répond pas : le prix n'a pas été enregistré.",
 );
@@ -218,6 +226,26 @@ export class HttpAdminCatalogApi extends AdminCatalogApi {
 
   createBrand(brand: NewBrand): Observable<AdminBrand> {
     return this.http.post<AdminBrand>(`${this.catalog}/brands`, brand).pipe(catchError(brandError));
+  }
+
+  updateBrand(slug: string, brand: NewBrand): Observable<AdminBrand> {
+    return this.http
+      .put<AdminBrand>(`${this.catalog}/brands/${encodeURIComponent(slug)}`, brand)
+      .pipe(catchError(brandError));
+  }
+
+  setBrandLogo(slug: string, logo: Blob): Observable<AdminBrand> {
+    return this.http
+      .put<AdminBrand>(`${this.catalog}/brands/${encodeURIComponent(slug)}/logo`, logo, {
+        headers: { 'Content-Type': logo.type || 'application/octet-stream' },
+      })
+      .pipe(catchError(logoError));
+  }
+
+  removeBrandLogo(slug: string): Observable<AdminBrand> {
+    return this.http
+      .delete<AdminBrand>(`${this.catalog}/brands/${encodeURIComponent(slug)}/logo`)
+      .pipe(catchError(logoError));
   }
 
   currentPrice(variantId: string): Observable<number | null> {

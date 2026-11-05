@@ -5,18 +5,21 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Clients HTTP vers les services voisins, et ouverture CORS pour le front.
+ * Clients HTTP vers les services voisins.
  *
  * <p>Delais courts et assumes : mieux vaut un catalogue sans prix en deux
  * secondes qu'une page qui attend trente secondes un service en panne. Les
  * adaptateurs degradent alors silencieusement.
+ *
+ * <p>Pas de regle CORS : le navigateur passe par nginx (ou le proxy de
+ * ng serve) et ne voit qu'une origine. Une regle limitee a localhost:4200
+ * refusait en 403 les ecritures de la console, sur le port 8090, que
+ * nginx transmet sans son port.
  */
 @Configuration
-public class HttpClientsConfig implements WebMvcConfigurer {
+public class HttpClientsConfig {
 
     private static SimpleClientHttpRequestFactory shortTimeouts() {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -35,12 +38,5 @@ public class HttpClientsConfig implements WebMvcConfigurer {
     RestClient inventoryClient(RestClient.Builder builder,
                                @Value("${labeco.services.inventory-url}") String url) {
         return builder.baseUrl(url).requestFactory(shortTimeouts()).build();
-    }
-
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/api/**")
-                .allowedOrigins("http://localhost:4200")
-                .allowedMethods("GET", "POST", "OPTIONS");
     }
 }

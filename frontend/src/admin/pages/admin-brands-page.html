@@ -13,10 +13,24 @@
     </p>
   </header>
 
-  <!-- Ajout -->
-  <form (submit)="$event.preventDefault(); add()"
-        class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-md">
-    <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Ajouter une marque</h2>
+  <!-- Ajout ou modification -->
+  <form #brandForm (submit)="$event.preventDefault(); save()"
+        class="bg-surface-container-lowest rounded-xl p-space-md flex flex-col gap-space-md scroll-mt-20"
+        [class]="editing() ? 'ring-2 ring-primary' : 'ring-1 ring-surface-container-high'">
+    <div>
+      <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">
+        @if (editing(); as brand) {
+          Modifier « {{ brand.name }} »
+        } @else {
+          Ajouter une marque
+        }
+      </h2>
+      @if (editing(); as brand) {
+        <p class="font-body-sm text-body-sm text-on-surface-variant">
+          Le slug <span class="font-code-sm text-code-sm">{{ brand.slug }}</span> ne change pas : les liens et filtres de la boutique restent valides.
+        </p>
+      }
+    </div>
     <div class="flex flex-col md:flex-row md:items-end gap-space-md">
       <label class="flex flex-col gap-1 flex-1 min-w-0">
         <span class="font-label-md text-label-md text-on-surface">Nom de la marque</span>
@@ -30,14 +44,57 @@
                [ngModel]="website()" (ngModelChange)="website.set($event)" placeholder="www.sartorius.com"
                class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
       </label>
-      <button type="submit" [disabled]="busy() || !name().trim() || duplicate()"
-              class="h-10 inline-flex items-center justify-center gap-space-xs px-4 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors disabled:opacity-60 shrink-0">
-        <span class="material-symbols-outlined text-[18px]">add_circle</span>
-        <span>{{ busy() ? 'Ajout…' : 'Ajouter la marque' }}</span>
-      </button>
+    </div>
+    <div class="flex flex-col md:flex-row md:items-center gap-space-md">
+      <div class="flex items-center gap-space-md flex-1 min-w-0">
+        <div class="h-16 w-28 shrink-0 rounded-lg ring-1 ring-outline-variant bg-white flex items-center justify-center overflow-hidden">
+          @if (shownLogo(); as src) {
+            <img [src]="src" alt="Logo de la marque" class="max-h-14 max-w-24 object-contain">
+          } @else {
+            <span class="font-body-sm text-body-sm text-outline">Sans logo</span>
+          }
+        </div>
+        <div class="flex flex-col gap-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-space-sm">
+            <label class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg ring-1 ring-primary/40 text-primary font-label-md text-label-md cursor-pointer hover:bg-surface-container focus-within:ring-2 focus-within:ring-primary transition-colors">
+              <span class="material-symbols-outlined text-[18px]">add</span>
+              <span>{{ shownLogo() ? 'Changer le logo' : 'Ajouter un logo' }}</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" (change)="pickLogo($event)">
+            </label>
+            @if (shownLogo()) {
+              <button type="button" (click)="dropLogo()"
+                      class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-surface-container font-label-md text-label-md transition-colors">
+                <span class="material-symbols-outlined text-[18px]">delete</span>
+                <span>{{ logo() ? 'Annuler ce fichier' : 'Retirer le logo' }}</span>
+              </button>
+            }
+          </div>
+          @if (logoError(); as error) {
+            <p class="font-body-sm text-body-sm text-error" role="alert">{{ error }}</p>
+          } @else if (removeLogo()) {
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Le logo sera retiré à l'enregistrement.</p>
+          } @else {
+            <p class="font-body-sm text-body-sm text-outline">PNG, JPEG ou WebP, 512 Ko au plus.</p>
+          }
+        </div>
+      </div>
+      <div class="flex items-center gap-space-sm shrink-0">
+        @if (editing()) {
+          <button type="button" (click)="cancel()" [disabled]="busy()"
+                  class="h-10 inline-flex items-center gap-space-xs px-4 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-60">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+            <span>Annuler</span>
+          </button>
+        }
+        <button type="submit" [disabled]="busy() || !name().trim() || duplicate()"
+                class="h-10 inline-flex items-center justify-center gap-space-xs px-4 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors disabled:opacity-60">
+          <span class="material-symbols-outlined text-[18px]">{{ editing() ? 'check' : 'add_circle' }}</span>
+          <span>{{ busy() ? 'Enregistrement…' : editing() ? 'Enregistrer' : 'Ajouter la marque' }}</span>
+        </button>
+      </div>
     </div>
     @if (duplicate()) {
-      <p class="font-body-sm text-body-sm text-error" role="alert">Cette marque existe déjà dans la liste ci-dessous.</p>
+      <p class="font-body-sm text-body-sm text-error" role="alert">Une autre marque porte déjà ce nom dans la liste ci-dessous.</p>
     }
   </form>
 
@@ -60,20 +117,31 @@
     </div>
 
     <div class="overflow-x-auto">
-      <table class="w-full text-left min-w-[720px]">
+      <table class="w-full text-left min-w-[820px]">
         <thead class="bg-surface-container-low">
           <tr>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider w-24">Logo</th>
             <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Marque</th>
             <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Site web</th>
             <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Au catalogue</th>
             <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Archivées</th>
             <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Ajoutée le</th>
+            <th class="px-space-md py-3"><span class="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
           @for (brand of filtered(); track brand.slug) {
             <tr class="border-t border-surface-container-low transition-colors"
-                [class]="brand.slug === added() ? 'bg-emerald-500/10' : 'hover:bg-surface-container-low/60'">
+                [class]="brand.slug === editing()?.slug ? 'bg-primary/5' : brand.slug === saved() ? 'bg-emerald-500/10' : 'hover:bg-surface-container-low/60'">
+              <td class="px-space-md py-2">
+                <div class="h-10 w-16 rounded bg-white ring-1 ring-surface-container-high flex items-center justify-center overflow-hidden">
+                  @if (brand.logoUrl) {
+                    <img [src]="brand.logoUrl" [alt]="'Logo ' + brand.name" loading="lazy" class="max-h-8 max-w-14 object-contain">
+                  } @else {
+                    <span class="font-label-md text-label-md text-outline" aria-hidden="true">{{ initials(brand.name) }}</span>
+                  }
+                </div>
+              </td>
               <td class="px-space-md py-3">
                 <div class="font-label-md text-label-md text-on-surface">{{ brand.name }}</div>
                 <div class="font-code-sm text-code-sm text-outline">{{ brand.slug }}</div>
@@ -93,10 +161,17 @@
                   [class.text-outline]="brand.activeProducts === 0">{{ brand.activeProducts }}</td>
               <td class="px-space-md py-3 font-code-md text-code-md text-right text-outline">{{ brand.archivedProducts }}</td>
               <td class="px-space-md py-3 font-code-sm text-code-sm text-right text-on-surface-variant">{{ brand.createdAt }}</td>
+              <td class="px-space-md py-3 text-right">
+                <button type="button" (click)="edit(brand)" [title]="'Modifier ' + brand.name"
+                        class="inline-flex items-center gap-1 px-2 py-1 rounded font-label-md text-label-md text-primary hover:bg-surface-container transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">edit</span>
+                  <span>Modifier</span>
+                </button>
+              </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="px-space-md py-space-lg text-center font-body-sm text-body-sm text-on-surface-variant">
+              <td colspan="7" class="px-space-md py-space-lg text-center font-body-sm text-body-sm text-on-surface-variant">
                 @if (brands() === null) {
                   {{ message() ? 'Liste des marques indisponible.' : 'Chargement…' }}
                 } @else if (query().trim()) {

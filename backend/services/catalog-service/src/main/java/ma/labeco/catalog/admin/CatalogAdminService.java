@@ -6,6 +6,7 @@ import ma.labeco.catalog.admin.AdminDtos.AdminBrand;
 import ma.labeco.catalog.admin.AdminDtos.AdminCategory;
 import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
 import ma.labeco.catalog.admin.AdminDtos.ArchivedProduct;
+import ma.labeco.catalog.admin.AdminDtos.BrandUpdate;
 import ma.labeco.catalog.admin.AdminDtos.NewBrand;
 import ma.labeco.catalog.admin.AdminDtos.NewProduct;
 import ma.labeco.catalog.admin.AdminDtos.ProductUpdate;
@@ -29,6 +30,8 @@ public class CatalogAdminService {
 
     static final int MAX_HIGHLIGHTS = 20;
     static final int MAX_KEYWORDS = 200;
+    /** Un logo pese quelques dizaines de Ko ; nginx refuse de toute facon au-dela de 1 Mo. */
+    static final int MAX_LOGO_BYTES = 512 * 1024;
 
     private final CatalogAdminRepository repo;
 
@@ -70,6 +73,75 @@ public class CatalogAdminService {
         }
     }
 
+    /** Nom et site. Le slug ne bouge pas : les filtres ?marque= de la boutique restent valides. */
+    public AdminBrand updateBrand(String slug, BrandUpdate request) {
+        String name = request.name().trim();
+        if (repo.brandNameTaken(name, slug)) {
+            throw brandTaken(name);
+        }
+        try {
+            if (!repo.updateBrand(slug, name, website(request.website()))) {
+                throw brandNotFound(slug);
+            }
+        } catch (DuplicateKeyException e) {
+            throw brandTaken(name);
+        }
+        return repo.findBrand(slug).orElseThrow(() -> brandNotFound(slug));
+    }
+
+    /**
+     * Le type est lu dans les premiers octets, pas dans l'en-tete Content-Type.
+     * Le SVG est refuse : il peut porter du script, servi ici depuis la meme
+     * origine que la console.
+     */
+    public AdminBrand setBrandLogo(String slug, byte[] image) {
+        if (image == null || image.length == 0) {
+            throw new BusinessException("INVALID_LOGO", "Le fichier du logo est vide.");
+        }
+        if (image.length > MAX_LOGO_BYTES) {
+            throw new BusinessException("INVALID_LOGO", "Logo trop lourd : 512 Ko au plus.");
+        }
+        String mimeType = imageType(image);
+        if (mimeType == null) {
+            throw new BusinessException("INVALID_LOGO", "Le logo doit être une image PNG, JPEG ou WebP.");
+        }
+        if (!repo.saveLogo(slug, image, mimeType)) {
+            throw brandNotFound(slug);
+        }
+        return repo.findBrand(slug).orElseThrow(() -> brandNotFound(slug));
+    }
+
+    public AdminBrand removeBrandLogo(String slug) {
+        repo.deleteLogo(slug);
+        return repo.findBrand(slug).orElseThrow(() -> brandNotFound(slug));
+    }
+
+    /** @return le type MIME d'une image PNG, JPEG ou WebP, null pour tout le reste */
+    static String imageType(byte[] bytes) {
+        if (startsWith(bytes, 0, 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A)) {
+            return "image/png";
+        }
+        if (startsWith(bytes, 0, 0xFF, 0xD8, 0xFF)) {
+            return "image/jpeg";
+        }
+        if (startsWith(bytes, 0, 'R', 'I', 'F', 'F') && startsWith(bytes, 8, 'W', 'E', 'B', 'P')) {
+            return "image/webp";
+        }
+        return null;
+    }
+
+    private static boolean startsWith(byte[] bytes, int offset, int... expected) {
+        if (bytes.length < offset + expected.length) {
+            return false;
+        }
+        for (int i = 0; i < expected.length; i++) {
+            if ((bytes[offset + i] & 0xFF) != expected[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Adresse du site : facultative, https:// ajoute si on l'a omis. */
     static String website(String raw) {
         String clean = ProductRules.optional(raw);
@@ -85,6 +157,10 @@ public class CatalogAdminService {
 
     private static BusinessException brandTaken(String name) {
         return new BusinessException("BRAND_TAKEN", "La marque %s existe déjà.".formatted(name));
+    }
+
+    private static BusinessException brandNotFound(String slug) {
+        return new BusinessException("BRAND_NOT_FOUND", "Marque introuvable : " + slug);
     }
 
     @Transactional

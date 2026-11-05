@@ -168,6 +168,10 @@ d'Ahlstrom.
 Les logos sont affichés en couleurs ; au survol, la carte prend une ombre et
 le logo un léger zoom.
 
+Ces 17 logos de l'accueil sont distincts de ceux déposés dans la console
+(page **Marques**, stockés par catalog-service) : l'accueil ne lit pas encore
+ces derniers.
+
 
 ## Commandes utiles
 
@@ -417,6 +421,9 @@ d'administration exigent un jeton administrateur, la lecture reste publique.
 | `PATCH /api/catalog/admin/products/{slug}/active` | catalog | Archiver / restaurer (jamais d'effacement) |
 | `POST /api/catalog/admin/products` | catalog | Créer une fiche et son premier conditionnement |
 | `GET /api/catalog/admin/products/archived`, `/categories` | catalog | Références archivées, catégories de rattachement |
+| `GET/POST /api/catalog/admin/brands`, `PUT …/brands/{slug}` | catalog | Marques : liste, ajout, modification du nom et du site (le slug ne change pas) |
+| `PUT/DELETE /api/catalog/admin/brands/{slug}/logo` | catalog | Logo : le fichier brut, PNG, JPEG ou WebP reconnu à son contenu, 512 Ko au plus ; gardé en base (`brand_logo`) |
+| `GET /api/catalog/brands/{slug}/logo` | catalog | Logo servi publiquement, en cache un an (l'adresse change à chaque nouveau logo) |
 | `PUT /api/pricing/admin/prices/{variantId}`, `GET …/history` | pricing | Nouveau prix HT : l'ancien est clos, l'historique gardé ; le barème dégressif suit |
 | `GET/PUT /api/inventory/admin/stock/{variantId}` | inventory | Stock par dépôt, seuil d'alerte, délai, réapprovisionnement ; jamais sous les quantités réservées |
 

@@ -1,5 +1,6 @@
 package ma.labeco.catalog.admin;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -7,6 +8,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -14,12 +17,14 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import javax.crypto.spec.SecretKeySpec;
 import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
 import ma.labeco.catalog.admin.AdminDtos.ProductUpdate;
 import ma.labeco.catalog.api.CatalogController;
 import ma.labeco.catalog.application.CatalogQueryService;
 import ma.labeco.catalog.config.SecurityConfig;
+import ma.labeco.catalog.infrastructure.CatalogRepository.BrandLogo;
 import ma.labeco.common.security.JwtKeys;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +44,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /** Le catalogue reste public, sa gestion est reservee a l'administration. */
 @WebMvcTest({AdminCatalogController.class, CatalogController.class})
 @Import(SecurityConfig.class)
-// HttpClientsConfig (charge par la tranche web : il porte aussi le CORS) attend un RestClient.Builder.
+// HttpClientsConfig, s'il est charge par la tranche web, attend un RestClient.Builder.
 @ImportAutoConfiguration(RestClientAutoConfiguration.class)
 @TestPropertySource(properties = "labeco.jwt.secret=" + AdminCatalogSecurityTest.SECRET)
 class AdminCatalogSecurityTest {
@@ -87,6 +92,19 @@ class AdminCatalogSecurityTest {
     }
 
     @Test
+    void leLogoDUneMarqueEstPublicEtSeGardeEnCache() throws Exception {
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G'};
+        when(catalog.brandLogo("asus")).thenReturn(Optional.of(new BrandLogo(png, "image/png")));
+
+        mvc.perform(get("/api/catalog/brands/asus/logo"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"))
+                .andExpect(content().bytes(png))
+                .andExpect(header().string("Cache-Control", containsString("immutable")));
+        mvc.perform(get("/api/catalog/brands/sans-logo/logo")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void laGestionExigeUnCompteAdministrateur() throws Exception {
         mvc.perform(put("/api/catalog/admin/products/acetonitrile")
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
@@ -111,6 +129,23 @@ class AdminCatalogSecurityTest {
                 .andExpect(jsonPath("$.isPromo").value(false));
         verify(admin).update("acetonitrile", new ProductUpdate("Acétonitrile HPLC", "Acétonitrile", "VWR",
                 "solvants", "75-05-8", null, null, null, List.of("Gradient"), List.of("hplc"), true, false));
+    }
+
+    /**
+     * Le navigateur joint Origin a chaque ecriture. Derriere nginx, la console
+     * (port 8090) arrive sans son port : l'ancienne regle CORS y voyait une
+     * origine etrangere et repondait 403 « Invalid CORS request ».
+     */
+    @Test
+    void uneEcritureDeLaConsoleAvecSonOrigineNestPasRefusee() throws Exception {
+        when(admin.update(eq("acetonitrile"), any())).thenReturn(new AdminProduct("1", "acetonitrile",
+                "Acétonitrile HPLC", "Acétonitrile", "VWR", "solvants", "Solvants", "chimie", "75-05-8", null, null,
+                null, List.of("Gradient"), List.of("hplc"), true, false, true, null, List.of()));
+
+        mvc.perform(put("/api/catalog/admin/products/acetonitrile").header("Authorization", valid("admin"))
+                        .header("Origin", "http://localhost:8090")
+                        .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isOk());
     }
 
     @Test
