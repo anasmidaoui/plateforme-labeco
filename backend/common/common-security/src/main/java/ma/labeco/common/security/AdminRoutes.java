@@ -30,6 +30,16 @@ public final class AdminRoutes {
      * @param adminPrefix prefixe des routes d'administration, ex. « /api/catalog/admin »
      */
     public static SecurityFilterChain publicApiWithAdmin(HttpSecurity http, String adminPrefix) throws Exception {
+        return publicApiWithAdmin(http, adminPrefix, null);
+    }
+
+    /**
+     * @param servicePrefix prefixe des routes appelees par les autres services
+     *     seulement (jeton de {@link ServiceTokens}), ex. « /api/inventory/internal » ;
+     *     null s'il n'y en a pas
+     */
+    public static SecurityFilterChain publicApiWithAdmin(HttpSecurity http, String adminPrefix, String servicePrefix)
+            throws Exception {
         AuthenticationEntryPoint unauthenticated = (request, response, e) ->
                 problem(response, HttpStatus.UNAUTHORIZED, "AUTHENTICATION_REQUIRED",
                         "Connectez-vous avec un compte administrateur.");
@@ -44,23 +54,30 @@ public final class AdminRoutes {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(adminPrefix, adminPrefix + "/**").hasRole("ADMIN")
-                        .anyRequest().permitAll())
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers(adminPrefix, adminPrefix + "/**").hasRole("ADMIN");
+                    if (servicePrefix != null) {
+                        // role « service » -> ROLE_SERVICE (JwtKeys.roleAuthorities).
+                        auth.requestMatchers(servicePrefix, servicePrefix + "/**").hasRole("SERVICE");
+                    }
+                    auth.anyRequest().permitAll();
+                })
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(unauthenticated)
                         .accessDeniedHandler(forbidden))
                 .oauth2ResourceServer(server -> server
                         .authenticationEntryPoint(unauthenticated)
                         .accessDeniedHandler(forbidden)
-                        .bearerTokenResolver(request -> isAdmin(request, adminPrefix) ? bearer.resolve(request) : null)
+                        .bearerTokenResolver(request -> isUnder(request, adminPrefix)
+                                || (servicePrefix != null && isUnder(request, servicePrefix))
+                                ? bearer.resolve(request) : null)
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(JwtKeys.authenticationConverter())));
         return http.build();
     }
 
-    static boolean isAdmin(HttpServletRequest request, String adminPrefix) {
+    static boolean isUnder(HttpServletRequest request, String prefix) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        return path.equals(adminPrefix) || path.startsWith(adminPrefix + "/");
+        return path.equals(prefix) || path.startsWith(prefix + "/");
     }
 
     /** Meme forme que les refus metier (ProblemDetail) : le front lit detail partout pareil. */

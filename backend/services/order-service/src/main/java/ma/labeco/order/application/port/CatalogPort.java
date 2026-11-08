@@ -16,7 +16,11 @@ public interface CatalogPort {
      */
     List<PricedVariant> pricedVariants(List<String> refs);
 
-    /** @param price null si pricing-service n'a pas pu repondre */
-    record PricedVariant(String ref, String name, BigDecimal price, List<Tier> priceTiers) {
+    /**
+     * @param variantId identifiant de la variante chez catalog-service, cle du stock
+     *     chez inventory-service
+     * @param price null si pricing-service n'a pas pu repondre
+     */
+    record PricedVariant(String ref, String variantId, String name, BigDecimal price, List<Tier> priceTiers) {
     }
 }

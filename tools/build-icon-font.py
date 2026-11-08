@@ -28,6 +28,13 @@ QUOTED = re.compile(r"'([a-z][a-z0-9_]*)'")
 # affectées à l'import (tools/import-vwr/prepare_vwr.py) et stockées en base.
 DATA_ICONS = re.compile(r'''icon["']?\s*[:=]\s*["']([a-z][a-z0-9_]*)["']''')
 
+# prepare_vwr.py les déclare dans un dictionnaire ICONS = {"Santé": "health_and_safety", …} :
+# la clé n'est pas « icon », DATA_ICONS ne les voit donc pas. Sans ce relevé,
+# une division dont l'icône n'apparaît dans aucun gabarit s'affiche en
+# toutes lettres (« health_and_safety » pour Santé).
+IMPORT_ICONS_BLOCK = re.compile(r"ICONS\s*=\s*\{(.*?)\}", re.S)
+IMPORT_ICON_VALUE = re.compile(r''':\s*["']([a-z][a-z0-9_]*)["']''')
+
 
 def collect() -> set[str]:
     names: set[str] = set()
@@ -45,9 +52,14 @@ def collect() -> set[str]:
                 names.update(QUOTED.findall(content))
 
     # Icônes portées par les données (divisions du catalogue, accès rapides…)
-    for f in list(SRC.rglob("*.ts")) + [ROOT / "tools" / "import-vwr" / "prepare_vwr.py"]:
+    importer = ROOT / "tools" / "import-vwr" / "prepare_vwr.py"
+    for f in list(SRC.rglob("*.ts")) + [importer]:
         if f.exists():
             names.update(DATA_ICONS.findall(f.read_text(encoding="utf-8")))
+    if importer.exists():
+        block = IMPORT_ICONS_BLOCK.search(importer.read_text(encoding="utf-8"))
+        if block:
+            names.update(IMPORT_ICON_VALUE.findall(block.group(1)))
 
     # Quelques mots-clés attrapés par erreur dans les interpolations.
     noise = {"true", "false", "null", "fr", "ar", "and", "or"}

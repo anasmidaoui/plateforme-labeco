@@ -59,14 +59,42 @@ export type QuoteStatus = 'brouillon' | 'envoyee' | 'en-negociation' | 'acceptee
 export interface Quote {
   id: string;
   reference: string;
+  /** Jour de la demande. */
   date: string;
-  validUntil: string;
+  /** Posée à l'envoi du devis ; absente tant qu'il n'est pas chiffré. */
+  validUntil?: string;
   status: QuoteStatus;
   customerCompany: string;
   lines: OrderLine[];
+  /** Montant HT net, remise déduite ; 0 tant que le devis n'est pas chiffré. */
   totalHt: number;
+  /** Montant HT avant remise. */
+  subtotalHt?: number;
   /** Remise négociée en pourcentage sur le total HT. */
   negotiatedDiscount: number;
+  contactName?: string;
+  email?: string;
+  phone?: string;
+  ice?: string;
+  laboratoryType?: string;
+  deliveryCity?: string;
+  deadline?: string;
+  budget?: string;
+  comment?: string;
+  needsTechnicalVisit?: boolean;
+  /** Instant de la demande (ISO 8601). */
+  createdAt?: string;
+  /** Instant d'envoi du devis : avec createdAt, donne le délai d'émission. */
+  issuedAt?: string;
+}
+
+/** Traitement d'un devis par la console. */
+export interface QuoteUpdate {
+  status: QuoteStatus;
+  /** Montant HT avant remise ; absent, le chiffrage ne change pas. */
+  amountHt?: number;
+  discountPct?: number;
+  validUntil?: string;
 }
 
 /** Charge utile du formulaire « Demande de devis B2B ». */
@@ -110,7 +138,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 };
 
 export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
-  brouillon: 'Brouillon',
+  brouillon: 'Demande reçue',
   envoyee: 'Envoyée',
   'en-negociation': 'En négociation',
   acceptee: 'Acceptée',

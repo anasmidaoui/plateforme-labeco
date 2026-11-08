@@ -61,7 +61,7 @@ docker compose --profile full up -d
 |---|---|
 | http://localhost:8080 | La boutique (clients), servie par nginx |
 | http://localhost:8090 | La console d'administration (personnel LabEco), servie par le même nginx |
-| http://localhost:8080/api/… | API relayée par nginx : `/api/auth` et `/api/contact` vers identity (et `/api/identity/admin` par la console), `/api/cart` vers cart, `/api/orders` vers order, `/api/invoices` vers billing, `/api/pricing/admin` et `/api/inventory/admin` vers pricing et inventory, le reste vers catalog |
+| http://localhost:8080/api/… | API relayée par nginx : `/api/auth` et `/api/contact` vers identity (et `/api/identity/admin` par la console), `/api/cart` vers cart, `/api/orders` vers order, `/api/quotes` vers quote, `/api/invoices` vers billing, `/api/pricing/admin` et `/api/inventory/admin` vers pricing et inventory, le reste vers catalog |
 | http://localhost:8080/vwr/images/… | Les 3 045 images VWR |
 | 8081 – 8088 | Les huit services, exposés directement |
 | http://localhost:15672 | Console RabbitMQ (`labeco` / `labeco`) |
@@ -442,6 +442,37 @@ la copie locale servant aux tris par prix (`variant_offer`) se resynchronise
 dans les 10 minutes. La console est chargée à la demande : les visiteurs ne la
 téléchargent pas.
 
+### Stock des commandes — order-service et inventory-service
+
+Le stock suit chaque commande, sans saisie dans la console :
+
+| Étape de la commande | Effet sur le stock (éditeur « Stock par dépôt ») |
+|---|---|
+| Passée en boutique | La quantité est **réservée** (colonne « Réservé ») : elle n'est plus disponible à la vente |
+| Expédiée | Elle **quitte le stock** : « En stock » et « Réservé » baissent ensemble |
+| Annulée avant expédition | La réservation est **rendue** : la quantité redevient disponible |
+| Annulée après expédition | Rien : la marchandise est partie, on ressaisit le stock si elle revient |
+
+- **Tout ou rien** : si une seule ligne manque de stock, la commande est
+  refusée (409, `OUT_OF_STOCK`) avec le nom du produit et la quantité
+  disponible, et rien n'est réservé.
+- **« Sur commande »** (stock à 0 mais réapprovisionnement prévu) : la commande
+  passe, on réserve ce qui existe. Le reste doit être en stock pour expédier,
+  sinon l'expédition est refusée (`STOCK_TOO_LOW`) jusqu'à la mise à jour du
+  stock.
+- **Plusieurs dépôts** : le dépôt le mieux fourni sert d'abord, pour qu'une
+  commande parte d'un seul dépôt autant que possible.
+- **Appels internes** : order-service appelle `PUT/DELETE
+  /api/inventory/internal/orders/{id}/reservation` et `POST
+  …/{id}/shipment` avec un jeton de service (`ServiceTokens`, rôle `service`,
+  valable une minute) qu'identity-service ne donne à aucun compte. nginx ne
+  relaie pas ces routes. Chaque appel est rejouable sans réserver ni retirer
+  deux fois.
+- Si inventory-service ne répond pas, la commande, l'expédition ou l'annulation
+  est refusée (503, `INVENTORY_UNAVAILABLE`) plutôt que d'être enregistrée sans
+  toucher au stock. Une commande refusée après la réservation rend aussitôt ce
+  qui avait été réservé.
+
 ### Contact et pages d'information
 
 - **`/contact`** : formulaire par objet (commercial, commande, SAV, catalogue,
@@ -515,11 +546,26 @@ frontend/src/
 5. Retirer les données de démonstration : `FLYWAY_LOCATIONS=classpath:db/migration`
    pour identity-service et order-service.
 
-**Squelette** — `quote` démarre et a son schéma, mais n'expose aucune API.
+### Devis — quote-service
+
+| Endpoint | Qui | Rôle |
+|---|---|---|
+| `POST /api/quotes` | tous (avec ou sans compte) | Demande de devis depuis la boutique ; connecté, elle est rattachée au laboratoire du jeton |
+| `GET /api/quotes` | client, admin | Un client lit les devis de son laboratoire, l'administration tous |
+| `PATCH /api/quotes/{id}` | admin | Statut et chiffrage (montant HT, remise, validité) depuis la page Devis de la console |
+
+- Référence `DEV-<année>-<n°>` ; une demande arrive « Demande reçue »
+  (`brouillon`) et le reste tant qu'elle n'est pas chiffrée.
+- Envoyer un devis exige un montant ; la date d'envoi (`issued_at`) et la
+  validité (30 jours par défaut) se posent alors. Le délai moyen d'émission du
+  tableau de bord en découle.
+- Un devis envoyé dont la validité est passée s'affiche « Expiré », sans tâche
+  planifiée.
+- Anti-robot : champ piège, et 5 demandes par adresse et par heure au plus.
 
 **Manquants** — `api-gateway` et `media-service`. Le relais nginx tient
 provisoirement leur rôle en mode conteneurisé.
 
 **Le front** lit le catalogue, la recherche, le panier, les commandes, les
-factures et les comptes sur l'API. Les devis restent simulés (`MockCommerceApi`)
-— voir `frontend/src/app/app.config.ts`.
+devis, les factures et les comptes sur l'API. Les implémentations `Mock…` ne
+servent plus qu'aux tests.

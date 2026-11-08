@@ -6,8 +6,11 @@ ma\labeco\order\application\port\CatalogPort$PricedVariant.class
 ma\labeco\order\infrastructure\OrderRepository$NewLine.class
 ma\labeco\order\application\OrderService.class
 ma\labeco\order\api\dto\OrderDtos$Order.class
+ma\labeco\order\application\OrderService$1.class
 ma\labeco\order\domain\OrderTotals.class
+ma\labeco\order\application\port\InventoryPort$StockLine.class
 ma\labeco\order\api\dto\OrderDtos$CreateOrderLine.class
+ma\labeco\order\infrastructure\http\InventoryHttpAdapter.class
 ma\labeco\order\config\SecurityConfig.class
 ma\labeco\order\api\dto\OrderDtos$BillingData.class
 ma\labeco\order\api\ApiErrorHandler.class
@@ -18,6 +21,7 @@ ma\labeco\order\infrastructure\OrderRepository$Header.class
 ma\labeco\order\api\dto\OrderDtos$BillingLine.class
 ma\labeco\order\OrderServiceApplication.class
 ma\labeco\order\infrastructure\OrderRepository$NewOrder.class
+ma\labeco\order\application\port\InventoryPort.class
 ma\labeco\order\application\port\CatalogPort.class
 ma\labeco\order\config\HttpClientsConfig.class
 ma\labeco\order\domain\LinePricing$Tier.class
@@ -26,4 +30,6 @@ ma\labeco\order\domain\LinePricing.class
 ma\labeco\order\domain\OrderStatus.class
 ma\labeco\order\infrastructure\http\CatalogHttpAdapter.class
 ma\labeco\order\infrastructure\http\CatalogHttpAdapter$1.class
+ma\labeco\order\application\port\InventoryPort$ShortStock.class
 ma\labeco\order\domain\OrderTotalsCalculator$OrderLineInput.class
+ma\labeco\order\infrastructure\OrderRepository$StockedLine.class

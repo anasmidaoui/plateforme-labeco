@@ -277,11 +277,13 @@
                       <tr class="border-b border-surface-container-low last:border-0">
                         <td class="py-2.5 font-code-md text-code-md text-on-surface">{{ quote.reference }}</td>
                         <td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">{{ quote.date }}</td>
-                        <td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">{{ quote.validUntil }}</td>
+                        <td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">{{ quote.validUntil ?? '—' }}</td>
                         <td class="py-2.5">
                           <span class="px-2 py-0.5 font-label-md text-label-md rounded" [class]="quotePalette(quote.status)">{{ quoteLabels[quote.status] }}</span>
                         </td>
-                        <td class="py-2.5 font-code-md text-code-md text-right">{{ quote.totalHt | dh }} DH</td>
+                        <td class="py-2.5 font-code-md text-code-md text-right">
+                          @if (quote.totalHt > 0) { {{ quote.totalHt | dh }} DH } @else { <span class="font-body-sm text-body-sm text-outline">En cours de chiffrage</span> }
+                        </td>
                       </tr>
                     } @empty {
                       <tr><td colspan="5" class="py-space-md font-body-md text-body-md text-on-surface-variant">Aucun devis en cours.</td></tr>

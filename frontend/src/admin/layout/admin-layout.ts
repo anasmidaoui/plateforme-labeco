@@ -52,13 +52,13 @@ export class AdminLayout {
 
   /**
    * Rubrique du menu à mettre en évidence. routerLinkActive ne suffit pas :
-   * « Devis » et « Statistiques » sont des ancres du tableau de bord.
+   * « Statistiques » est une ancre du tableau de bord.
    */
   protected readonly section = computed(() => {
     const tree = this.router.parseUrl(this.url());
     const page = tree.root.children[PRIMARY_OUTLET]?.segments[0]?.path ?? '';
     if (page === '') {
-      return tree.fragment === 'devis' || tree.fragment === 'statistiques' ? tree.fragment : 'tableau';
+      return tree.fragment === 'statistiques' ? 'statistiques' : 'tableau';
     }
     return page;
   });

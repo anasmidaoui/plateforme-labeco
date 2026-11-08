@@ -1,0 +1,164 @@
+<div class="p-gutter flex flex-col gap-space-lg">
+  <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+    <div>
+      <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">Devis B2B</h1>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+        Demandes envoyées depuis la boutique, avec ou sans compte. Chiffrez-les, puis suivez-les jusqu'à l'acceptation.
+      </p>
+    </div>
+    <button type="button" (click)="commerce.reloadQuotes()"
+            class="inline-flex items-center gap-space-xs px-4 py-2 bg-surface-container-lowest ring-1 ring-outline-variant text-primary rounded-lg font-label-md text-label-md font-semibold hover:bg-surface-container-low transition-colors self-start">
+      <span class="material-symbols-outlined text-[18px]">sync</span>
+      <span>Actualiser</span>
+    </button>
+  </header>
+
+  <div class="flex flex-wrap items-center gap-space-md">
+    <div class="flex flex-wrap gap-1">
+      @for (tab of tabs; track tab.id) {
+        <button type="button" (click)="filter.set(tab.id)"
+                class="px-3 py-1.5 rounded-lg font-label-md text-label-md transition-colors"
+                [class]="filter() === tab.id ? 'bg-primary text-on-primary font-semibold' : 'text-on-surface-variant hover:bg-surface-container-low'">
+          {{ tab.label }} <span class="font-code-sm text-code-sm opacity-80">{{ counts()[tab.id] }}</span>
+        </button>
+      }
+    </div>
+    <div class="relative flex-1 min-w-[240px]">
+      <span class="material-symbols-outlined text-[20px] absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+      <input type="search" [ngModel]="query()" (ngModelChange)="setQuery($event)"
+             placeholder="Référence DEV-…, établissement, e-mail, ville" aria-label="Rechercher un devis"
+             class="w-full h-10 pl-10 pr-3 bg-surface-container-lowest font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+    </div>
+  </div>
+
+  @if (message(); as note) {
+    <p class="p-space-sm rounded-lg font-body-sm text-body-sm"
+       [class]="note.kind === 'ok' ? 'bg-emerald-500/10 text-emerald-800' : 'bg-error-container text-on-error-container'"
+       [attr.role]="note.kind === 'ok' ? 'status' : 'alert'">{{ note.text }}</p>
+  }
+
+  <div class="flex flex-col gap-space-sm">
+    @for (quote of filtered(); track quote.id) {
+      <article class="bg-surface-container-lowest rounded-xl ring-1"
+               [class]="opened() === quote.id ? 'ring-2 ring-primary' : 'ring-surface-container-high'">
+        <button type="button" (click)="toggle(quote)" [attr.aria-expanded]="opened() === quote.id"
+                class="w-full text-left p-space-md flex flex-wrap items-start justify-between gap-space-sm">
+          <span class="min-w-0">
+            <span class="flex flex-wrap items-center gap-space-sm">
+              <span class="font-code-md text-code-md text-primary">{{ quote.reference }}</span>
+              <span class="px-2 py-0.5 rounded font-label-md text-label-md" [class]="palette(quote.status)">{{ labels[quote.status] }}</span>
+              @if (quote.needsTechnicalVisit) {
+                <span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-md text-label-md">Visite technique</span>
+              }
+            </span>
+            <span class="block font-label-lg text-label-lg text-on-surface font-semibold mt-1">
+              {{ quote.customerCompany }}@if (quote.deliveryCity) { · {{ quote.deliveryCity }} }
+            </span>
+            <span class="block font-body-sm text-body-sm text-on-surface-variant">
+              {{ quote.contactName }} · {{ quote.lines.length }} ligne(s)
+            </span>
+          </span>
+          <span class="text-right shrink-0">
+            <span class="block font-code-sm text-code-sm text-outline">Demandé le {{ quote.date }}</span>
+            <span class="block font-code-md text-code-md text-on-surface mt-1">
+              @if (quote.totalHt > 0) { {{ quote.totalHt | dh: 'entier' }} DH HT } @else { À chiffrer }
+            </span>
+          </span>
+        </button>
+
+        @if (opened() === quote.id) {
+          <div class="px-space-md pb-space-md pt-space-sm border-t border-surface-container-low grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+            <div class="flex flex-col gap-space-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-space-md gap-y-1 font-body-sm text-body-sm text-on-surface-variant">
+                <span>E-mail : <a [href]="mailto(quote)" class="text-primary hover:underline">{{ quote.email }}</a></span>
+                @if (quote.phone) { <span>Téléphone : {{ quote.phone }}</span> }
+                @if (quote.ice) { <span>ICE : <span class="font-code-sm text-code-sm">{{ quote.ice }}</span></span> }
+                @if (quote.laboratoryType) { <span>Structure : {{ quote.laboratoryType }}</span> }
+                @if (quote.deadline) { <span>Échéance souhaitée : {{ quote.deadline }}</span> }
+                @if (quote.budget) { <span>Budget indicatif : {{ quote.budget }}</span> }
+              </div>
+              @if (quote.comment) {
+                <p class="p-space-sm bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface whitespace-pre-line">{{ quote.comment }}</p>
+              }
+              @if (quote.lines.length) {
+                <table class="w-full text-left">
+                  <thead>
+                    <tr class="border-b border-surface-container-high">
+                      <th class="py-1.5 font-label-md text-label-md text-outline">Référence</th>
+                      <th class="py-1.5 font-label-md text-label-md text-outline">Désignation</th>
+                      <th class="py-1.5 font-label-md text-label-md text-outline text-right">Qté</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (line of quote.lines; track $index) {
+                      <tr class="border-b border-surface-container-low last:border-0">
+                        <td class="py-1.5 font-code-sm text-code-sm text-on-surface-variant">{{ line.ref || '—' }}</td>
+                        <td class="py-1.5 font-body-sm text-body-sm text-on-surface">{{ line.name }}</td>
+                        <td class="py-1.5 font-code-md text-code-md text-right">× {{ line.quantity }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </div>
+
+            <form (submit)="$event.preventDefault(); send(quote)" class="p-space-md rounded-lg bg-surface-container-low flex flex-col gap-space-sm">
+              <h3 class="font-label-lg text-label-lg text-on-surface font-semibold">Chiffrage</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+                <label class="flex flex-col gap-1">
+                  <span class="font-label-md text-label-md text-on-surface">Montant HT (DH)</span>
+                  <input type="number" name="amount" min="0" step="0.01" [ngModel]="amount()" (ngModelChange)="amount.set($event)"
+                         class="h-10 px-3 bg-surface-container-lowest font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-label-md text-label-md text-on-surface">Remise (%)</span>
+                  <input type="number" name="discount" min="0" max="99.99" step="0.5" [ngModel]="discount()" (ngModelChange)="discount.set($event)"
+                         class="h-10 px-3 bg-surface-container-lowest font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-label-md text-label-md text-on-surface">Valable jusqu'au</span>
+                  <input type="date" name="validUntil" [ngModel]="validUntil()" (ngModelChange)="validUntil.set($event)"
+                         class="h-10 px-3 bg-surface-container-lowest font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                </label>
+              </div>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">
+                Net : <strong class="font-code-md text-code-md text-on-surface">{{ netAmount() | dh: 'exact' }} DH HT</strong>
+                · TVA 20 % en sus. Sans date, le devis est valable 30 jours.
+              </p>
+              <div class="flex flex-wrap items-center gap-space-sm">
+                <button type="submit" [disabled]="busy()"
+                        class="inline-flex items-center gap-1 h-9 px-4 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-semibold hover:bg-primary-container disabled:opacity-60">
+                  <span class="material-symbols-outlined text-[16px]">send</span>
+                  <span>{{ quote.status === 'brouillon' ? 'Envoyer le devis' : 'Mettre à jour et renvoyer' }}</span>
+                </button>
+                @if (quote.status !== 'brouillon') {
+                  @if (quote.status !== 'en-negociation') {
+                    <button type="button" (click)="setStatus(quote, 'en-negociation')" [disabled]="busy()"
+                            class="h-9 px-3 rounded-lg ring-1 ring-outline-variant font-label-md text-label-md text-on-surface hover:bg-surface-container disabled:opacity-60">En négociation</button>
+                  }
+                  @if (quote.status !== 'acceptee') {
+                    <button type="button" (click)="setStatus(quote, 'acceptee')" [disabled]="busy()"
+                            class="h-9 px-3 rounded-lg ring-1 ring-emerald-600/40 font-label-md text-label-md text-emerald-700 hover:bg-emerald-500/10 disabled:opacity-60">Accepté</button>
+                  }
+                }
+                @if (quote.status !== 'expiree') {
+                  <button type="button" (click)="setStatus(quote, 'expiree')" [disabled]="busy()"
+                          class="h-9 px-3 rounded-lg font-label-md text-label-md text-error hover:bg-error-container/40 disabled:opacity-60">
+                    {{ quote.status === 'brouillon' ? 'Classer sans suite' : 'Expiré' }}
+                  </button>
+                }
+              </div>
+              @if (quote.issuedAt) {
+                <p class="font-body-sm text-body-sm text-outline">Envoyé le {{ quote.issuedAt.slice(0, 10) }}.</p>
+              }
+            </form>
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="p-space-lg text-center font-body-md text-body-md text-on-surface-variant bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high">
+        Aucun devis dans cette vue.
+      </p>
+    }
+  </div>
+</div>

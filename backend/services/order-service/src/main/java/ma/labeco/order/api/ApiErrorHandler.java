@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
  * Traduit les refus metier en reponses lisibles, jamais en 500 : 4xx pour la
- * requete, 503 quand les prix n'ont pas pu etre verifies.
+ * requete, 503 quand les prix ou le stock n'ont pas pu etre verifies.
  */
 @RestControllerAdvice
 public class ApiErrorHandler {
@@ -19,8 +19,9 @@ public class ApiErrorHandler {
             case "ORDER_NOT_FOUND" -> HttpStatus.NOT_FOUND;
             case "INVALID_TRANSITION", "CONCURRENT_UPDATE" -> HttpStatus.CONFLICT;
             case "SESSION_OUTDATED" -> HttpStatus.UNAUTHORIZED;
-            case "PRICE_CHANGED" -> HttpStatus.CONFLICT;
-            case "PRICE_UNAVAILABLE", "CATALOG_UNAVAILABLE" -> HttpStatus.SERVICE_UNAVAILABLE;
+            case "PRICE_CHANGED", "OUT_OF_STOCK", "STOCK_TOO_LOW" -> HttpStatus.CONFLICT;
+            case "PRICE_UNAVAILABLE", "CATALOG_UNAVAILABLE", "INVENTORY_UNAVAILABLE" ->
+                    HttpStatus.SERVICE_UNAVAILABLE;
             case "NOT_A_CUSTOMER" -> HttpStatus.FORBIDDEN;
             default -> HttpStatus.BAD_REQUEST;
         };

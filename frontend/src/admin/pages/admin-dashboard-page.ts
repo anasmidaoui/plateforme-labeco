@@ -1,17 +1,32 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { ORDER_STATUS_LABELS, QUOTE_STATUS_LABELS } from '../../core/models/commerce';
+import { Product } from '../../core/models/catalog';
+import { ORDER_STATUS_LABELS, Order, QUOTE_STATUS_LABELS } from '../../core/models/commerce';
 import { CatalogService } from '../../core/services/catalog-service';
 import { CommerceService } from '../../core/services/commerce-service';
 import { DirhamPipe } from '../../shared/pipes/dirham-pipe';
 
 interface MonthPoint {
+  /** « 2026-11 » */
+  key: string;
+  /** « nov. » */
   label: string;
-  reagents: number;
+  /** CA HT des équipements et du mobilier. */
   equipment: number;
+  /** CA HT du reste : consommables, réactifs, sciences de la vie… */
+  consumables: number;
+  orders: number;
 }
 
+/** Divisions comptées comme « équipements » dans le graphique ; le reste est consommable. */
+const EQUIPMENT_DIVISIONS = new Set(['equipements-et-instruments', 'mobilier-de-laboratoire']);
+
+/**
+ * Tableau de bord : tout est calculé à partir des vraies données (commandes
+ * d'order-service, devis de quote-service, stock du catalogue). Rien n'est
+ * saisi à la main ni simulé.
+ */
 @Component({
   selector: 'app-admin-dashboard-page',
   imports: [RouterLink, DirhamPipe],
@@ -24,61 +39,177 @@ export class AdminDashboardPage {
   protected readonly orderLabels = ORDER_STATUS_LABELS;
   protected readonly quoteLabels = QUOTE_STATUS_LABELS;
 
-  /** Série sur 12 mois : réactifs vs équipements, en milliers de DH HT. */
-  protected readonly series: MonthPoint[] = [
-    { label: 'Oct', reagents: 620, equipment: 410 },
-    { label: 'Nov', reagents: 680, equipment: 380 },
-    { label: 'Déc', reagents: 910, equipment: 520 },
-    { label: 'Jan', reagents: 740, equipment: 430 },
-    { label: 'Fév', reagents: 790, equipment: 470 },
-    { label: 'Mar', reagents: 880, equipment: 610 },
-    { label: 'Avr', reagents: 820, equipment: 540 },
-    { label: 'Mai', reagents: 900, equipment: 580 },
-    { label: 'Juin', reagents: 860, equipment: 620 },
-    { label: 'Juil', reagents: 780, equipment: 450 },
-    { label: 'Août', reagents: 700, equipment: 390 },
-    { label: 'Sep', reagents: 950, equipment: 640 },
-  ];
-
+  private readonly today = new Date();
   private readonly chartWidth = 720;
   private readonly chartHeight = 220;
 
-  private readonly maxValue = computed(() =>
-    Math.max(...this.series.map((point) => point.reagents + point.equipment)),
+  /** « novembre 2026 » */
+  protected readonly monthLabel = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(this.today);
+
+  /** Commandes comptées dans le chiffre d'affaires : toutes sauf les annulées. */
+  private readonly billableOrders = computed(() =>
+    this.commerce.orders().filter((order) => order.status !== 'annulee'),
   );
 
-  /** Tracés des deux aires empilées du graphique de chiffre d'affaires. */
-  protected readonly reagentPath = computed(() => this.buildPath((point) => point.reagents));
-  protected readonly totalPath = computed(() =>
-    this.buildPath((point) => point.reagents + point.equipment),
-  );
+  /** Les 12 derniers mois, le mois en cours compris. */
+  protected readonly series = computed<MonthPoint[]>(() => {
+    const months: MonthPoint[] = [];
+    const short = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
+    for (let back = 11; back >= 0; back--) {
+      const date = new Date(this.today.getFullYear(), this.today.getMonth() - back, 1);
+      months.push({ key: monthKey(date), label: short.format(date), equipment: 0, consumables: 0, orders: 0 });
+    }
+    const byKey = new Map(months.map((month) => [month.key, month]));
+    const byRef = new Map(this.catalog.products().map((product) => [product.ref, product]));
+    for (const order of this.billableOrders()) {
+      const month = byKey.get(order.date.slice(0, 7));
+      if (!month) {
+        continue;
+      }
+      const equipment = Math.min(order.totalHt, equipmentShare(order, byRef));
+      month.equipment += equipment;
+      month.consumables += order.totalHt - equipment;
+      month.orders++;
+    }
+    return months;
+  });
 
-  protected readonly stockAlerts = computed(() =>
-    this.catalog
+  protected readonly revenueThisMonth = computed(() => total(this.series()[11]));
+  protected readonly revenueLastMonth = computed(() => total(this.series()[10]));
+
+  /** Évolution vs le mois précédent ; null sans chiffre d'affaires le mois précédent. */
+  protected readonly growth = computed(() => {
+    const previous = this.revenueLastMonth();
+    return previous > 0 ? Math.round(((this.revenueThisMonth() - previous) / previous) * 1000) / 10 : null;
+  });
+
+  protected readonly chartEmpty = computed(() => this.series().every((point) => point.orders === 0));
+  protected readonly peak = computed(() => Math.max(0, ...this.series().map(total)));
+  private readonly maxValue = computed(() => Math.max(1, this.peak()));
+
+  /** Aires empilées : le total, et la part consommables en dessous. */
+  protected readonly consumablesPath = computed(() => this.buildPath((point) => point.consumables));
+  protected readonly totalPath = computed(() => this.buildPath(total));
+
+  /** Toutes les références en alerte, la rupture d'abord : jamais tronqué au comptage. */
+  protected readonly stockAlerts = computed(() => {
+    const rank: Record<string, number> = { 'out-of-stock': 0, 'low-stock': 1, 'on-order': 2 };
+    return this.catalog
       .products()
-      .filter((product) => product.stockStatus === 'low-stock' || product.stockStatus === 'out-of-stock' || product.stockStatus === 'on-order')
-      .slice(0, 6),
-  );
+      .filter((product) => product.stockStatus in rank)
+      .sort((a, b) => rank[a.stockStatus] - rank[b.stockStatus]);
+  });
+
+  protected readonly stockBreakdown = computed(() => {
+    const alerts = this.stockAlerts();
+    return {
+      outOfStock: alerts.filter((product) => product.stockStatus === 'out-of-stock').length,
+      low: alerts.filter((product) => product.stockStatus === 'low-stock').length,
+      onOrder: alerts.filter((product) => product.stockStatus === 'on-order').length,
+    };
+  });
 
   protected readonly coldChainLots = computed(() =>
     this.catalog.products().filter((product) => !!product.coldChain).length,
   );
 
+  /**
+   * Délai moyen entre la demande et l'envoi du devis, sur les devis
+   * réellement envoyés ; null tant qu'aucun ne l'a été.
+   */
+  protected readonly averageIssueDelay = computed(() => {
+    const delays = this.commerce
+      .quotes()
+      .filter((quote) => quote.createdAt && quote.issuedAt)
+      .map((quote) => Date.parse(quote.issuedAt!) - Date.parse(quote.createdAt!))
+      .filter((delay) => delay >= 0);
+    if (!delays.length) {
+      return null;
+    }
+    return formatDuration(delays.reduce((sum, delay) => sum + delay, 0) / delays.length);
+  });
+
   protected readonly recentOrders = computed(() => this.commerce.orders().slice(0, 6));
-  protected readonly recentQuotes = computed(() => this.commerce.quotes().slice(0, 4));
+
+  /** Les demandes à chiffrer d'abord, puis les devis envoyés en attente de réponse. */
+  protected readonly quotesToHandle = computed(() =>
+    this.commerce
+      .quotes()
+      .filter((quote) => ['brouillon', 'envoyee', 'en-negociation'].includes(quote.status))
+      .sort((a, b) => Number(b.status === 'brouillon') - Number(a.status === 'brouillon'))
+      .slice(0, 4),
+  );
 
   protected x(index: number): number {
-    return (index / (this.series.length - 1)) * this.chartWidth;
+    return (index / (this.series().length - 1)) * this.chartWidth;
   }
 
   protected y(value: number): number {
     return this.chartHeight - (value / this.maxValue()) * (this.chartHeight - 20);
   }
 
+  protected total(point: MonthPoint): number {
+    return total(point);
+  }
+
   private buildPath(pick: (point: MonthPoint) => number): string {
-    const line = this.series
+    const line = this.series()
       .map((point, index) => `${index === 0 ? 'M' : 'L'} ${this.x(index).toFixed(1)} ${this.y(pick(point)).toFixed(1)}`)
       .join(' ');
     return `${line} L ${this.chartWidth} ${this.chartHeight} L 0 ${this.chartHeight} Z`;
   }
+
+  /**
+   * Rapport du tableau de bord : les 12 mois du graphique, au format attendu
+   * par Excel au Maroc (point-virgule, virgule décimale, UTF-8 avec BOM).
+   */
+  protected exportReport(): void {
+    const amount = (value: number) => value.toFixed(2).replace('.', ',');
+    const rows = [
+      ['Mois', 'Commandes', 'CA HT total', 'Consommables & réactifs HT', 'Équipements & mobilier HT'],
+      ...this.series().map((point) => [
+        point.key,
+        String(point.orders),
+        amount(total(point)),
+        amount(point.consumables),
+        amount(point.equipment),
+      ]),
+      [],
+      ['Commandes actives', String(this.commerce.stats().activeOrders)],
+      ['Devis en attente', String(this.commerce.stats().pendingQuotes)],
+      ['Références en alerte de stock', String(this.stockAlerts().length)],
+    ];
+    const csv = rows.map((row) => row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `rapport-labeco-${monthKey(this.today)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+}
+
+function monthKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function total(point: MonthPoint): number {
+  return point.equipment + point.consumables;
+}
+
+/** Part HT des lignes d'équipement, d'après la division de chaque référence au catalogue. */
+function equipmentShare(order: Order, byRef: Map<string, Product>): number {
+  return order.lines
+    .filter((line) => EQUIPMENT_DIVISIONS.has(byRef.get(line.ref)?.categoryId ?? ''))
+    .reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
+}
+
+/** « 42 min », « 5 h », « 3 j ». */
+function formatDuration(ms: number): string {
+  const minutes = Math.round(ms / 60_000);
+  if (minutes < 60) {
+    return `${Math.max(minutes, 1)} min`;
+  }
+  const hours = Math.round(minutes / 60);
+  return hours < 48 ? `${hours} h` : `${Math.round(hours / 24)} j`;
 }

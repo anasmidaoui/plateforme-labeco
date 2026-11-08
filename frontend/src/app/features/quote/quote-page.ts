@@ -36,21 +36,15 @@ export class QuotePage {
     { value: 'Industrie pharmaceutique / agro', hint: 'Contrôle qualité physico-chimique & GMP' },
   ];
 
-  protected readonly depots = [
-    'Dépôt régional Casablanca (livraison sous 24h)',
-    'Dépôt Rabat & zone universitaire',
-    'Hub Nord / Tanger Med & Free Zone',
-    'Dépôt Fès-Meknès',
-    'Dépôt Sud Marrakech-Safi',
-    'Dépôt Agadir & Souss-Massa',
-  ];
+  /** Un envoi à la fois : un double clic ferait deux demandes. */
+  protected readonly sending = signal(false);
+  protected readonly sendError = signal<string | null>(null);
 
   protected readonly form = this.fb.nonNullable.group({
     laboratoryType: [this.structures[0].value, Validators.required],
     company: ['', [Validators.required, Validators.minLength(2)]],
     ice: ['', [Validators.required, Validators.pattern(/^\d{15}$/)]],
     deliveryCity: ['', Validators.required],
-    depot: [this.depots[0], Validators.required],
     contactName: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
     phone: ['', [Validators.required, Validators.pattern(/^[+0-9 ]{9,20}$/)]],
@@ -132,11 +126,13 @@ export class QuotePage {
   }
 
   protected submit(): void {
-    if (this.form.invalid) {
+    if (this.form.invalid || this.sending()) {
       this.form.markAllAsTouched();
       return;
     }
     const value = this.form.getRawValue();
+    this.sending.set(true);
+    this.sendError.set(null);
     this.commerce
       .submitQuoteRequest({
         company: value.company,
@@ -145,7 +141,7 @@ export class QuotePage {
         email: value.email,
         phone: value.phone,
         laboratoryType: value.laboratoryType,
-        deliveryCity: `${value.deliveryCity} — ${value.depot}`,
+        deliveryCity: value.deliveryCity,
         deadline: value.deadline,
         budget: value.budget,
         comment: value.comment,
@@ -156,9 +152,17 @@ export class QuotePage {
           quantity: Number(control.get('quantity')?.value ?? 1),
         })),
       })
-      .subscribe((quote) => {
-        this.submitted.set(quote);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      .subscribe({
+        next: (quote) => {
+          this.sending.set(false);
+          this.submitted.set(quote);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        // Le formulaire reste rempli : rien n'est perdu, l'envoi peut être relancé.
+        error: (error: Error) => {
+          this.sending.set(false);
+          this.sendError.set(error.message);
+        },
       });
   }
 

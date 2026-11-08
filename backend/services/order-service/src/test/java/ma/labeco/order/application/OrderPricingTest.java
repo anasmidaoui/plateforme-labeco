@@ -20,6 +20,7 @@ import ma.labeco.order.api.dto.OrderDtos.CreateOrderLine;
 import ma.labeco.order.api.dto.OrderDtos.Order;
 import ma.labeco.order.application.port.CatalogPort.PricedVariant;
 import ma.labeco.order.application.port.CatalogPort;
+import ma.labeco.order.application.port.InventoryPort;
 import ma.labeco.order.domain.LinePricing.Tier;
 import ma.labeco.order.infrastructure.OrderRepository.NewOrder;
 import ma.labeco.order.infrastructure.OrderRepository;
@@ -31,7 +32,7 @@ import org.mockito.ArgumentCaptor;
 class OrderPricingTest {
 
     private static final Caller CLIENT = new Caller(false, 1L);
-    private static final PricedVariant GLOVES = new PricedVariant("112-4193", "Gants en nitrile",
+    private static final PricedVariant GLOVES = new PricedVariant("112-4193", "4193", "Gants en nitrile",
             new BigDecimal("100.00"),
             List.of(new Tier(1, new BigDecimal("100.00")), new Tier(10, new BigDecimal("95.00"))));
 
@@ -43,7 +44,7 @@ class OrderPricingTest {
     void setUp() {
         orders = mock(OrderRepository.class);
         catalog = mock(CatalogPort.class);
-        service = new OrderService(orders, catalog);
+        service = new OrderService(orders, catalog, mock(InventoryPort.class));
         when(orders.nextReference(anyInt())).thenReturn("CMD-2026-0600");
         when(orders.insert(any())).thenReturn(99L);
         when(orders.findById(99L)).thenReturn(Optional.of(new Order("99", "CMD-2026-0600", "2026-10-06", "Test",
@@ -103,7 +104,7 @@ class OrderPricingTest {
     @Test
     void refuseQuandLeTarifNAPasPuEtreVerifie() {
         when(catalog.pricedVariants(anyList()))
-                .thenReturn(List.of(new PricedVariant("112-4193", "Gants en nitrile", null, List.of())));
+                .thenReturn(List.of(new PricedVariant("112-4193", "4193", "Gants en nitrile", null, List.of())));
 
         assertThat(codeOf(() -> service.place(order("112-4193", 1, "100.00"), CLIENT))).isEqualTo("PRICE_UNAVAILABLE");
         verify(orders, never()).insert(any());

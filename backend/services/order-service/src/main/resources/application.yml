@@ -31,6 +31,8 @@ labeco:
   services:
     # Prix de reference des lignes d'une commande (POST /api/catalog/variants/prices).
     catalog-url: ${CATALOG_URL:http://localhost:8082}
+    # Stock reserve a la commande, retire a l'expedition, rendu a l'annulation.
+    inventory-url: ${INVENTORY_URL:http://localhost:8084}
   jwt:
     # Le meme secret qu'identity-service, qui signe les jetons : un secret
     # different et plus aucune commande n'est accessible.

@@ -1,1 +1,15 @@
+ma\labeco\quote\api\dto\QuoteDtos$QuoteRequest.class
+ma\labeco\quote\infrastructure\QuoteRepository$NewQuote.class
+ma\labeco\quote\api\dto\QuoteDtos$QuoteLineView.class
+ma\labeco\quote\api\dto\QuoteDtos.class
+ma\labeco\quote\infrastructure\QuoteRepository.class
+ma\labeco\quote\api\dto\QuoteDtos$QuoteView.class
+ma\labeco\quote\config\SecurityConfig.class
+ma\labeco\quote\infrastructure\QuoteRepository$Pricing.class
+ma\labeco\quote\api\dto\QuoteDtos$QuoteLineRequest.class
+ma\labeco\quote\infrastructure\QuoteRepository$Row.class
+ma\labeco\quote\api\ApiErrorHandler.class
 ma\labeco\quote\QuoteServiceApplication.class
+ma\labeco\quote\api\QuoteController.class
+ma\labeco\quote\api\dto\QuoteDtos$QuoteUpdate.class
+ma\labeco\quote\application\QuoteService.class

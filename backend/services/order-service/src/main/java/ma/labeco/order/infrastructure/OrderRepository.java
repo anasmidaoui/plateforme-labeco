@@ -174,8 +174,34 @@ public class OrderRepository {
                            String billingCity, OrderTotals totals, List<NewLine> lines) {
     }
 
-    public record NewLine(String ref, String name, int quantity, BigDecimal unitPriceHt,
+    /** @param variantId variante chez catalog-service : le stock est tenu par variante */
+    public record NewLine(Long variantId, String ref, String name, int quantity, BigDecimal unitPriceHt,
                           BigDecimal taxRate) {
+    }
+
+    /**
+     * Ligne vue par le stock.
+     *
+     * @param variantId null pour une commande passee avant que la variante ne
+     *     soit enregistree : OrderService la retrouve alors par sa reference
+     */
+    public record StockedLine(String ref, String name, Long variantId, int quantity) {
+    }
+
+    public List<StockedLine> stockedLines(long orderId) {
+        return db.sql("""
+                        SELECT ref_snapshot, name_snapshot, variant_id, quantity
+                        FROM order_line
+                        WHERE order_id = :id
+                        ORDER BY position, id
+                        """)
+                .param("id", orderId)
+                .query((rs, n) -> new StockedLine(
+                        rs.getString("ref_snapshot"),
+                        rs.getString("name_snapshot"),
+                        rs.getObject("variant_id", Long.class),
+                        rs.getInt("quantity")))
+                .list();
     }
 
     public long insert(NewOrder o) {
@@ -217,11 +243,12 @@ public class OrderRepository {
         int position = 0;
         for (NewLine line : o.lines()) {
             db.sql("""
-                            INSERT INTO order_line (order_id, ref_snapshot, name_snapshot, quantity,
+                            INSERT INTO order_line (order_id, variant_id, ref_snapshot, name_snapshot, quantity,
                                 unit_price_ht, tax_rate, line_total_ht, position)
-                            VALUES (:orderId, :ref, :name, :qty, :price, :tax, :total, :position)
+                            VALUES (:orderId, :variant, :ref, :name, :qty, :price, :tax, :total, :position)
                             """)
                     .param("orderId", id)
+                    .param("variant", line.variantId())
                     .param("ref", line.ref())
                     .param("name", line.name())
                     .param("qty", line.quantity())

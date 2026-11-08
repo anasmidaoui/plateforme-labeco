@@ -21,6 +21,11 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
+labeco:
+  jwt:
+    # Le meme secret qu'identity-service, qui signe les jetons.
+    secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
+
 management:
   endpoints:
     web:

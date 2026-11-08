@@ -2,4 +2,5 @@ ma\labeco\common\security\DeploymentGuard.class
 ma\labeco\common\security\JwtProperties.class
 ma\labeco\common\security\Caller.class
 ma\labeco\common\security\JwtKeys.class
+ma\labeco\common\security\ServiceTokens.class
 ma\labeco\common\security\AdminRoutes.class

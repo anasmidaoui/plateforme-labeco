@@ -18,6 +18,11 @@
       <groupId>ma.labeco</groupId>
       <artifactId>common-core</artifactId>
     </dependency>
+    <!-- Jetons emis par identity-service : un client voit ses devis, l'administration les traite. -->
+    <dependency>
+      <groupId>ma.labeco</groupId>
+      <artifactId>common-security</artifactId>
+    </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>

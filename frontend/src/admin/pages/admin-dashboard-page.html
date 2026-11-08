@@ -9,13 +9,22 @@
     <div class="flex flex-wrap items-center gap-space-sm">
       <div class="flex items-center gap-space-xs px-3 py-2 bg-surface-container-lowest ring-1 ring-outline-variant rounded-lg">
         <span class="material-symbols-outlined text-[18px] text-primary">calendar_month</span>
-        <span class="font-label-md text-label-md text-on-surface">Ce mois (septembre 2026)</span>
+        <span class="font-label-md text-label-md text-on-surface">
+          {{ monthLabel }} : <strong>{{ revenueThisMonth() | dh: 'entier' }} DH HT</strong>
+        </span>
       </div>
-      <div class="flex items-center gap-space-xs px-3 py-2 bg-emerald-500/10 rounded-lg">
-        <span class="material-symbols-outlined text-[18px] text-emerald-700">compare_arrows</span>
-        <span class="font-label-md text-label-md text-emerald-700 font-semibold">+18.4% vs N-1</span>
-      </div>
-      <button type="button"
+      @if (growth(); as value) {
+        <div class="flex items-center gap-space-xs px-3 py-2 rounded-lg"
+             [class]="value >= 0 ? 'bg-emerald-500/10 text-emerald-700' : 'bg-red-500/10 text-red-700'">
+          <span class="material-symbols-outlined text-[18px]">{{ value >= 0 ? 'trending_up' : 'trending_down' }}</span>
+          <span class="font-label-md text-label-md font-semibold">{{ value > 0 ? '+' : '' }}{{ value }} % vs mois précédent</span>
+        </div>
+      } @else if (growth() === 0) {
+        <div class="flex items-center gap-space-xs px-3 py-2 rounded-lg bg-surface-container-low text-on-surface-variant">
+          <span class="font-label-md text-label-md">Stable vs mois précédent</span>
+        </div>
+      }
+      <button type="button" (click)="exportReport()" title="Les 12 mois du graphique et les indicateurs, lisibles par Excel"
               class="inline-flex items-center gap-space-xs px-4 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors">
         <span class="material-symbols-outlined text-[18px]">file_download</span>
         <span>Exporter le rapport</span>
@@ -36,9 +45,8 @@
         </div>
         <span class="material-symbols-outlined text-[22px] text-primary">payments</span>
       </div>
-      <div class="flex items-center gap-1 mt-space-sm font-body-sm text-body-sm text-emerald-700">
-        <span class="material-symbols-outlined text-[16px]">trending_up</span>
-        <span>+18.4% vs M-1 · objectif atteint à 85%</span>
+      <div class="mt-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        Ce mois : {{ revenueThisMonth() | dh: 'entier' }} DH · mois précédent : {{ revenueLastMonth() | dh: 'entier' }} DH
       </div>
     </article>
 
@@ -55,7 +63,7 @@
       </div>
       <div class="flex items-center gap-1 mt-space-sm font-body-sm text-body-sm text-on-surface-variant">
         <span class="material-symbols-outlined text-[16px] text-tertiary">ac_unit</span>
-        <span>Chaîne du froid ADR : {{ coldChainLots() }} références suivies</span>
+        <span>Chaîne du froid : {{ coldChainLots() }} référence(s) au catalogue</span>
       </div>
     </article>
 
@@ -72,8 +80,17 @@
       </div>
       <div class="flex items-center gap-1 mt-space-sm font-body-sm text-body-sm text-on-surface-variant">
         <span class="material-symbols-outlined text-[16px]">schedule</span>
-        <span>Délai moyen d'émission : 42 min</span>
+        @if (averageIssueDelay(); as delay) {
+          <span>Délai moyen d'émission : {{ delay }}</span>
+        } @else {
+          <span>Aucun devis envoyé pour l'instant</span>
+        }
       </div>
+      @if (commerce.stats().quotesToPrice > 0) {
+        <a routerLink="/devis" class="mt-1 inline-block font-label-md text-label-md text-primary hover:underline">
+          {{ commerce.stats().quotesToPrice }} demande(s) à chiffrer
+        </a>
+      }
     </article>
 
     <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
@@ -82,53 +99,71 @@
           <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Alertes stocks critiques</div>
           <div class="flex items-baseline gap-1 mt-space-xs">
             <span class="font-headline-lg text-headline-lg text-on-surface font-bold">{{ stockAlerts().length }}</span>
-            <span class="font-label-md text-label-md text-on-surface-variant">articles</span>
+            <span class="font-label-md text-label-md text-on-surface-variant">références</span>
           </div>
         </div>
         <span class="material-symbols-outlined text-[22px] text-amber-600">warning</span>
       </div>
-      <div class="flex items-center gap-1 mt-space-sm font-body-sm text-body-sm text-on-surface-variant">
-        <span class="text-amber-700 font-semibold">Sous seuil</span>
+      <div class="flex flex-wrap items-center gap-x-1 mt-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <span class="text-red-700 font-semibold">{{ stockBreakdown().outOfStock }} en rupture</span>
         <span class="text-outline">•</span>
-        <span>Réapprovisionnement usine à planifier</span>
+        <span class="text-amber-700">{{ stockBreakdown().low }} stock limité</span>
+        <span class="text-outline">•</span>
+        <span>{{ stockBreakdown().onOrder }} sur commande</span>
       </div>
     </article>
   </section>
 
   <!-- Graphique + alertes -->
   <section class="grid grid-cols-1 xl:grid-cols-3 gap-space-md">
-    <div class="xl:col-span-2 bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+    <div id="statistiques" class="xl:col-span-2 bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md scroll-mt-20">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
         <div>
           <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Évolution du CA et mix produits (12 mois)</h2>
-          <p class="font-body-sm text-body-sm text-on-surface-variant">Réactifs de laboratoire vs équipements lourds &amp; consommables</p>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Commandes non annulées, par mois de commande@if (!chartEmpty()) { · mois le plus fort : {{ peak() | dh: 'entier' }} DH HT }
+          </p>
         </div>
         <div class="flex items-center gap-space-md font-body-sm text-body-sm">
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-primary"></span> Réactifs</span>
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-tertiary-container"></span> Instruments</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-primary"></span> Consommables &amp; réactifs</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-tertiary-container"></span> Équipements &amp; mobilier</span>
         </div>
       </div>
 
-      <svg viewBox="0 0 720 240" class="w-full h-56" role="img" aria-label="Évolution du chiffre d'affaires sur douze mois">
-        <defs>
-          <linearGradient id="gradTotal" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#007786" stop-opacity="0.45"></stop>
-            <stop offset="100%" stop-color="#007786" stop-opacity="0.05"></stop>
-          </linearGradient>
-          <linearGradient id="gradReagents" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#005596" stop-opacity="0.65"></stop>
-            <stop offset="100%" stop-color="#005596" stop-opacity="0.08"></stop>
-          </linearGradient>
-        </defs>
-        @for (line of [0, 55, 110, 165, 220]; track line) {
-          <line [attr.x1]="0" [attr.y1]="line" [attr.x2]="720" [attr.y2]="line" stroke="#dde9ff" stroke-width="1"></line>
+      <div class="relative">
+        <svg viewBox="0 0 720 240" class="w-full h-56" role="img" aria-label="Évolution du chiffre d'affaires sur douze mois">
+          <defs>
+            <linearGradient id="gradTotal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#007786" stop-opacity="0.45"></stop>
+              <stop offset="100%" stop-color="#007786" stop-opacity="0.05"></stop>
+            </linearGradient>
+            <linearGradient id="gradConsumables" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#005596" stop-opacity="0.65"></stop>
+              <stop offset="100%" stop-color="#005596" stop-opacity="0.08"></stop>
+            </linearGradient>
+          </defs>
+          @for (line of [0, 55, 110, 165, 220]; track line) {
+            <line [attr.x1]="0" [attr.y1]="line" [attr.x2]="720" [attr.y2]="line" stroke="#dde9ff" stroke-width="1"></line>
+          }
+          @if (!chartEmpty()) {
+            <path [attr.d]="totalPath()" fill="url(#gradTotal)" stroke="#007786" stroke-width="2"></path>
+            <path [attr.d]="consumablesPath()" fill="url(#gradConsumables)" stroke="#005596" stroke-width="2"></path>
+            @for (point of series(); track point.key; let i = $index) {
+              <circle [attr.cx]="x(i)" [attr.cy]="y(total(point))" r="3" fill="#007786">
+                <title>{{ point.label }} : {{ total(point) | dh: 'entier' }} DH HT · {{ point.orders }} commande(s)</title>
+              </circle>
+            }
+          }
+          @for (point of series(); track point.key; let i = $index) {
+            <text [attr.x]="x(i)" y="238" text-anchor="middle" font-size="11" fill="#717782" font-family="Inter, IBM Plex Sans, sans-serif">{{ point.label }}</text>
+          }
+        </svg>
+        @if (chartEmpty()) {
+          <p class="absolute inset-0 flex items-center justify-center font-body-sm text-body-sm text-on-surface-variant">
+            Aucune commande sur les 12 derniers mois.
+          </p>
         }
-        <path [attr.d]="totalPath()" fill="url(#gradTotal)" stroke="#007786" stroke-width="2"></path>
-        <path [attr.d]="reagentPath()" fill="url(#gradReagents)" stroke="#005596" stroke-width="2"></path>
-        @for (point of series; track point.label; let i = $index) {
-          <text [attr.x]="x(i)" y="238" text-anchor="middle" font-size="11" fill="#717782" font-family="Inter, IBM Plex Sans, sans-serif">{{ point.label }}</text>
-        }
-      </svg>
+      </div>
     </div>
 
     <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col">
@@ -137,7 +172,7 @@
         <a routerLink="/catalogue" class="font-label-md text-label-md text-primary hover:underline">Gérer</a>
       </div>
       <div class="flex flex-col gap-space-sm">
-        @for (product of stockAlerts(); track product.id) {
+        @for (product of stockAlerts().slice(0, 6); track product.id) {
           <div class="flex items-center gap-space-sm">
             <img [src]="product.image" [alt]="product.imageAlt" class="w-9 h-9 object-contain bg-surface-container-low rounded shrink-0">
             <div class="min-w-0 flex-1">
@@ -154,12 +189,15 @@
         } @empty {
           <p class="font-body-sm text-body-sm text-on-surface-variant">Aucune alerte de stock.</p>
         }
+        @if (stockAlerts().length > 6) {
+          <p class="font-body-sm text-body-sm text-outline">… et {{ stockAlerts().length - 6 }} autre(s).</p>
+        }
       </div>
     </div>
   </section>
 
   <!-- Commandes & devis récents -->
-  <section class="grid grid-cols-1 xl:grid-cols-3 gap-space-md" id="devis">
+  <section class="grid grid-cols-1 xl:grid-cols-3 gap-space-md">
     <div class="xl:col-span-2 bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
       <div class="flex items-center justify-between mb-space-md">
         <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Dernières commandes</h2>
@@ -186,6 +224,10 @@
                 <td class="py-2.5"><span class="font-body-sm text-body-sm text-on-surface-variant">{{ orderLabels[order.status] }}</span></td>
                 <td class="py-2.5 font-code-md text-code-md text-right">{{ order.totalHt | dh: 'entier' }} DH</td>
               </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="py-space-md font-body-sm text-body-sm text-on-surface-variant">Aucune commande pour l'instant.</td>
+              </tr>
             }
           </tbody>
         </table>
@@ -193,21 +235,30 @@
     </div>
 
     <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
-      <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Devis à traiter</h2>
+      <div class="flex items-center justify-between mb-space-md">
+        <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Devis à traiter</h2>
+        <a routerLink="/devis" class="font-label-md text-label-md text-primary hover:underline">Tous les devis</a>
+      </div>
       <div class="flex flex-col gap-space-sm">
-        @for (quote of recentQuotes(); track quote.id) {
-          <div class="p-space-sm bg-surface-container-low rounded-lg">
+        @for (quote of quotesToHandle(); track quote.id) {
+          <a routerLink="/devis" [queryParams]="{ q: quote.reference }" class="block p-space-sm bg-surface-container-low rounded-lg hover:bg-surface-container transition-colors">
             <div class="flex items-center justify-between gap-space-sm">
               <span class="font-code-md text-code-md text-on-surface">{{ quote.reference }}</span>
               <span class="font-label-md text-label-md text-outline">{{ quoteLabels[quote.status] }}</span>
             </div>
             <div class="font-body-sm text-body-sm text-on-surface-variant truncate">{{ quote.customerCompany }}</div>
-            <div class="font-code-sm text-code-sm text-primary mt-1">{{ quote.totalHt | dh: 'entier' }} DH HT · remise {{ quote.negotiatedDiscount }}%</div>
-          </div>
+            <div class="font-code-sm text-code-sm text-primary mt-1">
+              @if (quote.totalHt > 0) {
+                {{ quote.totalHt | dh: 'entier' }} DH HT@if (quote.negotiatedDiscount > 0) { · remise {{ quote.negotiatedDiscount }} % }
+              } @else {
+                À chiffrer · demandé le {{ quote.date }}
+              }
+            </div>
+          </a>
+        } @empty {
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Aucun devis en attente.</p>
         }
       </div>
     </div>
   </section>
-
-  <div id="statistiques" class="sr-only">Section statistiques</div>
 </div>

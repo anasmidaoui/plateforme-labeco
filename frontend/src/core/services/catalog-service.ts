@@ -192,6 +192,31 @@ export class CatalogService {
     this.ensureDetail(slug);
   }
 
+  /**
+   * Redemande la fiche de ces références : leur stock vient de bouger
+   * (commande passée, expédiée ou annulée). La pastille et la quantité
+   * disponible suivent sans recharger la page.
+   */
+  refreshStock(refs: readonly string[]): void {
+    for (const ref of new Set(refs)) {
+      const slug = this.productByRef(ref)?.slug;
+      if (!slug) {
+        continue;
+      }
+      this.api.getProduct(slug).subscribe({
+        next: (detail) => {
+          if (detail) {
+            this.productsSignal.update((products) =>
+              products.map((product) => (product.slug === slug ? { ...product, ...detail } : product)),
+            );
+          }
+        },
+        // Échec sans conséquence : la pastille sera à jour au prochain chargement.
+        error: () => undefined,
+      });
+    }
+  }
+
   productByRef(ref: string): Product | undefined {
     return this.productsSignal().find((product) => product.ref === ref);
   }

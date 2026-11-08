@@ -17,6 +17,9 @@ import ma.labeco.order.api.dto.OrderDtos.CreateOrderLine;
 import ma.labeco.order.api.dto.OrderDtos.Order;
 import ma.labeco.order.application.port.CatalogPort.PricedVariant;
 import ma.labeco.order.application.port.CatalogPort;
+import ma.labeco.order.application.port.InventoryPort.ShortStock;
+import ma.labeco.order.application.port.InventoryPort.StockLine;
+import ma.labeco.order.application.port.InventoryPort;
 import ma.labeco.order.domain.LinePricing;
 import ma.labeco.order.domain.OrderStatus;
 import ma.labeco.order.domain.OrderTotals;
@@ -24,13 +27,20 @@ import ma.labeco.order.domain.OrderTotalsCalculator.OrderLineInput;
 import ma.labeco.order.domain.OrderTotalsCalculator;
 import ma.labeco.order.infrastructure.OrderRepository.NewLine;
 import ma.labeco.order.infrastructure.OrderRepository.NewOrder;
+import ma.labeco.order.infrastructure.OrderRepository.StockedLine;
 import ma.labeco.order.infrastructure.OrderRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** Cas d'usage des commandes : passage en ligne et suivi par l'administration. */
 @Service
 public class OrderService {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
     private static final BigDecimal VAT_RATE = new BigDecimal("0.20");
     private static final List<String> PAYMENT_METHODS =
@@ -38,11 +48,13 @@ public class OrderService {
 
     private final OrderRepository orders;
     private final CatalogPort catalog;
+    private final InventoryPort inventory;
     private final OrderTotalsCalculator calculator = OrderTotalsCalculator.moroccanDefault();
 
-    public OrderService(OrderRepository orders, CatalogPort catalog) {
+    public OrderService(OrderRepository orders, CatalogPort catalog, InventoryPort inventory) {
         this.orders = orders;
         this.catalog = catalog;
+        this.inventory = inventory;
     }
 
     /** L'administration voit tout ; un client, les commandes de son laboratoire. */
@@ -107,14 +119,64 @@ public class OrderService {
                 request.billingCity(),
                 totals,
                 lines.stream()
-                        .map(line -> new NewLine(line.ref(), line.name(), line.quantity(),
+                        .map(line -> new NewLine(line.variantId(), line.ref(), line.name(), line.quantity(),
                                 Money.mad(line.unitPrice()).amount(), VAT_RATE))
                         .toList()));
+        reserveStock(id, lines);
         return fetch(id);
     }
 
+    /**
+     * Reserve le stock de la commande, tout ou rien. Si la commande n'est
+     * finalement pas enregistree (stock refuse, base indisponible…), ce qui a
+     * ete reserve est rendu.
+     */
+    private void reserveStock(long orderId, List<PricedLine> lines) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status == STATUS_ROLLED_BACK) {
+                        releaseQuietly(orderId);
+                    }
+                }
+            });
+        }
+        try {
+            inventory.reserve(orderId, lines.stream()
+                    .map(line -> new StockLine(line.variantId(), line.quantity()))
+                    .toList());
+        } catch (ShortStock e) {
+            throw new BusinessException("OUT_OF_STOCK",
+                    "Stock insuffisant pour « %s » : %s, vous en demandez %d. Ajustez la quantité dans votre panier."
+                            .formatted(nameOf(e.variantId(), lines), availableText(e.available()), e.requested()));
+        }
+    }
+
+    private void releaseQuietly(long orderId) {
+        try {
+            inventory.release(orderId);
+        } catch (RuntimeException e) {
+            log.warn("Commande {} non enregistree : son stock reserve n'a pas pu etre rendu ({})",
+                    orderId, e.getMessage());
+        }
+    }
+
+    private static String nameOf(long variantId, List<PricedLine> lines) {
+        return lines.stream()
+                .filter(line -> line.variantId() == variantId)
+                .map(PricedLine::name)
+                .findFirst()
+                .orElse("un article");
+    }
+
+    private static String availableText(int available) {
+        return available == 0 ? "plus aucun en stock" : available + " disponible(s)";
+    }
+
     /** Une ligne au prix verifie : base pour la remise de volume, unitaire apres palier. */
-    private record PricedLine(String ref, String name, int quantity, BigDecimal basePrice, BigDecimal unitPrice) {
+    private record PricedLine(long variantId, String ref, String name, int quantity, BigDecimal basePrice,
+                              BigDecimal unitPrice) {
     }
 
     /**
@@ -148,7 +210,8 @@ public class OrderService {
                         "Le prix de « %s » est de %s DH HT, et non %s : rechargez la page pour mettre votre panier à jour."
                                 .formatted(variant.name(), dirhams(unit), dirhams(line.unitPrice())));
             }
-            lines.add(new PricedLine(line.ref(), variant.name(), line.quantity(), variant.price(), unit));
+            lines.add(new PricedLine(Long.parseLong(variant.variantId()), line.ref(), variant.name(),
+                    line.quantity(), variant.price(), unit));
         }
         return lines;
     }
@@ -177,7 +240,65 @@ public class OrderService {
             throw new BusinessException("CONCURRENT_UPDATE",
                     "La commande a été modifiée entre-temps, la liste a été rechargée.");
         }
+        // Apres le changement de statut : s'il echoue, le stock n'est pas touche.
+        // Si le stock refuse, l'exception annule le changement de statut.
+        if (target == OrderStatus.EXPEDIEE) {
+            shipStock(id);
+        } else if (target == OrderStatus.ANNULEE) {
+            // Apres expedition, il n'y a plus rien de reserve : le stock parti ne revient
+            // pas tout seul, l'administration le ressaisit si la marchandise est retournee.
+            inventory.release(id);
+        }
         return fetch(id);
+    }
+
+    /** La marchandise quitte le depot : retiree du stock physique. */
+    private void shipStock(long id) {
+        List<StockedLine> lines = withVariants(orders.stockedLines(id));
+        List<StockLine> stock = lines.stream()
+                .filter(line -> line.variantId() != null)
+                .map(line -> new StockLine(line.variantId(), line.quantity()))
+                .toList();
+        if (stock.isEmpty()) {
+            return;
+        }
+        try {
+            inventory.ship(id, stock);
+        } catch (ShortStock e) {
+            String name = lines.stream()
+                    .filter(line -> line.variantId() != null && line.variantId() == e.variantId())
+                    .map(StockedLine::name)
+                    .findFirst()
+                    .orElse("un article");
+            throw new BusinessException("STOCK_TOO_LOW",
+                    ("Impossible d'expédier : il manque %d « %s » en stock (%s). "
+                            + "Mettez le stock à jour dans Produits & Stocks, puis réessayez.")
+                            .formatted(e.requested() - e.available(), name, availableText(e.available())));
+        }
+    }
+
+    /**
+     * Commandes passees avant l'enregistrement de la variante sur chaque ligne :
+     * elle est retrouvee par la reference. Une reference retiree du catalogue
+     * depuis n'a plus de stock a retirer.
+     */
+    private List<StockedLine> withVariants(List<StockedLine> lines) {
+        List<String> unknown = lines.stream()
+                .filter(line -> line.variantId() == null)
+                .map(StockedLine::ref)
+                .distinct()
+                .toList();
+        if (unknown.isEmpty()) {
+            return lines;
+        }
+        Map<String, Long> byRef = catalog.pricedVariants(unknown).stream()
+                .filter(variant -> variant.variantId() != null)
+                .collect(Collectors.toMap(PricedVariant::ref, variant -> Long.parseLong(variant.variantId()),
+                        (first, second) -> first));
+        return lines.stream()
+                .map(line -> line.variantId() != null ? line
+                        : new StockedLine(line.ref(), line.name(), byRef.get(line.ref()), line.quantity()))
+                .toList();
     }
 
     private static BusinessException notFound(long id) {
