@@ -2,15 +2,18 @@ package ma.labeco.identity.api;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
@@ -70,7 +73,33 @@ class ClientAdminSecurityTest {
     private static ClientView salma(boolean active) {
         return new ClientView(SALMA.toString(), "client@labeco.ma", "Salma", "El Amrani", null, null,
                 "proprietaire", "Laboratoire Al Madina Analyses", "001842697000054", "Casablanca", "active",
-                1, active, "2026-01-05 09:30", null);
+                new BigDecimal("250000.00"), 30, 1, active, "2026-01-05 09:30", null);
+    }
+
+    @Test
+    void lAdministrationValideLeLaboratoireAvecSonEncours() throws Exception {
+        when(clients.validateOrganization(SALMA, new BigDecimal("50000"), 30)).thenReturn(salma(true));
+        mvc.perform(post(BASE + "/" + SALMA + "/organization/validation").header("Authorization", token("admin"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"creditLimit\":50000,\"paymentTermsDays\":30}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.organizationStatus").value("active"));
+    }
+
+    @Test
+    void unClientNeValidePasSonPropreLaboratoire() throws Exception {
+        mvc.perform(post(BASE + "/" + SALMA + "/organization/validation").header("Authorization", token("client"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"creditLimit\":50000,\"paymentTermsDays\":30}"))
+                .andExpect(status().isForbidden());
+        verify(clients, never()).validateOrganization(any(), any(), anyInt());
+    }
+
+    @Test
+    void unEncoursNegatifEstRefuseAvecUnMessageLisible() throws Exception {
+        mvc.perform(post(BASE + "/" + SALMA + "/organization/validation").header("Authorization", token("admin"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"creditLimit\":-1,\"paymentTermsDays\":30}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("L'encours autorisé ne peut pas être négatif."));
+        verify(clients, never()).validateOrganization(any(), any(), anyInt());
     }
 
     @Test

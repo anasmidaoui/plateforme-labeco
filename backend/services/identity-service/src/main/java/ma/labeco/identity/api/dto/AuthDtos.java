@@ -89,7 +89,11 @@ public final class AuthDtos {
             String phone,
             BigDecimal creditLimit,
             BigDecimal creditUsed,
-            String accountManager) {
+            String accountManager,
+            /** Statut du laboratoire (en-validation, active…) ; vide pour l'administration. */
+            String organizationStatus,
+            /** Delai de paiement accorde au laboratoire, en jours. */
+            int paymentTermsDays) {
     }
 
     /** Forme du type AuthSession du front ; expiresAt en millisecondes, comme Date.now(). */

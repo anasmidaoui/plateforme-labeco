@@ -3,7 +3,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { SitesApi } from '../../../core/api/sites-api';
 import { Order, PAYMENT_LABELS, PaymentMethod } from '../../../core/models/commerce';
+import { DeliverySite } from '../../../core/models/delivery-site';
 import { AuthService } from '../../../core/services/auth-service';
 import { CartService } from '../../../core/services/cart-service';
 import { CommerceService } from '../../../core/services/commerce-service';
@@ -19,6 +21,11 @@ export class CheckoutPage {
   private readonly commerce = inject(CommerceService);
   protected readonly cart = inject(CartService);
   protected readonly auth = inject(AuthService);
+  private readonly sitesApi = inject(SitesApi);
+
+  /** Sites enregistrés du laboratoire, proposés au-dessus du formulaire d'adresse. */
+  protected readonly sites = signal<DeliverySite[]>([]);
+  protected readonly selectedSite = signal<string | null>(null);
 
   protected readonly step = signal(1);
   protected readonly placedOrder = signal<Order | null>(null);
@@ -75,6 +82,34 @@ export class CheckoutPage {
           deliveryPhone: user.phone,
         });
       }
+    });
+
+    // Le site principal pré-remplit l'adresse ; les autres sont à un clic.
+    if (this.auth.isAuthenticated()) {
+      this.sitesApi.list().subscribe({
+        next: (sites) => {
+          this.sites.set(sites);
+          const main = sites.find((site) => site.main);
+          if (main && !this.form.controls.deliveryAddress.value) {
+            this.useSite(main);
+          }
+        },
+        // Sans la liste, la saisie libre reste possible.
+        error: () => this.sites.set([]),
+      });
+    }
+  }
+
+  /** Recopie un site enregistré dans le formulaire, qui reste modifiable. */
+  protected useSite(site: DeliverySite): void {
+    const user = this.auth.user();
+    this.selectedSite.set(site.id);
+    this.form.patchValue({
+      deliveryAddress: site.address,
+      deliveryCity: site.city,
+      deliveryPostalCode: site.postalCode ?? '',
+      ...(site.contactName && user ? { deliveryContact: `${user.company} — ${site.contactName}` } : {}),
+      ...(site.phone ? { deliveryPhone: site.phone } : {}),
     });
   }
 

@@ -73,10 +73,13 @@
 
         <div class="h-6 w-px bg-surface-container-high hidden sm:block"></div>
 
-        <a routerLink="/compte" fragment="favoris" aria-label="Favoris"
+        <a routerLink="/compte" [queryParams]="{ section: 'favoris' }"
+           [attr.aria-label]="'Mes favoris (' + favorites.count() + ')'" title="Mes favoris"
            class="relative p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-lg transition-colors hidden sm:block">
-          <span class="material-symbols-outlined text-[22px]">bookmark</span>
-          <span class="absolute top-1 right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold bg-secondary text-on-secondary rounded-full">3</span>
+          <span class="material-symbols-outlined text-[22px]" [class.icon-filled]="favorites.count() > 0">bookmark</span>
+          @if (favorites.count() > 0) {
+            <span class="absolute top-1 right-1 flex items-center justify-center min-w-4 h-4 px-0.5 text-[10px] font-bold bg-secondary text-on-secondary rounded-full">{{ favorites.count() }}</span>
+          }
         </a>
 
         <a routerLink="/panier"
@@ -159,6 +162,8 @@
         @if (auth.isAuthenticated()) {
           <a routerLink="/compte" (click)="closeMobileMenu()"
              class="py-2 font-label-lg text-label-lg text-on-surface">Mon espace B2B</a>
+          <a routerLink="/compte" [queryParams]="{ section: 'favoris' }" (click)="closeMobileMenu()"
+             class="py-2 font-label-lg text-label-lg text-on-surface">Mes favoris ({{ favorites.count() }})</a>
           <button type="button" (click)="logout(); closeMobileMenu()" class="py-2 text-left font-label-lg text-label-lg text-error">Se déconnecter</button>
         } @else {
           <a routerLink="/connexion" (click)="closeMobileMenu()" class="py-2 font-label-lg text-label-lg text-primary">Connexion / Inscription</a>

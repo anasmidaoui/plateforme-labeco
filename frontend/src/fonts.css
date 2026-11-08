@@ -170,3 +170,8 @@
   -webkit-font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
 }
+
+/* Icône pleine (favori ajouté…) : axe FILL de la police variable. */
+.material-symbols-outlined.icon-filled {
+  font-variation-settings: 'FILL' 1;
+}

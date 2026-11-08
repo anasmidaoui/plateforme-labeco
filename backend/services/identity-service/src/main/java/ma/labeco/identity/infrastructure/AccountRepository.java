@@ -45,7 +45,9 @@ public class AccountRepository {
             String laboratoryType,
             String city,
             BigDecimal creditLimit,
-            String accountManager) {
+            String accountManager,
+            String organizationStatus,
+            Integer paymentTermsDays) {
     }
 
     public record NewOrganization(String name, String slug, String ice, String laboratoryType) {
@@ -63,6 +65,7 @@ public class AccountRepository {
                    u.first_name, u.last_name, u.phone, u.job_title, u.role::text AS role,
                    u.organization_id, u.is_active, u.failed_attempts, u.locked_until,
                    o.name AS company, o.ice, o.laboratory_type, o.credit_limit,
+                   o.status::text AS organization_status, o.payment_terms_days,
                    s.city,
                    NULLIF(trim(concat_ws(' ', m.first_name, m.last_name)), '') AS account_manager
             FROM app_user u
@@ -249,6 +252,8 @@ public class AccountRepository {
                 rs.getString("laboratory_type"),
                 rs.getString("city"),
                 rs.getBigDecimal("credit_limit"),
-                rs.getString("account_manager"));
+                rs.getString("account_manager"),
+                rs.getString("organization_status"),
+                rs.getObject("payment_terms_days", Integer.class));
     }
 }

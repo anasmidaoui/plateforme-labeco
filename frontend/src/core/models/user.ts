@@ -25,6 +25,10 @@ export interface User {
   creditLimit: number;
   creditUsed: number;
   accountManager: string;
+  /** Statut du laboratoire : « en-validation » tant que LabEco ne l'a pas validé. */
+  organizationStatus?: 'en-validation' | 'active' | 'suspendue' | 'fermee' | '';
+  /** Délai de paiement accordé au laboratoire, en jours ; 0 = paiement à la commande. */
+  paymentTermsDays?: number;
 }
 
 export interface Credentials {

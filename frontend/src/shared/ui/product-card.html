@@ -53,6 +53,13 @@
          class="p-2.5 bg-surface-container-low hover:bg-surface-container text-primary rounded transition-colors">
         <span class="material-symbols-outlined text-[18px]">request_quote</span>
       </a>
+      <button type="button" (click)="favorites.toggle(product())"
+              [attr.aria-pressed]="favorites.has(product().id)"
+              [attr.aria-label]="favorites.has(product().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+              [title]="favorites.has(product().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+              class="p-2.5 bg-surface-container-low hover:bg-surface-container text-primary rounded transition-colors">
+        <span class="material-symbols-outlined text-[18px]" [class.icon-filled]="favorites.has(product().id)">bookmark</span>
+      </button>
     </div>
   </div>
 } @else {
@@ -97,6 +104,13 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
+          <button type="button" (click)="favorites.toggle(product())"
+                  [attr.aria-pressed]="favorites.has(product().id)"
+                  [attr.aria-label]="favorites.has(product().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                  [title]="favorites.has(product().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                  class="p-2.5 bg-surface-container-low hover:bg-surface-container text-primary rounded transition-colors">
+            <span class="material-symbols-outlined text-[18px]" [class.icon-filled]="favorites.has(product().id)">bookmark</span>
+          </button>
           <a [routerLink]="['/devis']" [queryParams]="{ ref: product().ref }"
              class="py-2.5 px-3 bg-surface-container-low hover:bg-surface-container text-primary rounded font-label-md text-label-md font-semibold flex items-center gap-1 transition-colors">
             <span class="material-symbols-outlined text-[18px]">request_quote</span>

@@ -20,11 +20,21 @@ export interface AdminClient {
   ice?: string;
   city?: string;
   organizationStatus: OrganizationStatus;
+  /** Encours autorisé au laboratoire, en DH HT ; 0 tant qu'il n'est pas validé. */
+  creditLimit: number;
+  /** Délai de paiement accordé, en jours. */
+  paymentTermsDays: number;
   /** Comptes du même laboratoire, celui-ci compris. */
   organizationMembers: number;
   active: boolean;
   createdAt: string;
   lastLoginAt?: string;
+}
+
+/** Conditions accordées au laboratoire à sa validation. */
+export interface OrganizationValidation {
+  creditLimit: number;
+  paymentTermsDays: number;
 }
 
 export interface ClientDeletion {
@@ -38,6 +48,8 @@ export interface ClientDeletion {
 export abstract class AdminClientsApi {
   abstract clients(): Observable<AdminClient[]>;
   abstract setActive(id: string, active: boolean): Observable<AdminClient>;
+  /** Le laboratoire du client passe « actif », avec son encours et son délai de paiement. */
+  abstract validateOrganization(id: string, validation: OrganizationValidation): Observable<AdminClient>;
   /** Définitif : le compte, et son laboratoire s'il n'en a plus aucun. */
   abstract delete(id: string): Observable<ClientDeletion>;
 }
@@ -60,6 +72,12 @@ export class HttpAdminClientsApi extends AdminClientsApi {
   setActive(id: string, active: boolean): Observable<AdminClient> {
     return this.http
       .patch<AdminClient>(`${this.base}/${encodeURIComponent(id)}/active`, { active })
+      .pipe(catchError(clientsError));
+  }
+
+  validateOrganization(id: string, validation: OrganizationValidation): Observable<AdminClient> {
+    return this.http
+      .post<AdminClient>(`${this.base}/${encodeURIComponent(id)}/organization/validation`, validation)
       .pipe(catchError(clientsError));
   }
 

@@ -190,6 +190,11 @@
                 <span>Commander</span>
               </button>
             </div>
+            <button type="button" (click)="favorites.toggle(item)" [attr.aria-pressed]="favorites.has(item.id)"
+                    class="py-2.5 px-3 bg-surface-container-low hover:bg-surface-container text-primary ring-1 ring-outline-variant rounded font-label-md text-label-md font-semibold flex items-center justify-center gap-1 transition-colors">
+              <span class="material-symbols-outlined text-[18px]" [class.icon-filled]="favorites.has(item.id)">bookmark</span>
+              <span>{{ favorites.has(item.id) ? 'Dans vos favoris' : 'Ajouter aux favoris' }}</span>
+            </button>
           </div>
 
           <!-- Prestations associées -->

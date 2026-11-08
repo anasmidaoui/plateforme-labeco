@@ -1,5 +1,6 @@
 package ma.labeco.identity.infrastructure;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -33,6 +34,7 @@ public class ClientRepository {
             SELECT u.public_id, u.email::text AS email, u.first_name, u.last_name, u.phone, u.job_title,
                    u.org_role::text AS org_role, u.is_active, u.created_at, u.last_login_at,
                    o.name AS company, o.ice, o.status::text AS organization_status,
+                   o.credit_limit, o.payment_terms_days,
                    s.city,
                    (SELECT count(*) FROM app_user c WHERE c.organization_id = u.organization_id)
                        AS organization_members
@@ -50,6 +52,21 @@ public class ClientRepository {
     public Optional<ClientView> find(UUID publicId) {
         return db.sql(COLUMNS + " AND u.public_id = :id").param("id", publicId)
                 .query(ClientRepository::map).optional();
+    }
+
+    /** @return false si le compte n'existe pas ou n'est pas un client */
+    public boolean validateOrganization(UUID publicId, BigDecimal creditLimit, int paymentTermsDays) {
+        return db.sql("""
+                        UPDATE organization o
+                        SET status = 'active', credit_limit = :credit, payment_terms_days = :terms,
+                            updated_at = now()
+                        FROM app_user u
+                        WHERE u.public_id = :id AND u.role = 'client' AND o.id = u.organization_id
+                        """)
+                .param("credit", creditLimit)
+                .param("terms", paymentTermsDays)
+                .param("id", publicId)
+                .update() == 1;
     }
 
     /** @return l'id interne du compte, vide s'il n'existe pas ou n'est pas un client */
@@ -109,6 +126,8 @@ public class ClientRepository {
                 rs.getString("ice"),
                 rs.getString("city"),
                 rs.getString("organization_status"),
+                rs.getBigDecimal("credit_limit"),
+                rs.getInt("payment_terms_days"),
                 rs.getInt("organization_members"),
                 rs.getBoolean("is_active"),
                 shown(created),

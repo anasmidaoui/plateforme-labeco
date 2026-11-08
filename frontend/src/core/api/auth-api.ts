@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, catchError, map, of, throwError } from 'rxjs';
+import { EMPTY, Observable, catchError, of, throwError } from 'rxjs';
 
 import { DEMO_USERS } from '../data/operations';
 import { AuthSession, Credentials, RegistrationPayload, SPACE_ROLE, User } from '../models/user';
@@ -13,10 +13,10 @@ export abstract class AuthApi {
   /** Nouveau mot de passe, avec le jeton du lien reçu par e-mail. */
   abstract confirmPasswordReset(token: string, password: string): Observable<void>;
   /**
-   * Demande au serveur si le compte de la session existe encore et reste
-   * actif : supprimé ou désactivé, il répond 401.
+   * Profil à jour du compte de la session (encours, statut du laboratoire…).
+   * Supprimé ou désactivé, le compte n'existe plus pour le serveur : 401.
    */
-  abstract checkSession(): Observable<void>;
+  abstract checkSession(): Observable<User>;
 }
 
 /** Durée de vie de la session simulée : 8 heures, comme un JWT court. */
@@ -91,9 +91,9 @@ export class MockAuthApi extends AuthApi {
     return of(void 0);
   }
 
-  checkSession(): Observable<void> {
-    // Les comptes de démonstration ne sont jamais supprimés.
-    return of(void 0);
+  checkSession(): Observable<User> {
+    // Les comptes de démonstration ne changent jamais : rien à rafraîchir.
+    return EMPTY;
   }
 }
 
@@ -132,8 +132,8 @@ export class HttpAuthApi extends AuthApi {
   }
 
   /** L'erreur reste brute : l'intercepteur traite le 401, l'appelant ignore le reste. */
-  checkSession(): Observable<void> {
-    return this.http.get<unknown>(`${this.base}/me`).pipe(map(() => undefined));
+  checkSession(): Observable<User> {
+    return this.http.get<User>(`${this.base}/me`);
   }
 }
 

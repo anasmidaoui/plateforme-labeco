@@ -1,9 +1,6 @@
 <div class="p-gutter flex flex-col gap-space-lg">
   <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
     <div>
-      <div class="flex items-center gap-space-sm font-code-sm text-code-sm text-tertiary uppercase tracking-wider mb-1">
-        <span>Comptes Pro &amp; Clients</span>
-      </div>
       <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">Comptes clients</h1>
       <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
         Désactiver un compte l'empêche de se connecter, et se réactive à tout moment. Supprimer est définitif.
@@ -84,6 +81,9 @@
                 </div>
                 <div class="font-body-sm text-body-sm text-on-surface-variant">
                   {{ client.organizationMembers }} compte{{ client.organizationMembers > 1 ? 's' : '' }}
+                  @if (client.organizationStatus === 'active') {
+                    · encours {{ client.creditLimit | dh: 'entier' }} DH · paiement {{ client.paymentTermsDays }} j
+                  }
                 </div>
               </td>
               <td class="px-space-md py-3">
@@ -97,6 +97,14 @@
                     <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 font-label-md text-label-md">
                       {{ orgStatuses[client.organizationStatus] }}
                     </span>
+                  }
+                  @if (client.organizationStatus === 'en-validation') {
+                    <button type="button" (click)="askValidation(client)" [disabled]="busy() !== null"
+                            [attr.aria-expanded]="validating() === client.id"
+                            class="inline-flex items-center gap-1 px-2 py-1 rounded font-label-md text-label-md text-primary ring-1 ring-primary/40 hover:bg-primary/5 transition-colors disabled:opacity-60">
+                      <span class="material-symbols-outlined text-[16px]">verified</span>
+                      <span>Valider le laboratoire</span>
+                    </button>
                   }
                 </div>
               </td>
@@ -121,6 +129,52 @@
                 </div>
               </td>
             </tr>
+            @if (validating() === client.id) {
+              <tr class="bg-primary/5">
+                <td colspan="6" class="px-space-md pb-space-md">
+                  <form (submit)="$event.preventDefault(); confirmValidation(client)"
+                        class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md p-space-md rounded-lg bg-surface-container-lowest ring-1 ring-primary/40"
+                        [attr.aria-label]="'Valider le laboratoire ' + client.company">
+                    <div class="flex flex-col gap-space-sm min-w-0">
+                      <p class="font-body-sm text-body-sm text-on-surface">
+                        <span class="font-semibold">Valider le laboratoire « {{ client.company }} »</span> :
+                        il passe « actif » avec les conditions ci-dessous@if (client.organizationMembers > 1) {, pour ses {{ client.organizationMembers }} comptes}.
+                      </p>
+                      <div class="flex flex-wrap gap-space-md">
+                        <label class="flex flex-col gap-1">
+                          <span class="font-label-md text-label-md text-on-surface">Encours autorisé (DH HT)</span>
+                          <input type="number" name="creditLimit" min="0" step="1000" required
+                                 [ngModel]="creditLimit()" (ngModelChange)="creditLimit.set($event)"
+                                 class="h-10 w-48 px-3 bg-surface-container-low font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                        </label>
+                        <label class="flex flex-col gap-1">
+                          <span class="font-label-md text-label-md text-on-surface">Délai de paiement (jours)</span>
+                          <input type="number" name="paymentTermsDays" min="0" max="180" step="1" required
+                                 [ngModel]="paymentTermsDays()" (ngModelChange)="paymentTermsDays.set($event)"
+                                 class="h-10 w-32 px-3 bg-surface-container-low font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                        </label>
+                      </div>
+                      @if (validationInvalid()) {
+                        <p class="font-body-sm text-body-sm text-error" role="alert">
+                          Encours positif ou nul, et délai de paiement entre 0 et 180 jours.
+                        </p>
+                      }
+                    </div>
+                    <div class="flex items-center gap-space-sm shrink-0">
+                      <button type="button" (click)="validating.set(null)" [disabled]="busy() !== null"
+                              class="h-9 inline-flex items-center gap-1 px-3 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-60">
+                        <span>Annuler</span>
+                      </button>
+                      <button type="submit" [disabled]="busy() !== null || validationInvalid()"
+                              class="h-9 inline-flex items-center gap-1 px-4 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary-container transition-colors disabled:opacity-60">
+                        <span class="material-symbols-outlined text-[18px]">verified</span>
+                        <span>{{ busy() === client.id ? 'Validation…' : 'Valider le laboratoire' }}</span>
+                      </button>
+                    </div>
+                  </form>
+                </td>
+              </tr>
+            }
             @if (confirming() === client.id) {
               <tr class="bg-error-container/30">
                 <td colspan="6" class="px-space-md pb-space-md">

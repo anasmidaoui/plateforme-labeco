@@ -292,10 +292,13 @@ console.
 |---|---|
 | `POST /api/auth/register` | Inscription d'un laboratoire : organisation (en validation), adresse, propriétaire |
 | `POST /api/auth/login` | Connexion ; renvoie un JWT HS256 valable 8 h (`JWT_TTL`) |
-| `GET /api/auth/me` | Profil du porteur du jeton |
+| `GET /api/auth/me` | Profil du porteur du jeton (relu chaque minute par le front : un compte supprimé ou désactivé y perd sa session) |
+| `GET/POST /api/auth/me/sites`, `PUT/DELETE /api/auth/me/sites/{id}`, `PUT /api/auth/me/sites/{id}/main` | Sites de livraison du laboratoire connecté ; le site principal ne se supprime pas |
+| `GET /api/auth/me/favorites`, `PUT/DELETE /api/auth/me/favorites/{productId}` | Favoris du client connecté, par identifiant de carte produit |
 | `POST /api/auth/password-reset` | Envoie par e-mail un lien vers `/mot-de-passe/nouveau?jeton=…` |
 | `POST /api/auth/password-reset/confirm` | Nouveau mot de passe, avec le jeton du lien |
 | `GET /api/identity/admin/clients` | Console : comptes clients avec leur laboratoire (admin) |
+| `POST /api/identity/admin/clients/{id}/organization/validation` | Console : valide le laboratoire du client, avec son encours et son délai de paiement (admin) |
 | `PATCH /api/identity/admin/clients/{id}/active` | Console : désactive ou réactive un compte client (admin) |
 | `DELETE /api/identity/admin/clients/{id}` | Console : supprime un compte client, et son laboratoire s'il n'en a plus aucun (admin) |
 
@@ -325,8 +328,10 @@ console.
 `PATCH /api/orders/{id}/status`. Les totaux sont recalculés côté serveur
 (TVA 20 %, franco de port), les transitions de statut sont contrôlées (étape
 suivante ou annulation, jamais après livraison) et historisées dans
-`order_status_history`. Les 14 commandes de démonstration sont chargées par
-`db/demo` ; `FLYWAY_LOCATIONS=classpath:db/migration` s'en passe.
+`order_status_history`. Les 14 commandes de démonstration de `db/demo`
+(V1000, V1001) sont retirées par `V1002__remove_demo_orders.sql` : la console
+ne montre plus que les vraies commandes, numérotées à partir de
+`CMD-<année>-0500`.
 
 **Les commandes exigent un jeton** :
 
@@ -354,9 +359,7 @@ dans `cart-service.ts`) :
 - la remise de volume enregistrée est la vraie (prix de base − prix du palier).
 
 Limites connues : catalogue, prix et stock restent publics, ce qui est voulu
-pour une vitrine. Parmi les commandes de démonstration, seules les 3 du
-laboratoire Al Madina appartiennent à un compte (`client@labeco.ma`) ; les 11
-autres ne sont visibles que de l'administration.
+pour une vitrine.
 
 ### Panier — cart-service (Redis)
 

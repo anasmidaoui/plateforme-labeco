@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth-service';
 import { CartService } from '../../core/services/cart-service';
 import { CatalogService } from '../../core/services/catalog-service';
+import { FavoritesService } from '../../core/services/favorites-service';
 import { SearchBox } from '../../shared/ui/search-box';
 
 @Component({
@@ -17,6 +18,7 @@ export class SiteHeader {
   protected readonly catalog = inject(CatalogService);
   protected readonly cart = inject(CartService);
   protected readonly auth = inject(AuthService);
+  protected readonly favorites = inject(FavoritesService);
   protected readonly mobileMenuOpen = signal(false);
   protected readonly categoriesOpen = signal(false);
 

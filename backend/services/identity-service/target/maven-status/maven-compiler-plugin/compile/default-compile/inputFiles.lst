@@ -5,11 +5,17 @@ C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\m
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\api\dto\AuthDtos.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\api\dto\ClientDtos.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\api\dto\ContactDtos.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\api\dto\SiteDtos.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\api\FavoriteController.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\api\SiteController.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\application\AuthService.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\application\ClientAdminService.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\application\ContactMailer.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\application\ContactService.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\application\CurrentClient.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\application\FavoriteService.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\application\ResetMailer.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\application\SiteService.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\application\TokenService.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\config\ProductionReadiness.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\config\SecurityConfig.java
@@ -21,5 +27,7 @@ C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\m
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\infrastructure\AccountRepository.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\infrastructure\ClientRepository.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\infrastructure\ContactRepository.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\infrastructure\FavoriteRepository.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\infrastructure\SiteRepository.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\infrastructure\SmtpContactMailer.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\main\java\ma\labeco\identity\infrastructure\SmtpResetMailer.java

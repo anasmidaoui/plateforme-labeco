@@ -71,6 +71,19 @@ describe('AuthService.watchSession', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
+  it('rafraîchit le profil : un laboratoire validé entre-temps affiche son encours', () => {
+    auth.watchSession();
+    vi.advanceTimersByTime(0);
+    backend.expectOne('/api/auth/me').flush({
+      id: 'u1', firstName: 'Salma', lastName: 'El Amrani', email: 'client@labeco.ma', role: 'client',
+      creditLimit: 50000, paymentTermsDays: 30, organizationStatus: 'active',
+    });
+
+    expect(auth.user()?.creditLimit).toBe(50000);
+    expect(auth.user()?.organizationStatus).toBe('active');
+    expect(auth.token()).toBe('jwt-salma');
+  });
+
   it('ne sollicite pas le serveur sans session', () => {
     auth.logout();
     auth.watchSession();

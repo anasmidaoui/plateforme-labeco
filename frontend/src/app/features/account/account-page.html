@@ -8,7 +8,6 @@
       <span>Espace B2B</span>
       <span class="text-outline">/</span>
       <span class="text-on-surface font-semibold">Tableau de bord</span>
-      <span class="ml-auto font-code-sm text-code-sm text-outline">ID compte : NL-MAR-88341</span>
     </nav>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
@@ -20,20 +19,32 @@
               {{ auth.initials() }}
             </div>
             <div class="min-w-0">
-              <div class="flex items-center gap-1 font-code-sm text-code-sm text-tertiary-fixed uppercase tracking-wider">
-                <span class="material-symbols-outlined text-[14px]">verified</span>
-                <span class="truncate">{{ user.laboratoryType }}</span>
-              </div>
+              @if (user.laboratoryType) {
+                <div class="font-code-sm text-code-sm text-tertiary-fixed uppercase tracking-wider truncate">{{ user.laboratoryType }}</div>
+              }
               <div class="font-label-lg text-label-lg text-surface-container-lowest font-bold truncate">{{ user.firstName }} {{ user.lastName }}</div>
               <div class="font-body-sm text-body-sm text-outline-variant truncate">{{ user.company }}</div>
             </div>
           </div>
-          <div class="p-space-sm bg-surface-container-highest/10 rounded-lg">
-            <div class="flex items-center justify-between font-code-sm text-code-sm">
-              <span class="text-outline-variant">Régime institutionnel</span>
-              <span class="text-tertiary-fixed font-bold">Grille A · -22%</span>
-            </div>
-            <div class="font-code-sm text-code-sm text-outline-variant mt-1">ICE : {{ user.ice }} • Marché public</div>
+          <div class="p-space-sm bg-surface-container-highest/10 rounded-lg flex flex-col gap-1 font-code-sm text-code-sm">
+            @if (user.organizationStatus === 'en-validation') {
+              <div class="flex items-center gap-1 text-amber-300">
+                <span class="material-symbols-outlined text-[14px]">schedule</span>
+                <span>Laboratoire en cours de validation par LabEco</span>
+              </div>
+            } @else {
+              <div class="flex items-center justify-between gap-space-sm">
+                <span class="text-outline-variant">Encours autorisé</span>
+                <span class="text-tertiary-fixed font-bold">{{ user.creditLimit | dh: 'entier' }} DH</span>
+              </div>
+              <div class="flex items-center justify-between gap-space-sm">
+                <span class="text-outline-variant">Règlement</span>
+                <span class="text-surface-container-lowest">{{ paymentTerms() }}</span>
+              </div>
+            }
+            @if (user.ice) {
+              <div class="text-outline-variant">ICE : {{ user.ice }}@if (user.city) { · {{ user.city }} }</div>
+            }
           </div>
         </div>
 
@@ -52,6 +63,9 @@
               }
               @if (entry.id === 'devis' && pendingQuotes().length) {
                 <span class="px-1.5 py-0.5 bg-secondary text-on-secondary font-code-sm text-code-sm rounded">{{ pendingQuotes().length }}</span>
+              }
+              @if (entry.id === 'favoris' && favorites.count()) {
+                <span class="px-1.5 py-0.5 bg-secondary text-on-secondary font-code-sm text-code-sm rounded">{{ favorites.count() }}</span>
               }
               <span class="material-symbols-outlined text-[18px] text-outline">chevron_right</span>
             </button>
@@ -105,7 +119,11 @@
                 }
               }
               <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-sm">
-                Gestionnaire de compte : <strong class="text-on-surface">{{ user.accountManager }}</strong> · Paiement à 30 jours fin de mois.
+                @if (user.organizationStatus === 'en-validation') {
+                  Votre laboratoire est en cours de validation : l'encours sera ouvert une fois validé par LabEco.
+                } @else {
+                  Gestionnaire de compte : <strong class="text-on-surface">{{ user.accountManager }}</strong> · {{ paymentTerms() }}.
+                }
               </p>
             </div>
 
@@ -306,52 +324,65 @@
             </div>
           }
 
-          @case ('sites') {
+          @case ('favoris') {
             <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
-              <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Sites de livraison ({{ sites.length }})</h2>
+              <div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-md">
+                <div>
+                  <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Mes favoris ({{ favoriteProducts().length }})</h2>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Ajoutez une référence avec le bouton
+                    <span class="material-symbols-outlined text-[16px] align-middle">bookmark</span>
+                    des fiches et des listes du catalogue.
+                  </p>
+                </div>
+                <a routerLink="/catalogue" class="inline-flex items-center gap-1 px-3 py-2 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold hover:bg-primary-container transition-colors">
+                  <span class="material-symbols-outlined text-[16px]">add</span><span>Parcourir le catalogue</span>
+                </a>
+              </div>
               <div class="flex flex-col gap-space-sm">
-                @for (site of sites; track site.label) {
-                  <div class="flex items-start gap-space-sm p-space-md bg-surface-container-low rounded-lg">
-                    <span class="material-symbols-outlined text-[20px] text-primary shrink-0">location_on</span>
-                    <div class="min-w-0 flex-1">
-                      <div class="flex flex-wrap items-center gap-space-sm">
-                        <span class="font-label-lg text-label-lg text-on-surface font-semibold">{{ site.label }}</span>
-                        @if (site.main) {
-                          <span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-700 font-label-md text-label-md rounded">Site principal</span>
-                        }
-                      </div>
-                      <p class="font-body-sm text-body-sm text-on-surface-variant">{{ site.address }}</p>
+                @for (product of favoriteProducts(); track product.id) {
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-space-sm p-space-sm bg-surface-container-low rounded-lg">
+                    <a [routerLink]="['/produit', product.slug]" class="flex items-center gap-space-sm min-w-0 flex-1 group">
+                      <img [src]="product.image" [alt]="product.imageAlt" loading="lazy"
+                           class="w-14 h-14 object-contain bg-surface-container-lowest rounded shrink-0">
+                      <span class="min-w-0">
+                        <span class="block font-label-md text-label-md text-on-surface group-hover:text-primary truncate">{{ product.shortName }}</span>
+                        <span class="block font-code-sm text-code-sm text-outline">REF. {{ product.ref }}@if (product.brand) { · {{ product.brand }} }</span>
+                      </span>
+                    </a>
+                    <app-stock-badge [status]="product.stockStatus" [leadTime]="product.leadTime" [quantity]="product.stockQty" />
+                    <span class="font-code-md text-code-md text-on-surface sm:w-32 sm:text-right">
+                      {{ product.price > 0 ? (product.price | dh) + ' DH HT' : 'Prix sur demande' }}
+                    </span>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" (click)="addToCart(product)" [disabled]="product.stockStatus === 'out-of-stock'"
+                              class="inline-flex items-center gap-1 px-3 py-1.5 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold hover:bg-primary-container disabled:opacity-60 transition-colors">
+                        <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span><span>Panier</span>
+                      </button>
+                      <button type="button" (click)="favorites.toggle(product)" title="Retirer des favoris"
+                              class="inline-flex items-center gap-1 px-2 py-1.5 rounded font-label-md text-label-md text-error hover:bg-error-container/40 transition-colors">
+                        <span class="material-symbols-outlined text-[16px]">delete</span><span>Retirer</span>
+                      </button>
                     </div>
                   </div>
+                } @empty {
+                  <p class="font-body-md text-body-md text-on-surface-variant">
+                    Aucun favori pour l'instant. Cliquez sur
+                    <span class="material-symbols-outlined text-[16px] align-middle">bookmark</span>
+                    sur un produit pour le retrouver ici.
+                  </p>
                 }
               </div>
+              @if (missingFavorites() > 0) {
+                <p class="font-body-sm text-body-sm text-outline mt-space-sm">
+                  {{ missingFavorites() }} favori(s) ne sont plus au catalogue ou sont en cours de chargement.
+                </p>
+              }
             </div>
           }
 
-          @case ('equipe') {
-            <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
-              <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Équipe &amp; seuils d'achat</h2>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left min-w-[420px]">
-                  <thead>
-                    <tr class="border-b border-surface-container-high">
-                      <th class="py-2 font-label-md text-label-md text-outline uppercase tracking-wider">Collaborateur</th>
-                      <th class="py-2 font-label-md text-label-md text-outline uppercase tracking-wider">Rôle</th>
-                      <th class="py-2 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Seuil de validation</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (member of team; track member.name) {
-                      <tr class="border-b border-surface-container-low last:border-0">
-                        <td class="py-2.5 font-body-md text-body-md text-on-surface">{{ member.name }}</td>
-                        <td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">{{ member.role }}</td>
-                        <td class="py-2.5 font-code-md text-code-md text-right">{{ member.threshold | dh: 'entier' }} DH HT</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          @case ('sites') {
+            <app-delivery-sites />
           }
         }
       </div>

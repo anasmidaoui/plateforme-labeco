@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { Product } from '../../core/models/catalog';
 import { CartService } from '../../core/services/cart-service';
+import { FavoritesService } from '../../core/services/favorites-service';
 import { DirhamPipe } from '../pipes/dirham-pipe';
 import { RatingStars } from './rating-stars';
 import { StockBadge } from './stock-badge';
@@ -19,6 +20,7 @@ export class ProductCard {
   readonly layout = input<'grid' | 'list'>('grid');
 
   private readonly cart = inject(CartService);
+  protected readonly favorites = inject(FavoritesService);
   protected readonly justAdded = signal(false);
 
   protected addToCart(): void {

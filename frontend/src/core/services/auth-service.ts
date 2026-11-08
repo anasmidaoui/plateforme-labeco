@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Observable, catchError, exhaustMap, filter, fromEvent, merge, tap, timer } from 'rxjs';
 
 import { AuthApi } from '../api/auth-api';
-import { AuthSession, AuthSpace, Credentials, RegistrationPayload, SPACE_ROLE } from '../models/user';
+import { AuthSession, AuthSpace, Credentials, RegistrationPayload, SPACE_ROLE, User } from '../models/user';
 
 /**
  * Site qui héberge l'application : la boutique par défaut, la console le
@@ -88,6 +88,8 @@ export class AuthService {
    * au démarrage, chaque minute tant que l'onglet est affiché, et dès qu'on y
    * revient. Un refus (401) est traité par l'intercepteur, qui ferme la
    * session et renvoie vers la connexion ; une panne ne déconnecte personne.
+   * La réponse rafraîchit le profil : un laboratoire validé entre-temps
+   * affiche aussitôt son encours.
    * À appeler une fois, au démarrage de l'application.
    */
   watchSession(): void {
@@ -98,10 +100,23 @@ export class AuthService {
       .pipe(
         filter(() => document.visibilityState === 'visible' && this.token() !== null),
         // Une vérification à la fois : les autres déclenchements attendent la suivante.
-        exhaustMap(() => this.api.checkSession().pipe(catchError(() => EMPTY))),
+        exhaustMap(() =>
+          this.api.checkSession().pipe(
+            tap((user) => this.refreshUser(user)),
+            catchError(() => EMPTY),
+          ),
+        ),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+  }
+
+  /** Profil relu sur le serveur ; ignoré si la session a changé de compte entre-temps. */
+  private refreshUser(user: User): void {
+    const session = this.sessionSignal();
+    if (session && session.user.id === user.id && user.role === SPACE_ROLE[this.space]) {
+      this.open({ ...session, user });
+    }
   }
 
   private open(session: AuthSession): void {

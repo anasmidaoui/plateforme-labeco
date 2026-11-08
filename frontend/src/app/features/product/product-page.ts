@@ -5,6 +5,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 
 import { CartService, VAT_RATE } from '../../../core/services/cart-service';
 import { CatalogService } from '../../../core/services/catalog-service';
+import { FavoritesService } from '../../../core/services/favorites-service';
 import { DirhamPipe } from '../../../shared/pipes/dirham-pipe';
 import { ProductCard } from '../../../shared/ui/product-card';
 import { RatingStars } from '../../../shared/ui/rating-stars';
@@ -22,6 +23,7 @@ export class ProductPage {
   private readonly router = inject(Router);
   private readonly cart = inject(CartService);
   protected readonly catalog = inject(CatalogService);
+  protected readonly favorites = inject(FavoritesService);
 
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,

@@ -3,6 +3,8 @@ C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\t
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\test\java\ma\labeco\identity\api\dto\RegisterRequestValidationTest.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\test\java\ma\labeco\identity\application\AuthServiceTest.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\test\java\ma\labeco\identity\application\ContactServiceTest.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\test\java\ma\labeco\identity\application\FavoriteServiceTest.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\test\java\ma\labeco\identity\application\SiteServiceTest.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\test\java\ma\labeco\identity\application\TokenServiceTest.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\test\java\ma\labeco\identity\config\ProductionReadinessTest.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\identity-service\src\test\java\ma\labeco\identity\domain\LoginLockTest.java

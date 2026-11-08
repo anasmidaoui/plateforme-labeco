@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { DirhamPipe } from '../../shared/pipes/dirham-pipe';
 import { AdminClient, AdminClientsApi, OrganizationStatus } from '../api/admin-clients-api';
 
 type ClientFilter = 'tous' | 'actifs' | 'desactives';
@@ -26,7 +27,7 @@ const ORG_STATUSES: Record<OrganizationStatus, string> = {
  */
 @Component({
   selector: 'app-admin-clients-page',
-  imports: [FormsModule],
+  imports: [FormsModule, DirhamPipe],
   templateUrl: './admin-clients-page.html',
 })
 export class AdminClientsPage {
@@ -48,6 +49,11 @@ export class AdminClientsPage {
   protected readonly query = signal('');
   /** Compte dont la suppression attend confirmation. */
   protected readonly confirming = signal<string | null>(null);
+  /** Compte dont le laboratoire est en cours de validation (formulaire ouvert). */
+  protected readonly validating = signal<string | null>(null);
+  /** Conditions proposées par défaut, celles des comptes B2B habituels. */
+  protected readonly creditLimit = signal(50_000);
+  protected readonly paymentTermsDays = signal(30);
   /** Compte en cours de modification : ses boutons sont désactivés. */
   protected readonly busy = signal<string | null>(null);
   protected readonly message = signal<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -124,7 +130,54 @@ export class AdminClientsPage {
 
   protected askDelete(client: AdminClient): void {
     this.message.set(null);
+    this.validating.set(null);
     this.confirming.update((current) => (current === client.id ? null : client.id));
+  }
+
+  protected askValidation(client: AdminClient): void {
+    this.message.set(null);
+    this.confirming.set(null);
+    this.creditLimit.set(client.creditLimit > 0 ? client.creditLimit : 50_000);
+    this.paymentTermsDays.set(client.paymentTermsDays > 0 ? client.paymentTermsDays : 30);
+    this.validating.update((current) => (current === client.id ? null : client.id));
+  }
+
+  protected validationInvalid(): boolean {
+    const credit = this.creditLimit();
+    const terms = this.paymentTermsDays();
+    return (
+      typeof credit !== 'number' || !(credit >= 0) ||
+      typeof terms !== 'number' || !Number.isInteger(terms) || terms < 0 || terms > 180
+    );
+  }
+
+  protected confirmValidation(client: AdminClient): void {
+    if (this.busy() || this.validationInvalid()) {
+      return;
+    }
+    this.busy.set(client.id);
+    this.message.set(null);
+    this.api
+      .validateOrganization(client.id, {
+        creditLimit: this.creditLimit(),
+        paymentTermsDays: this.paymentTermsDays(),
+      })
+      .subscribe({
+        next: (updated) => {
+          // Tous les comptes du laboratoire changent : la liste est relue.
+          this.validating.set(null);
+          this.busy.set(null);
+          this.message.set({
+            kind: 'ok',
+            text: `Laboratoire « ${updated.company} » validé : encours de ${updated.creditLimit.toLocaleString('fr-FR')} DH, paiement à ${updated.paymentTermsDays} jours.`,
+          });
+          this.reload();
+        },
+        error: (error: Error) => {
+          this.message.set({ kind: 'error', text: error.message });
+          this.busy.set(null);
+        },
+      });
   }
 
   protected confirmDelete(client: AdminClient): void {

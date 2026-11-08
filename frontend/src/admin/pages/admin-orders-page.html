@@ -1,15 +1,8 @@
 <div class="p-gutter flex flex-col gap-space-lg">
-  <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+  <header>
     <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">
       Gestion des commandes &amp; logistique ADR
     </h1>
-    <div class="flex flex-wrap items-center gap-space-md">
-      <button type="button"
-              class="inline-flex items-center gap-space-xs px-4 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors">
-        <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
-        <span>Exporter le manifeste</span>
-      </button>
-    </div>
   </header>
 
   @if (actionError(); as message) {

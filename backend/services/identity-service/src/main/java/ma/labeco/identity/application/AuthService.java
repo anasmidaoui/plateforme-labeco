@@ -239,7 +239,9 @@ public class AuthService {
                 // L'encours consomme viendra de billing-service, qui n'expose rien encore.
                 BigDecimal.ZERO,
                 account.accountManager() != null ? account.accountManager()
-                        : staff ? "—" : "En cours d'attribution");
+                        : staff ? "—" : "En cours d'attribution",
+                staff ? "" : nullToEmpty(account.organizationStatus()),
+                account.paymentTermsDays() == null ? 0 : account.paymentTermsDays());
     }
 
     private String uniqueSlug(String company) {

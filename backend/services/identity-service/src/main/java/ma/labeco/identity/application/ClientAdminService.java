@@ -1,5 +1,6 @@
 package ma.labeco.identity.application;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import ma.labeco.common.core.BusinessException;
@@ -13,9 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Gestion des comptes clients par la console : desactiver (reversible) ou
- * supprimer (definitif). Les commandes et factures, dans d'autres services,
- * ne sont pas touchees.
+ * Gestion des comptes clients par la console : valider leur laboratoire,
+ * desactiver (reversible) ou supprimer (definitif). Les commandes et
+ * factures, dans d'autres services, ne sont pas touchees.
  */
 @Service
 public class ClientAdminService {
@@ -32,6 +33,21 @@ public class ClientAdminService {
 
     public List<ClientView> list() {
         return clients.all();
+    }
+
+    /**
+     * Validation commerciale : le laboratoire du client passe « actif », avec
+     * l'encours autorise et le delai de paiement accordes. Tous les comptes du
+     * laboratoire en profitent.
+     */
+    @Transactional
+    public ClientView validateOrganization(UUID id, BigDecimal creditLimit, int paymentTermsDays) {
+        if (!clients.validateOrganization(id, creditLimit, paymentTermsDays)) {
+            throw notFound();
+        }
+        log.info("Laboratoire du compte client {} valide depuis la console : encours {} DH, paiement a {} jours",
+                id, creditLimit, paymentTermsDays);
+        return clients.find(id).orElseThrow(() -> notFound());
     }
 
     /**

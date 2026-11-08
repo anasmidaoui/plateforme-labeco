@@ -1,0 +1,143 @@
+<div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-md">
+  <div class="flex flex-wrap items-center justify-between gap-space-sm">
+    <div>
+      <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">
+        Sites de livraison @if (sites(); as list) { ({{ list.length }}) }
+      </h2>
+      <p class="font-body-sm text-body-sm text-on-surface-variant">
+        Le site principal est proposé d'abord à la commande, et sert d'adresse de facturation par défaut.
+      </p>
+    </div>
+    @if (editing() !== 'nouveau') {
+      <button type="button" (click)="openNew()" [disabled]="sites() === null"
+              class="inline-flex items-center gap-1 px-3 py-2 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold hover:bg-primary-container transition-colors disabled:opacity-60">
+        <span class="material-symbols-outlined text-[16px]">add</span><span>Ajouter un site</span>
+      </button>
+    }
+  </div>
+
+  @if (message(); as note) {
+    <p class="p-space-sm rounded-lg font-body-sm text-body-sm"
+       [class]="note.kind === 'ok' ? 'bg-emerald-500/10 text-emerald-800' : 'bg-error-container text-on-error-container'"
+       [attr.role]="note.kind === 'ok' ? 'status' : 'alert'">{{ note.text }}</p>
+  }
+
+  @if (editing() === 'nouveau') {
+    <ng-container [ngTemplateOutlet]="siteForm" [ngTemplateOutletContext]="{ title: 'Nouveau site de livraison' }" />
+  }
+
+  <div class="flex flex-col gap-space-sm">
+    @for (site of sites() ?? []; track site.id) {
+      @if (isEditing(site)) {
+        <ng-container [ngTemplateOutlet]="siteForm" [ngTemplateOutletContext]="{ title: 'Modifier « ' + site.label + ' »' }" />
+      } @else {
+        <div class="flex flex-col sm:flex-row sm:items-start gap-space-sm p-space-md bg-surface-container-low rounded-lg"
+             [class.ring-1]="site.main" [class.ring-emerald-500/30]="site.main">
+          <span class="material-symbols-outlined text-[20px] text-primary shrink-0">location_on</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-space-sm">
+              <span class="font-label-lg text-label-lg text-on-surface font-semibold">{{ site.label }}</span>
+              @if (site.main) {
+                <span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-700 font-label-md text-label-md rounded">Site principal</span>
+              }
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">
+              {{ site.address }} — @if (site.postalCode) { {{ site.postalCode }} }{{ site.city }}
+            </p>
+            @if (site.contactName || site.phone) {
+              <p class="font-body-sm text-body-sm text-outline">
+                {{ site.contactName }}@if (site.contactName && site.phone) { · }{{ site.phone }}
+              </p>
+            }
+          </div>
+          <div class="flex flex-wrap items-center gap-1 shrink-0">
+            @if (!site.main) {
+              <button type="button" (click)="setMain(site)" [disabled]="busy()"
+                      class="inline-flex items-center gap-1 px-2 py-1 rounded font-label-md text-label-md text-primary hover:bg-surface-container transition-colors disabled:opacity-60">
+                <span class="material-symbols-outlined text-[16px]">star</span><span>Site principal</span>
+              </button>
+            }
+            <button type="button" (click)="openEdit(site)" [disabled]="busy()"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-60">
+              <span class="material-symbols-outlined text-[16px]">edit</span><span>Modifier</span>
+            </button>
+            @if (!site.main) {
+              <button type="button" (click)="askDelete(site)" [disabled]="busy()" [attr.aria-expanded]="confirmingDelete() === site.id"
+                      class="inline-flex items-center gap-1 px-2 py-1 rounded font-label-md text-label-md text-error hover:bg-error-container/40 transition-colors disabled:opacity-60">
+                <span class="material-symbols-outlined text-[16px]">delete</span><span>Supprimer</span>
+              </button>
+            }
+          </div>
+        </div>
+        @if (confirmingDelete() === site.id) {
+          <div class="flex flex-wrap items-center justify-between gap-space-sm p-space-sm rounded-lg ring-1 ring-error/40 bg-error-container/20" role="alertdialog"
+               [attr.aria-label]="'Supprimer le site ' + site.label">
+            <span class="font-body-sm text-body-sm text-on-surface">Supprimer le site « {{ site.label }} » ? Les commandes déjà passées gardent leur adresse.</span>
+            <span class="flex items-center gap-space-sm">
+              <button type="button" (click)="confirmingDelete.set(null)" [disabled]="busy()"
+                      class="px-3 py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container">Annuler</button>
+              <button type="button" (click)="remove(site)" [disabled]="busy()"
+                      class="px-3 py-1.5 rounded bg-error text-on-error font-label-md text-label-md font-semibold hover:opacity-90 disabled:opacity-60">Supprimer</button>
+            </span>
+          </div>
+        }
+      }
+    } @empty {
+      <p class="font-body-md text-body-md text-on-surface-variant">
+        {{ sites() === null ? 'Chargement de vos sites…' : 'Aucun site enregistré : ajoutez votre première adresse de livraison.' }}
+      </p>
+    }
+  </div>
+</div>
+
+<ng-template #siteForm let-title="title">
+  <form [formGroup]="form" (ngSubmit)="save()" class="p-space-md rounded-lg ring-2 ring-primary bg-surface-container-lowest flex flex-col gap-space-md">
+    <h3 class="font-label-lg text-label-lg text-on-surface font-semibold">{{ title }}</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+      <label class="sm:col-span-2 flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">Nom du site *</span>
+        <input type="text" formControlName="label" placeholder="Laboratoire central, antenne de Rabat…"
+               class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+        @if (invalid('label')) { <span class="font-body-sm text-body-sm text-error">Donnez un nom au site.</span> }
+      </label>
+      <label class="sm:col-span-2 flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">Adresse *</span>
+        <input type="text" formControlName="address" placeholder="12, rue Ibn Battouta, Maârif"
+               class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+        @if (invalid('address')) { <span class="font-body-sm text-body-sm text-error">Indiquez l'adresse.</span> }
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">Ville *</span>
+        <input type="text" formControlName="city"
+               class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+        @if (invalid('city')) { <span class="font-body-sm text-body-sm text-error">Indiquez la ville.</span> }
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">Code postal *</span>
+        <input type="text" inputmode="numeric" formControlName="postalCode" placeholder="20250"
+               class="h-10 px-3 bg-surface-container-low rounded font-code-md text-code-md outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+        @if (invalid('postalCode')) { <span class="font-body-sm text-body-sm text-error">Code postal à 5 chiffres.</span> }
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">Contact réception</span>
+        <input type="text" formControlName="contactName"
+               class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">Téléphone</span>
+        <input type="tel" formControlName="phone" placeholder="+212 6 00 00 00 00"
+               class="h-10 px-3 bg-surface-container-low rounded font-body-sm text-body-sm outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+        @if (invalid('phone')) { <span class="font-body-sm text-body-sm text-error">Numéro invalide.</span> }
+      </label>
+    </div>
+    <div class="flex items-center justify-end gap-space-sm">
+      <button type="button" (click)="cancel()" [disabled]="busy()"
+              class="px-3 py-2 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container">Annuler</button>
+      <button type="submit" [disabled]="busy()"
+              class="inline-flex items-center gap-1 px-4 py-2 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold hover:bg-primary-container disabled:opacity-60">
+        <span class="material-symbols-outlined text-[16px]">check</span>
+        <span>{{ busy() ? 'Enregistrement…' : 'Enregistrer' }}</span>
+      </button>
+    </div>
+  </form>
+</ng-template>

@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { INVOICE_STATUS_LABELS, InvoiceStatus } from '../../../core/models/billing';
@@ -8,16 +9,22 @@ import {
   QUOTE_STATUS_LABELS,
   QuoteStatus,
 } from '../../../core/models/commerce';
+import { Product } from '../../../core/models/catalog';
 import { AuthService } from '../../../core/services/auth-service';
 import { BillingService } from '../../../core/services/billing-service';
+import { CartService } from '../../../core/services/cart-service';
+import { CatalogService } from '../../../core/services/catalog-service';
 import { CommerceService } from '../../../core/services/commerce-service';
+import { FavoritesService } from '../../../core/services/favorites-service';
 import { DirhamPipe } from '../../../shared/pipes/dirham-pipe';
+import { StockBadge } from '../../../shared/ui/stock-badge';
+import { DeliverySites } from './delivery-sites';
 
-type AccountSection = 'tableau-de-bord' | 'commandes' | 'factures' | 'devis' | 'documents' | 'sites' | 'equipe';
+type AccountSection = 'tableau-de-bord' | 'commandes' | 'factures' | 'devis' | 'favoris' | 'documents' | 'sites';
 
 @Component({
   selector: 'app-account-page',
-  imports: [RouterLink, DirhamPipe],
+  imports: [RouterLink, DirhamPipe, StockBadge, DeliverySites],
   templateUrl: './account-page.html',
 })
 export class AccountPage {
@@ -26,6 +33,9 @@ export class AccountPage {
   protected readonly auth = inject(AuthService);
   protected readonly commerce = inject(CommerceService);
   protected readonly billing = inject(BillingService);
+  protected readonly favorites = inject(FavoritesService);
+  private readonly catalog = inject(CatalogService);
+  private readonly cart = inject(CartService);
 
   protected readonly orderLabels = ORDER_STATUS_LABELS;
   protected readonly quoteLabels = QUOTE_STATUS_LABELS;
@@ -37,17 +47,43 @@ export class AccountPage {
     { id: 'commandes', label: 'Commandes & suivis', icon: 'inventory_2' },
     { id: 'factures', label: 'Factures & encours', icon: 'receipt_long' },
     { id: 'devis', label: 'Devis proforma & offres', icon: 'request_quote' },
+    { id: 'favoris', label: 'Mes favoris', icon: 'bookmark' },
     { id: 'documents', label: 'Protocoles & FDS lots', icon: 'verified_user' },
     { id: 'sites', label: 'Sites de livraison', icon: 'location_on' },
-    { id: 'equipe', label: "Équipe & seuils d'achat", icon: 'badge' },
   ];
 
-  /** Section ouverte : ?section=factures (lien de retour d'une facture) ou le tableau de bord. */
-  protected readonly section = signal<AccountSection>(
-    this.menu.some((entry) => entry.id === this.route.snapshot.queryParamMap.get('section'))
-      ? (this.route.snapshot.queryParamMap.get('section') as AccountSection)
-      : 'tableau-de-bord',
+  private readonly sectionParam = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
+
+  /**
+   * Section ouverte : ?section=favoris (lien de l'en-tête), ?section=factures
+   * (retour d'une facture), sinon le tableau de bord. Suit l'URL même quand
+   * la page est déjà affichée.
+   */
+  protected readonly section = linkedSignal<AccountSection>(() => {
+    const wanted = this.sectionParam().get('section');
+    return this.menu.some((entry) => entry.id === wanted) ? (wanted as AccountSection) : 'tableau-de-bord';
+  });
+
+  /** Produits favoris dans l'ordre d'ajout ; ceux retirés du catalogue sont comptés à part. */
+  protected readonly favoriteProducts = computed(() => {
+    const byId = new Map(this.catalog.products().map((product) => [product.id, product]));
+    return this.favorites
+      .ids()
+      .map((id) => byId.get(id))
+      .filter((product): product is Product => !!product);
+  });
+
+  protected readonly missingFavorites = computed(
+    () => this.favorites.count() - this.favoriteProducts().length,
   );
+
+  /** Délai de paiement en clair, d'après les conditions accordées au laboratoire. */
+  protected readonly paymentTerms = computed(() => {
+    const days = this.auth.user()?.paymentTermsDays ?? 0;
+    return days > 0 ? `Paiement à ${days} jours` : 'Paiement à la commande';
+  });
 
   /**
    * Encours consommé : factures émises non réglées, d'après billing-service.
@@ -77,17 +113,9 @@ export class AccountPage {
       .reduce((total, order) => total + order.totalHt, 0),
   );
 
-  protected readonly sites = [
-    { label: 'Site principal — laboratoire central', address: '12, rue Ibn Battouta, Maârif — Casablanca', main: true },
-    { label: 'Antenne de prélèvement Ain Diab', address: '45, boulevard de la Corniche — Casablanca', main: false },
-    { label: 'Plateforme technique Rabat', address: "8, avenue Mohammed V — Rabat", main: false },
-  ];
-
-  protected readonly team = [
-    { name: 'Salma El Amrani', role: 'Directrice de laboratoire', threshold: 100000 },
-    { name: 'Youssef Kabbaj', role: 'Responsable achats', threshold: 50000 },
-    { name: 'Nawal Berrada', role: 'Technicienne référente', threshold: 5000 },
-  ];
+  protected addToCart(product: Product): void {
+    this.cart.add(product);
+  }
 
   protected statusPalette(status: OrderStatus): string {
     switch (status) {

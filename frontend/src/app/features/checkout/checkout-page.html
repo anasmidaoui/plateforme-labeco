@@ -80,6 +80,33 @@
           @if (step() === 1) {
             <section class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
               <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Adresse de livraison</h2>
+              @if (sites().length) {
+                <div class="mb-space-md">
+                  <div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-xs">
+                    <span class="font-label-md text-label-md text-on-surface">Vos sites de livraison</span>
+                    <a routerLink="/compte" [queryParams]="{ section: 'sites' }" class="font-label-md text-label-md text-primary hover:underline">Gérer mes sites</a>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm" role="radiogroup" aria-label="Choisir un site de livraison">
+                    @for (site of sites(); track site.id) {
+                      <button type="button" role="radio" [attr.aria-checked]="selectedSite() === site.id" (click)="useSite(site)"
+                              class="text-left p-space-sm rounded-lg ring-1 transition-colors flex items-start gap-space-sm"
+                              [class]="selectedSite() === site.id ? 'ring-2 ring-primary bg-primary/5' : 'ring-outline-variant hover:bg-surface-container-low'">
+                        <span class="material-symbols-outlined text-[18px] text-primary shrink-0">location_on</span>
+                        <span class="min-w-0">
+                          <span class="flex flex-wrap items-center gap-1 font-label-md text-label-md text-on-surface font-semibold">
+                            {{ site.label }}
+                            @if (site.main) {
+                              <span class="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-700 font-code-sm text-code-sm rounded">Principal</span>
+                            }
+                          </span>
+                          <span class="block font-body-sm text-body-sm text-on-surface-variant truncate">{{ site.address }} — {{ site.city }}</span>
+                        </span>
+                      </button>
+                    }
+                  </div>
+                  <p class="font-body-sm text-body-sm text-outline mt-space-xs">L'adresse choisie se recopie ci-dessous ; vous pouvez encore la modifier pour cette commande.</p>
+                </div>
+              }
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
                 <div class="sm:col-span-2 flex flex-col gap-1">
                   <label for="deliveryContact" class="font-label-md text-label-md text-on-surface">Établissement &amp; contact réception *</label>

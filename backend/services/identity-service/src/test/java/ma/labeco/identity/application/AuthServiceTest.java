@@ -61,13 +61,13 @@ class AuthServiceTest {
         return new Account(42L, UUID.randomUUID(), "salma@almadina.ma", hash, "Salma", "El Amrani",
                 "+212 6 61 24 88 10", "Responsable achats", "client", 1L, active, failedAttempts, lockedUntil,
                 "Laboratoire Al Madina Analyses", "001842697000054", "Laboratoire d'analyses médicales",
-                "Casablanca", new BigDecimal("250000"), null);
+                "Casablanca", new BigDecimal("250000"), null, "active", 30);
     }
 
     private Account admin() {
         return new Account(7L, UUID.randomUUID(), "admin@labeco.ma", hash, "Yassine", "Benali",
                 "+212 5 37 00 11 22", "Hub Opérations Casablanca", "admin", null, true, 0, null,
-                null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null);
     }
 
     private String codeOf(Runnable call) {

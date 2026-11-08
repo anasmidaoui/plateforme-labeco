@@ -8,6 +8,7 @@ import { AuthApi, HttpAuthApi } from '../core/api/auth-api';
 import { CartApi, HttpCartApi } from '../core/api/cart-api';
 import { CatalogApi, HttpCatalogApi } from '../core/api/catalog-api';
 import { CommerceApi, HttpCommerceApi } from '../core/api/commerce-api';
+import { FavoritesApi, HttpFavoritesApi } from '../core/api/favorites-api';
 import { HttpSearchApi, SearchApi } from '../core/api/search-api';
 import { authInterceptor } from '../core/interceptors/auth-interceptor';
 import { AuthService } from '../core/services/auth-service';
@@ -33,6 +34,8 @@ export const appConfig: ApplicationConfig = {
     { provide: AuthApi, useClass: HttpAuthApi },
     // Panier conservé par cart-service (Redis), invité ou rattaché au compte.
     { provide: CartApi, useClass: HttpCartApi },
+    // Favoris du client connecté, conservés par identity-service.
+    { provide: FavoritesApi, useClass: HttpFavoritesApi },
     // Factures (BillingApi), page Contact (ContactApi) et édition du catalogue
     // (AdminCatalogApi) ne servent qu'à des pages chargées à la demande : leur
     // implémentation HTTP est déclarée avec elles, hors du chargement initial.
