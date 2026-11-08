@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 
@@ -10,10 +10,13 @@ import { CatalogApi, HttpCatalogApi } from '../core/api/catalog-api';
 import { CommerceApi, HttpCommerceApi } from '../core/api/commerce-api';
 import { HttpSearchApi, SearchApi } from '../core/api/search-api';
 import { authInterceptor } from '../core/interceptors/auth-interceptor';
+import { AuthService } from '../core/services/auth-service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // Un compte supprimé ou désactivé depuis la console perd sa session ici.
+    provideAppInitializer(() => inject(AuthService).watchSession()),
     provideRouter(
       routes,
       // Retour en haut de page à chaque navigation, ancres respectées.

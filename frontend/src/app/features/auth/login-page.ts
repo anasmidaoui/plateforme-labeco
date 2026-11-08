@@ -2,7 +2,6 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
-import { SITES } from '../../../core/data/sites';
 import { AuthService } from '../../../core/services/auth-service';
 
 @Component({
@@ -15,9 +14,6 @@ export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-
-  /** Le personnel LabEco se connecte sur la console, un autre site. */
-  protected readonly consoleUrl = SITES.console;
 
   protected readonly error = signal('');
   protected readonly loading = signal(false);
@@ -48,8 +44,4 @@ export class LoginPage {
     });
   }
 
-  /** Remplit le formulaire avec le compte client de démonstration. */
-  protected useDemo(): void {
-    this.form.patchValue({ email: 'client@labeco.ma', password: 'labeco' });
-  }
 }

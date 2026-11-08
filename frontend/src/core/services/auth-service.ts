@@ -1,5 +1,6 @@
-import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { DestroyRef, Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, Observable, catchError, exhaustMap, filter, fromEvent, merge, tap, timer } from 'rxjs';
 
 import { AuthApi } from '../api/auth-api';
 import { AuthSession, AuthSpace, Credentials, RegistrationPayload, SPACE_ROLE } from '../models/user';
@@ -24,9 +25,13 @@ const STORAGE_KEYS: Record<AuthSpace, string> = {
   console: 'labeco.console.session.v1',
 };
 
+/** Délai entre deux vérifications du compte, tant que l'onglet est affiché. */
+export const SESSION_CHECK_MS = 60_000;
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(AuthApi);
+  private readonly destroyRef = inject(DestroyRef);
   readonly space = inject(AUTH_SPACE);
   private readonly storageKey = STORAGE_KEYS[this.space];
   private readonly sessionSignal = signal<AuthSession | null>(
@@ -75,6 +80,28 @@ export class AuthService {
   /** Jeton transmis par l'intercepteur HTTP une fois le backend branché. */
   token(): string | null {
     return this.sessionSignal()?.token ?? null;
+  }
+
+  /**
+   * Le jeton reste valable 8 h même si le compte est supprimé ou désactivé
+   * depuis la console : on revérifie donc le compte auprès d'identity-service
+   * au démarrage, chaque minute tant que l'onglet est affiché, et dès qu'on y
+   * revient. Un refus (401) est traité par l'intercepteur, qui ferme la
+   * session et renvoie vers la connexion ; une panne ne déconnecte personne.
+   * À appeler une fois, au démarrage de l'application.
+   */
+  watchSession(): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    merge(timer(0, SESSION_CHECK_MS), fromEvent(document, 'visibilitychange'))
+      .pipe(
+        filter(() => document.visibilityState === 'visible' && this.token() !== null),
+        // Une vérification à la fois : les autres déclenchements attendent la suivante.
+        exhaustMap(() => this.api.checkSession().pipe(catchError(() => EMPTY))),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 
   private open(session: AuthSession): void {

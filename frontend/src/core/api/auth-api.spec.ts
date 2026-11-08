@@ -51,6 +51,16 @@ describe('HttpAuthApi', () => {
     await expect(done).resolves.toBeNull();
   });
 
+  it('vérifie le compte de la session auprès de /api/auth/me', async () => {
+    const check = firstValueFrom(api.checkSession(), { defaultValue: 'fini' });
+
+    const request = http.expectOne('/api/auth/me');
+    expect(request.request.method).toBe('GET');
+    request.flush({ id: 'u1', email: 'client@labeco.ma' });
+
+    await expect(check).resolves.toBeUndefined();
+  });
+
   it('remplace une panne par un message générique, jamais par une trace technique', async () => {
     const register = firstValueFrom(api.requestPasswordReset('x@labo.ma'));
 
