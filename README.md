@@ -432,6 +432,7 @@ d'administration exigent un jeton administrateur, la lecture reste publique.
 | `GET /api/catalog/brands/{slug}/logo` | catalog | Logo servi publiquement, en cache un an (l'adresse change à chaque nouveau logo) |
 | `PUT /api/pricing/admin/prices/{variantId}`, `GET …/history` | pricing | Nouveau prix HT : l'ancien est clos, l'historique gardé ; le barème dégressif suit |
 | `GET/PUT /api/inventory/admin/stock/{variantId}` | inventory | Stock par dépôt, seuil d'alerte, délai, réapprovisionnement ; jamais sous les quantités réservées |
+| `GET/POST /api/inventory/admin/warehouses`, `PUT/DELETE /api/inventory/admin/warehouses/{code}` | inventory | Dépôts (page Dépôts de la console) ; un dépôt ne se supprime que vide. Les dépôts et le stock d'exemple de l'import sont retirés par `V2__remove_seed_warehouses.sql` |
 
 Dans `/admin/catalogue` : bouton **Modifier** (panneau fiche, prix & stock par
 conditionnement), **Archiver** (ligne ou sélection), **Ajouter un produit**,

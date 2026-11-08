@@ -1,8 +1,11 @@
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\main\java\ma\labeco\inventory\api\AdminStockController.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\main\java\ma\labeco\inventory\api\AdminWarehouseController.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\main\java\ma\labeco\inventory\api\AvailabilityController.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\main\java\ma\labeco\inventory\config\SecurityConfig.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\main\java\ma\labeco\inventory\domain\AvailabilityStatus.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\main\java\ma\labeco\inventory\domain\StockRules.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\main\java\ma\labeco\inventory\domain\WarehouseRules.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\main\java\ma\labeco\inventory\infrastructure\StockAdminRepository.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\main\java\ma\labeco\inventory\infrastructure\StockRepository.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\main\java\ma\labeco\inventory\infrastructure\WarehouseRepository.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\main\java\ma\labeco\inventory\InventoryServiceApplication.java

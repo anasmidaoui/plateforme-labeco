@@ -129,6 +129,24 @@ export interface WarehouseStockInput {
   restockEta: string | null;
 }
 
+/** Dépôt géré depuis la console, avec ce qu'il contient. */
+export interface AdminWarehouse {
+  /** Clé de la saisie du stock : courte, en majuscules, fixée à la création. */
+  code: string;
+  name: string;
+  city: string;
+  /** Références ayant du stock dans ce dépôt. */
+  references: number;
+  unitsOnHand: number;
+  unitsReserved: number;
+}
+
+export interface WarehouseInput {
+  code: string;
+  name: string;
+  city: string;
+}
+
 /** Stock par entrepôt et pastille qui en résulte au catalogue. */
 export interface StockView {
   warehouses: WarehouseStock[];
@@ -161,6 +179,12 @@ export abstract class AdminCatalogApi {
   abstract setPrice(variantId: string, amountHt: number): Observable<VariantPrice>;
   abstract stock(variantId: string): Observable<StockView>;
   abstract setStock(variantId: string, warehouses: WarehouseStockInput[]): Observable<StockView>;
+  abstract warehouses(): Observable<AdminWarehouse[]>;
+  abstract createWarehouse(warehouse: WarehouseInput): Observable<AdminWarehouse>;
+  /** Nom et ville ; le code ne change pas. */
+  abstract updateWarehouse(code: string, warehouse: WarehouseInput): Observable<AdminWarehouse>;
+  /** Refusé tant que le dépôt contient du stock. */
+  abstract deleteWarehouse(code: string): Observable<void>;
 }
 
 const catalogError = toUserErrorWith(
@@ -174,6 +198,7 @@ const pricingError = toUserErrorWith(
 const stockError = toUserErrorWith(
   "inventory-service ne répond pas : le stock n'a pas été enregistré.",
 );
+const warehouseError = toUserErrorWith("inventory-service ne répond pas : les dépôts n'ont pas été modifiés.");
 
 @Injectable()
 export class HttpAdminCatalogApi extends AdminCatalogApi {
@@ -276,5 +301,28 @@ export class HttpAdminCatalogApi extends AdminCatalogApi {
     return this.http
       .put<StockView>(`${this.inventory}/stock/${encodeURIComponent(variantId)}`, { warehouses })
       .pipe(catchError(stockError));
+  }
+
+  warehouses(): Observable<AdminWarehouse[]> {
+    return this.http.get<AdminWarehouse[]>(`${this.inventory}/warehouses`).pipe(catchError(warehouseError));
+  }
+
+  createWarehouse(warehouse: WarehouseInput): Observable<AdminWarehouse> {
+    return this.http
+      .post<AdminWarehouse>(`${this.inventory}/warehouses`, warehouse)
+      .pipe(catchError(warehouseError));
+  }
+
+  updateWarehouse(code: string, warehouse: WarehouseInput): Observable<AdminWarehouse> {
+    return this.http
+      .put<AdminWarehouse>(`${this.inventory}/warehouses/${encodeURIComponent(code)}`, warehouse)
+      .pipe(catchError(warehouseError));
+  }
+
+  deleteWarehouse(code: string): Observable<void> {
+    return this.http.delete<unknown>(`${this.inventory}/warehouses/${encodeURIComponent(code)}`).pipe(
+      map(() => undefined),
+      catchError(warehouseError),
+    );
   }
 }

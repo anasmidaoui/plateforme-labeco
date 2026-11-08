@@ -14,6 +14,7 @@ import { Observable, concatMap, forkJoin, map, of } from 'rxjs';
 import {
   AdminCatalogApi,
   AdminCategory,
+  AdminWarehouse,
   AdminProduct,
   PriceHistoryEntry,
   StockView,
@@ -104,7 +105,12 @@ export class ProductEditor {
     unit: [''],
     price: [null as number | null, Validators.min(0.01)],
     stock: [null as number | null, Validators.min(0)],
+    /** Dépôt du stock initial, parmi ceux créés dans la page Dépôts. */
+    stockWarehouse: [''],
   });
+
+  /** Dépôts existants, pour le stock initial d'une création. */
+  protected readonly warehouses = signal<AdminWarehouse[]>([]);
 
   // --- Prix & stock d'un conditionnement -----------------------------------
   protected readonly variantId = signal<string | null>(null);
@@ -121,6 +127,16 @@ export class ProductEditor {
     effect(() => {
       const slug = this.slug();
       untracked(() => this.open(slug));
+    });
+    this.api.warehouses().subscribe({
+      next: (warehouses) => {
+        this.warehouses.set(warehouses);
+        if (!this.form.controls.stockWarehouse.value && warehouses.length) {
+          this.form.controls.stockWarehouse.setValue(warehouses[0].code);
+        }
+      },
+      // Sans la liste, la fiche se crée quand même ; le stock se saisira ensuite.
+      error: () => this.warehouses.set([]),
     });
   }
 
@@ -247,11 +263,11 @@ export class ProductEditor {
           if (variantId && value.price) {
             steps.push(this.api.setPrice(variantId, value.price));
           }
-          if (variantId && value.stock !== null && value.stock >= 0) {
+          if (variantId && value.stockWarehouse && value.stock !== null && value.stock >= 0) {
             steps.push(
               this.api.setStock(variantId, [
                 {
-                  code: 'CASA',
+                  code: value.stockWarehouse,
                   qtyOnHand: value.stock,
                   lowStockThreshold: 5,
                   leadTime: '48h',

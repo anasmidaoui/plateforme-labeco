@@ -44,6 +44,10 @@
         <span class="material-symbols-outlined text-[20px]">verified</span>
         <span class="flex-1">Marques</span>
       </a>
+      <a routerLink="/depots" (click)="sidebarOpen.set(false)" [class]="navClass('depots')">
+        <span class="material-symbols-outlined text-[20px]">warehouse</span>
+        <span class="flex-1">Dépôts</span>
+      </a>
       <a routerLink="/clients" (click)="sidebarOpen.set(false)" [class]="navClass('clients')">
         <span class="material-symbols-outlined text-[20px]">corporate_fare</span>
         <span class="flex-1">Comptes Pro &amp; Clients</span>

@@ -164,11 +164,26 @@
                 <input type="number" formControlName="price" min="0.01" step="0.01"
                        class="h-10 px-3 bg-surface-container-lowest font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
               </label>
-              <label class="flex flex-col gap-1 md:col-span-2">
-                <span class="font-label-md text-label-md text-on-surface">Stock initial au dépôt de Casablanca</span>
-                <input type="number" formControlName="stock" min="0" step="1"
-                       class="h-10 px-3 bg-surface-container-lowest font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
-              </label>
+              @if (warehouses().length) {
+                <label class="flex flex-col gap-1">
+                  <span class="font-label-md text-label-md text-on-surface">Stock initial</span>
+                  <input type="number" formControlName="stock" min="0" step="1"
+                         class="h-10 px-3 bg-surface-container-lowest font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-label-md text-label-md text-on-surface">Dans le dépôt</span>
+                  <select formControlName="stockWarehouse"
+                          class="h-10 px-3 bg-surface-container-lowest font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                    @for (warehouse of warehouses(); track warehouse.code) {
+                      <option [value]="warehouse.code">{{ warehouse.name }} ({{ warehouse.city }})</option>
+                    }
+                  </select>
+                </label>
+              } @else {
+                <p class="md:col-span-2 font-body-sm text-body-sm text-on-surface-variant">
+                  Aucun dépôt pour l'instant : créez-en un dans la page <strong>Dépôts</strong> pour saisir du stock.
+                </p>
+              }
             </div>
             <p class="font-body-sm text-body-sm text-on-surface-variant">
               Sans prix, la référence s'affiche « sans tarif » et ne peut pas être commandée. Prix et stock restent modifiables ensuite.
@@ -277,6 +292,12 @@
                         <input type="date" [ngModel]="row.restockEta" (ngModelChange)="setDraft(i, 'restockEta', $event)"
                                [attr.aria-label]="'Réapprovisionnement ' + row.code"
                                class="h-9 px-2 bg-surface-container-low font-body-sm text-body-sm rounded outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="6" class="py-space-sm font-body-sm text-body-sm text-on-surface-variant">
+                        Aucun dépôt : créez-en un dans la page <strong>Dépôts</strong> de la console pour saisir le stock de cette référence.
                       </td>
                     </tr>
                   }

@@ -1,0 +1,148 @@
+<div class="p-gutter flex flex-col gap-space-lg">
+  <header>
+    <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">Dépôts</h1>
+    <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+      @if (warehouses(); as list) {
+        {{ list.length }} dépôt{{ list.length > 1 ? 's' : '' }} · {{ totalUnits() }} unité(s) en stock.
+        Le stock se saisit ensuite référence par référence, dans l'onglet « Prix &amp; stock » du catalogue.
+      } @else {
+        Chargement des dépôts…
+      }
+    </p>
+  </header>
+
+  <!-- Création ou modification -->
+  <form (submit)="$event.preventDefault(); save()"
+        class="bg-surface-container-lowest rounded-xl p-space-md flex flex-col gap-space-md"
+        [class]="editing() ? 'ring-2 ring-primary' : 'ring-1 ring-surface-container-high'">
+    <div>
+      <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">
+        @if (editing(); as warehouse) { Modifier « {{ warehouse.name }} » } @else { Ajouter un dépôt }
+      </h2>
+      @if (editing(); as warehouse) {
+        <p class="font-body-sm text-body-sm text-on-surface-variant">
+          Le code <span class="font-code-sm text-code-sm">{{ warehouse.code }}</span> ne change pas : le stock déjà saisi reste rattaché à ce dépôt.
+        </p>
+      }
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-[160px_1fr_1fr] gap-space-md">
+      <label class="flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">Code</span>
+        <input name="code" type="text" maxlength="12" autocomplete="off" [disabled]="!!editing()"
+               [ngModel]="code()" (ngModelChange)="code.set($event)" placeholder="CASA"
+               class="h-10 px-3 bg-surface-container-low font-code-md text-code-md uppercase rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary disabled:opacity-60">
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">Nom du dépôt</span>
+        <input name="name" type="text" maxlength="80" autocomplete="off"
+               [ngModel]="name()" (ngModelChange)="name.set($event)" placeholder="Dépôt central Casablanca"
+               class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-label-md text-label-md text-on-surface">Ville</span>
+        <input name="city" type="text" maxlength="60" autocomplete="off"
+               [ngModel]="city()" (ngModelChange)="city.set($event)" placeholder="Casablanca"
+               class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+      </label>
+    </div>
+    @if (!editing() && code().trim() && !codeValid()) {
+      <p class="font-body-sm text-body-sm text-error" role="alert">Code : 2 à 12 lettres, chiffres ou tirets, sans espace ni accent.</p>
+    }
+    <div class="flex items-center justify-end gap-space-sm">
+      @if (editing()) {
+        <button type="button" (click)="cancel()" [disabled]="busy()"
+                class="h-10 px-4 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors">Annuler</button>
+      }
+      <button type="submit" [disabled]="!canSave()"
+              class="h-10 inline-flex items-center gap-space-xs px-4 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors disabled:opacity-60">
+        <span class="material-symbols-outlined text-[18px]">{{ editing() ? 'check' : 'add_circle' }}</span>
+        <span>{{ busy() ? 'Enregistrement…' : editing() ? 'Enregistrer' : 'Ajouter le dépôt' }}</span>
+      </button>
+    </div>
+  </form>
+
+  @if (message(); as note) {
+    <p class="p-space-sm rounded-lg font-body-sm text-body-sm"
+       [class]="note.kind === 'ok' ? 'bg-emerald-500/10 text-emerald-800' : 'bg-error-container text-on-error-container'"
+       [attr.role]="note.kind === 'ok' ? 'status' : 'alert'">{{ note.text }}</p>
+  }
+
+  <!-- Liste -->
+  <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left min-w-[720px]">
+        <thead class="bg-surface-container-low">
+          <tr>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Dépôt</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Ville</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Références</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Unités en stock</th>
+            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Réservées</th>
+            <th class="px-space-md py-3"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (warehouse of warehouses() ?? []; track warehouse.code) {
+            <tr class="border-t border-surface-container-low" [class]="warehouse.code === editing()?.code ? 'bg-primary/5' : 'hover:bg-surface-container-low/60'">
+              <td class="px-space-md py-3">
+                <div class="font-label-md text-label-md text-on-surface">{{ warehouse.name }}</div>
+                <div class="font-code-sm text-code-sm text-outline">{{ warehouse.code }}</div>
+              </td>
+              <td class="px-space-md py-3 font-body-sm text-body-sm text-on-surface-variant">{{ warehouse.city }}</td>
+              <td class="px-space-md py-3 font-code-md text-code-md text-right">{{ warehouse.references }}</td>
+              <td class="px-space-md py-3 font-code-md text-code-md text-right">{{ warehouse.unitsOnHand }}</td>
+              <td class="px-space-md py-3 font-code-md text-code-md text-right text-outline">{{ warehouse.unitsReserved }}</td>
+              <td class="px-space-md py-3">
+                <div class="flex items-center justify-end gap-1">
+                  <button type="button" (click)="edit(warehouse)" [disabled]="busy()"
+                          class="inline-flex items-center gap-1 px-2 py-1 rounded font-label-md text-label-md text-primary hover:bg-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">edit</span><span>Modifier</span>
+                  </button>
+                  <button type="button" (click)="askDelete(warehouse)" [disabled]="busy()"
+                          [attr.aria-expanded]="confirmingDelete() === warehouse.code"
+                          class="inline-flex items-center gap-1 px-2 py-1 rounded font-label-md text-label-md text-error hover:bg-error-container/40 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">delete</span><span>Supprimer</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            @if (confirmingDelete() === warehouse.code) {
+              <tr class="bg-error-container/20">
+                <td colspan="6" class="px-space-md py-space-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-space-sm" role="alertdialog"
+                       [attr.aria-label]="'Supprimer le dépôt ' + warehouse.name">
+                    <span class="font-body-sm text-body-sm text-on-surface">
+                      @if (warehouse.unitsOnHand > 0) {
+                        Ce dépôt contient encore {{ warehouse.unitsOnHand }} unité(s) : ramenez son stock à zéro avant de le supprimer.
+                      } @else {
+                        Supprimer le dépôt « {{ warehouse.name }} » ? Il disparaîtra de l'éditeur de stock.
+                      }
+                    </span>
+                    <span class="flex items-center gap-space-sm">
+                      <button type="button" (click)="confirmingDelete.set(null)" [disabled]="busy()"
+                              class="px-3 py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container">Annuler</button>
+                      @if (warehouse.unitsOnHand === 0) {
+                        <button type="button" (click)="remove(warehouse)" [disabled]="busy()"
+                                class="px-3 py-1.5 rounded bg-error text-on-error font-label-md text-label-md font-semibold hover:opacity-90 disabled:opacity-60">Supprimer</button>
+                      }
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td colspan="6" class="px-space-md py-space-lg text-center font-body-sm text-body-sm text-on-surface-variant">
+                @if (warehouses() === null) {
+                  {{ message() ? 'Liste des dépôts indisponible.' : 'Chargement…' }}
+                } @else {
+                  Aucun dépôt. Ajoutez le premier avec le formulaire ci-dessus : sans dépôt, aucun stock ne peut être saisi.
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

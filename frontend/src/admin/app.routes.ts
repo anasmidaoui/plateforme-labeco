@@ -56,6 +56,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin-brands-page').then((m) => m.AdminBrandsPage),
       },
       {
+        path: 'depots',
+        title: 'Dépôts | Console LabEco',
+        loadComponent: () => import('./pages/admin-warehouses-page').then((m) => m.AdminWarehousesPage),
+      },
+      {
         path: 'clients',
         title: 'Comptes clients | Console LabEco',
         loadComponent: () => import('./pages/admin-clients-page').then((m) => m.AdminClientsPage),
