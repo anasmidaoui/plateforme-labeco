@@ -58,6 +58,8 @@ public class SecurityConfig {
                         .permitAll()
                         // Messages recus par le service client : l'administration seulement.
                         .requestMatchers("/api/contact/messages", "/api/contact/messages/**").hasRole("ADMIN")
+                        // Comptes clients (desactiver, supprimer) : l'administration seulement.
+                        .requestMatchers("/api/identity/admin", "/api/identity/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(server -> server
                         // Un jeton perime reste souvent dans le navigateur : sur les routes

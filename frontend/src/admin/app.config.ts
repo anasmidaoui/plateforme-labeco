@@ -8,6 +8,7 @@ import { CommerceApi, HttpCommerceApi } from '../core/api/commerce-api';
 import { authInterceptor } from '../core/interceptors/auth-interceptor';
 import { AUTH_SPACE } from '../core/services/auth-service';
 import { AdminCatalogApi, HttpAdminCatalogApi } from './api/admin-catalog-api';
+import { AdminClientsApi, HttpAdminClientsApi } from './api/admin-clients-api';
 import { routes } from './app.routes';
 
 /**
@@ -28,6 +29,8 @@ export const appConfig: ApplicationConfig = {
     { provide: CommerceApi, useClass: HttpCommerceApi },
     // Édition du catalogue : fiche (catalog-service), prix (pricing-service), stock (inventory-service).
     { provide: AdminCatalogApi, useClass: HttpAdminCatalogApi },
+    // Comptes clients : désactiver, réactiver, supprimer (identity-service).
+    { provide: AdminClientsApi, useClass: HttpAdminClientsApi },
     // Factures (BillingApi) et messages (ContactApi) : implémentations HTTP par défaut.
   ],
 };

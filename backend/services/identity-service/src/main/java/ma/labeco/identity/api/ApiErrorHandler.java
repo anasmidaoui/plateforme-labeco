@@ -25,7 +25,7 @@ public class ApiErrorHandler {
             case "ACCOUNT_LOCKED" -> HttpStatus.LOCKED;
             case "ACCOUNT_DISABLED", "WRONG_SPACE" -> HttpStatus.FORBIDDEN;
             case "TOO_MANY_MESSAGES" -> HttpStatus.TOO_MANY_REQUESTS;
-            case "MESSAGE_NOT_FOUND" -> HttpStatus.NOT_FOUND;
+            case "MESSAGE_NOT_FOUND", "CLIENT_NOT_FOUND" -> HttpStatus.NOT_FOUND;
             default -> HttpStatus.BAD_REQUEST;
         };
         return problem(status, e.getCode(), e.getMessage());

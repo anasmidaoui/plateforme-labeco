@@ -44,7 +44,7 @@
         <span class="material-symbols-outlined text-[20px]">verified</span>
         <span class="flex-1">Marques</span>
       </a>
-      <a routerLink="/commandes" [queryParams]="{ vue: 'comptes' }" (click)="sidebarOpen.set(false)" [class]="navClass('comptes')">
+      <a routerLink="/clients" (click)="sidebarOpen.set(false)" [class]="navClass('clients')">
         <span class="material-symbols-outlined text-[20px]">corporate_fare</span>
         <span class="flex-1">Comptes Pro &amp; Clients</span>
       </a>
@@ -90,7 +90,6 @@
         </form>
       </div>
       <div class="flex items-center gap-space-md shrink-0">
-        <span class="hidden md:inline font-code-sm text-code-sm text-success">SLA Système : 99.98%</span>
         <button type="button" aria-label="Notifications" class="relative p-2 text-on-surface-variant hover:text-primary rounded-lg transition-colors">
           <span class="material-symbols-outlined text-[22px]">notifications</span>
           <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>

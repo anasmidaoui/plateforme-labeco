@@ -1,20 +1,30 @@
 <div class="p-gutter flex flex-col gap-space-lg">
   <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
-    <div>
-      <div class="flex items-center gap-space-sm font-code-sm text-code-sm text-tertiary uppercase tracking-wider mb-1">
-        <span>Référentiel médical &amp; chimique</span>
-        <span class="text-outline">•</span>
-        <span>Casablanca dépôt central</span>
-      </div>
+    <div class="min-w-0">
       <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">
         Gestion du catalogue produits &amp; stocks
       </h1>
-      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
-        {{ catalog.products().length }} références actives dans cette instance de démonstration.
-      </p>
+      @if (division()) {
+        <!-- Fil d'Ariane : chaque cran est un lien, « Précédent » marche aussi. -->
+        <nav aria-label="Niveau du catalogue" class="flex flex-wrap items-center gap-1 mt-space-xs font-label-md text-label-md">
+          <a routerLink="/catalogue" class="text-primary hover:underline">Toutes les divisions</a>
+          <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">chevron_right</span>
+          @if (category()) {
+            <a routerLink="/catalogue" [queryParams]="{ division: division() }" class="text-primary hover:underline">
+              {{ currentDivision()?.name ?? division() }}
+            </a>
+            <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">chevron_right</span>
+            <span class="text-on-surface font-semibold" aria-current="page">
+              {{ category() === allCategories ? 'Toutes les références' : category() }}
+            </span>
+          } @else {
+            <span class="text-on-surface font-semibold" aria-current="page">{{ currentDivision()?.name ?? division() }}</span>
+          }
+        </nav>
+      }
     </div>
     <div class="flex flex-wrap items-center gap-space-sm">
-      <button type="button" (click)="exportCsv()" title="Exporte la liste filtrée, lisible par Excel"
+      <button type="button" (click)="exportCsv()" title="Exporte les références du niveau affiché, lisible par Excel"
               class="inline-flex items-center gap-space-xs px-4 py-2 bg-surface-container-lowest ring-1 ring-outline-variant text-primary rounded-lg font-label-md text-label-md font-semibold hover:bg-surface-container-low transition-colors">
         <span class="material-symbols-outlined text-[18px]">cloud_download</span>
         <span>Exporter en CSV ({{ filtered().length }})</span>
@@ -33,162 +43,220 @@
        [attr.role]="note.kind === 'ok' ? 'status' : 'alert'">{{ note.text }}</p>
   }
 
-  <!-- Divisions -->
-  <section id="categories" class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
-    <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-md">Divisions du catalogue</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
-      @for (category of catalog.categories(); track category.id) {
-        <div class="p-space-md bg-surface-container-low rounded-lg flex items-start gap-space-sm">
-          <span class="material-symbols-outlined text-[20px] text-primary shrink-0">{{ category.icon }}</span>
+  @if (!division()) {
+    <!-- Niveau 1 : divisions -->
+    <section class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Divisions du catalogue</h2>
+      <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Choisissez une division pour voir ses catégories.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+        @for (card of divisionCards(); track card.division.id) {
+          <a routerLink="/catalogue" [queryParams]="{ division: card.division.id }"
+             class="group p-space-md bg-surface-container-low rounded-lg ring-1 ring-transparent hover:ring-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary outline-none transition-colors flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-[24px] text-primary shrink-0">{{ card.division.icon }}</span>
+            <div class="min-w-0 flex-1">
+              <div class="font-label-lg text-label-lg text-on-surface font-semibold group-hover:text-primary">{{ card.division.name }}</div>
+              <div class="font-code-sm text-code-sm text-outline">
+                {{ plural(card.count, 'référence') }} · {{ plural(card.categories, 'catégorie') }}
+              </div>
+              @if (card.alerts) {
+                <div class="mt-1 inline-flex items-center gap-1 font-label-md text-label-md text-amber-700">
+                  <span class="material-symbols-outlined text-[16px]">inventory</span>{{ card.alerts }} en alerte de stock
+                </div>
+              }
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-outline group-hover:text-primary shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+        } @empty {
+          <p class="col-span-full font-body-sm text-body-sm text-on-surface-variant">Chargement des divisions…</p>
+        }
+      </div>
+    </section>
+
+    <!-- Indicateurs -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+      <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Valorisation entrepôt</div>
+            <div class="flex items-baseline gap-1 mt-space-xs">
+              <span class="font-headline-lg text-headline-lg text-on-surface font-bold">{{ inventoryValue() | dh: 'entier' }}</span>
+              <span class="font-label-md text-label-md text-on-surface-variant">DH HT</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[22px] text-primary">account_balance_wallet</span>
+        </div>
+      </article>
+      <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Références en alerte</div>
+            <div class="font-headline-lg text-headline-lg text-on-surface font-bold mt-space-xs">{{ alerts() }}</div>
+          </div>
+          <span class="material-symbols-outlined text-[22px] text-amber-600">inventory</span>
+        </div>
+      </article>
+      <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Divisions actives</div>
+            <div class="font-headline-lg text-headline-lg text-on-surface font-bold mt-space-xs">{{ catalog.categories().length }}</div>
+          </div>
+          <span class="material-symbols-outlined text-[22px] text-primary">category</span>
+        </div>
+      </article>
+    </section>
+  } @else if (!category()) {
+    <!-- Niveau 2 : catégories de la division -->
+    <section class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
+      <div class="flex flex-wrap items-start justify-between gap-space-sm mb-space-md">
+        <div class="flex items-start gap-space-sm min-w-0">
+          <span class="material-symbols-outlined text-[24px] text-primary shrink-0">{{ currentDivision()?.icon ?? 'category' }}</span>
           <div class="min-w-0">
-            <div class="font-label-lg text-label-lg text-on-surface font-semibold">{{ category.name }}</div>
-            <div class="font-code-sm text-code-sm text-outline">{{ category.productCount }} références au référentiel</div>
+            <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">{{ currentDivision()?.name ?? division() }}</h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Choisissez une catégorie pour voir ses références.</p>
           </div>
         </div>
-      }
-    </div>
-  </section>
+        <a routerLink="/catalogue" [queryParams]="{ division: division(), categorie: allCategories }"
+           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg ring-1 ring-outline-variant text-primary font-label-md text-label-md hover:bg-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[18px]">list</span>
+          <span>Toutes les références de la division</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-space-md">
+        @for (card of categoryCards(); track card.name) {
+          <a routerLink="/catalogue" [queryParams]="{ division: division(), categorie: card.name }"
+             class="group p-space-md bg-surface-container-low rounded-lg ring-1 ring-transparent hover:ring-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary outline-none transition-colors flex items-center gap-space-sm">
+            <div class="min-w-0 flex-1">
+              <div class="font-label-lg text-label-lg text-on-surface font-semibold group-hover:text-primary">{{ card.name }}</div>
+              <div class="font-code-sm text-code-sm" [class]="card.count ? 'text-outline' : 'text-outline/70'">
+                {{ card.count ? plural(card.count, 'référence') : 'Aucune référence' }}
+                @if (card.alerts) {
+                  <span class="text-amber-700"> · {{ card.alerts }} en alerte</span>
+                }
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-outline group-hover:text-primary shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+        } @empty {
+          <p class="col-span-full font-body-sm text-body-sm text-on-surface-variant">
+            @if (currentDivision()) {
+              Aucune catégorie dans cette division.
+            } @else {
+              Division introuvable. <a routerLink="/catalogue" class="text-primary hover:underline">Revenir aux divisions</a>
+            }
+          </p>
+        }
+      </div>
+    </section>
+  }
 
-  <!-- Indicateurs -->
-  <section class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
-    <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
-      <div class="flex items-start justify-between">
-        <div>
-          <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Valorisation entrepôt</div>
-          <div class="flex items-baseline gap-1 mt-space-xs">
-            <span class="font-headline-lg text-headline-lg text-on-surface font-bold">{{ inventoryValue() | dh: 'entier' }}</span>
-            <span class="font-label-md text-label-md text-on-surface-variant">DH HT</span>
-          </div>
-        </div>
-        <span class="material-symbols-outlined text-[22px] text-primary">account_balance_wallet</span>
-      </div>
-    </article>
-    <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
-      <div class="flex items-start justify-between">
-        <div>
-          <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Références en alerte</div>
-          <div class="font-headline-lg text-headline-lg text-on-surface font-bold mt-space-xs">{{ alerts() }}</div>
-        </div>
-        <span class="material-symbols-outlined text-[22px] text-amber-600">inventory</span>
-      </div>
-    </article>
-    <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">
-      <div class="flex items-start justify-between">
-        <div>
-          <div class="font-label-md text-label-md text-outline uppercase tracking-wider">Divisions actives</div>
-          <div class="font-headline-lg text-headline-lg text-on-surface font-bold mt-space-xs">{{ catalog.categories().length }}</div>
-        </div>
-        <span class="material-symbols-outlined text-[22px] text-primary">category</span>
-      </div>
-    </article>
-  </section>
-
-  <!-- Filtres -->
+  <!-- Recherche et filtres du niveau affiché -->
   <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-wrap items-center gap-space-md">
     <div class="relative flex-1 min-w-[240px]">
       <span class="material-symbols-outlined text-[20px] absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
       <input type="search" [ngModel]="query()" (ngModelChange)="setQuery($event)"
-             placeholder="Référence, désignation ou numéro CAS" aria-label="Rechercher un produit"
+             [placeholder]="'Référence, désignation ou CAS ' + scopeLabel()" aria-label="Rechercher un produit"
              class="w-full h-10 pl-10 pr-3 bg-surface-container-low font-body-sm text-body-sm rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
     </div>
-    <select [ngModel]="categoryFilter()" (ngModelChange)="categoryFilter.set($event)" aria-label="Filtrer par division"
-            class="h-10 px-3 bg-surface-container-low font-label-md text-label-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
-      <option value="toutes">Toutes les divisions</option>
-      @for (category of catalog.categories(); track category.id) {
-        <option [value]="category.id">{{ category.name }}</option>
+    @if (showProducts()) {
+      <select [ngModel]="stockFilter()" (ngModelChange)="stockFilter.set($event)" aria-label="Filtrer par disponibilité"
+              class="h-10 px-3 bg-surface-container-low font-label-md text-label-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+        <option value="tous">Toutes disponibilités</option>
+        <option value="in-stock">En stock</option>
+        <option value="low-stock">Stock limité</option>
+        <option value="on-order">Sur commande</option>
+        <option value="out-of-stock">Rupture</option>
+      </select>
+      <span class="font-body-sm text-body-sm text-on-surface-variant">{{ plural(filtered().length, 'référence') }}</span>
+      @if (selection().size) {
+        <div class="flex items-center gap-space-sm px-3 py-2 bg-primary/10 rounded-lg">
+          <span class="font-label-md text-label-md text-primary font-semibold">{{ selection().size }} sélectionné(s)</span>
+          <button type="button" (click)="archiveSelection()" [disabled]="busy()"
+                  class="font-label-md text-label-md text-error hover:underline disabled:opacity-60">Archiver la sélection</button>
+        </div>
       }
-    </select>
-    <select [ngModel]="stockFilter()" (ngModelChange)="stockFilter.set($event)" aria-label="Filtrer par disponibilité"
-            class="h-10 px-3 bg-surface-container-low font-label-md text-label-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
-      <option value="tous">Toutes disponibilités</option>
-      <option value="in-stock">En stock</option>
-      <option value="low-stock">Stock limité</option>
-      <option value="on-order">Sur commande</option>
-      <option value="out-of-stock">Rupture</option>
-    </select>
-    @if (selection().size) {
-      <div class="flex items-center gap-space-sm px-3 py-2 bg-primary/10 rounded-lg">
-        <span class="font-label-md text-label-md text-primary font-semibold">{{ selection().size }} sélectionné(s)</span>
-        <button type="button" (click)="archiveSelection()" [disabled]="busy()"
-                class="font-label-md text-label-md text-error hover:underline disabled:opacity-60">Archiver la sélection</button>
-      </div>
     }
   </div>
 
-  <!-- Tableau produits -->
-  <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left min-w-[900px]">
-        <thead class="bg-surface-container-low">
-          <tr>
-            <th class="px-space-md py-3 w-10">
-              <input type="checkbox" (change)="toggleAll()"
-                     [checked]="selection().size > 0 && selection().size === filtered().length"
-                     aria-label="Tout sélectionner" class="w-4 h-4 rounded accent-primary">
-            </th>
-            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Produit</th>
-            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Division</th>
-            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Disponibilité</th>
-            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Stock</th>
-            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Prix HT</th>
-            <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (product of filtered(); track product.id) {
-            <tr class="border-t border-surface-container-low hover:bg-surface-container-low/60 transition-colors">
-              <td class="px-space-md py-3">
-                <input type="checkbox" [checked]="selection().has(product.id)" (change)="toggleSelection(product.id)"
-                       [attr.aria-label]="'Sélectionner ' + product.shortName" class="w-4 h-4 rounded accent-primary">
-              </td>
-              <td class="px-space-md py-3">
-                <div class="flex items-center gap-space-sm">
-                  <img [src]="product.image" [alt]="product.imageAlt" loading="lazy"
-                       class="w-10 h-10 object-contain bg-surface-container-low rounded shrink-0">
-                  <div class="min-w-0">
-                    <div class="font-label-md text-label-md text-on-surface truncate max-w-[280px]">{{ product.shortName }}</div>
-                    <div class="font-code-sm text-code-sm text-outline">
-                      {{ product.ref }}@if (product.cas) { · CAS {{ product.cas }} }
+  @if (showProducts()) {
+    <!-- Niveau 3 : références -->
+    <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left min-w-[900px]">
+          <thead class="bg-surface-container-low">
+            <tr>
+              <th class="px-space-md py-3 w-10">
+                <input type="checkbox" (change)="toggleAll()"
+                       [checked]="selection().size > 0 && selection().size === filtered().length"
+                       aria-label="Tout sélectionner" class="w-4 h-4 rounded accent-primary">
+              </th>
+              <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Produit</th>
+              <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Catégorie</th>
+              <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider">Disponibilité</th>
+              <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Stock</th>
+              <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Prix HT</th>
+              <th class="px-space-md py-3 font-label-md text-label-md text-outline uppercase tracking-wider text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of filtered(); track product.id) {
+              <tr class="border-t border-surface-container-low hover:bg-surface-container-low/60 transition-colors">
+                <td class="px-space-md py-3">
+                  <input type="checkbox" [checked]="selection().has(product.id)" (change)="toggleSelection(product.id)"
+                         [attr.aria-label]="'Sélectionner ' + product.shortName" class="w-4 h-4 rounded accent-primary">
+                </td>
+                <td class="px-space-md py-3">
+                  <div class="flex items-center gap-space-sm">
+                    <img [src]="product.image" [alt]="product.imageAlt" loading="lazy"
+                         class="w-10 h-10 object-contain bg-surface-container-low rounded shrink-0">
+                    <div class="min-w-0">
+                      <div class="font-label-md text-label-md text-on-surface truncate max-w-[280px]">{{ product.shortName }}</div>
+                      <div class="font-code-sm text-code-sm text-outline">
+                        {{ product.ref }}@if (product.cas) { · CAS {{ product.cas }} }
+                      </div>
                     </div>
                   </div>
-                </div>
-              </td>
-              <td class="px-space-md py-3 font-body-sm text-body-sm text-on-surface-variant">
-                {{ catalog.categoryById(product.categoryId)?.name }}
-              </td>
-              <td class="px-space-md py-3">
-                <span class="px-2 py-0.5 font-label-md text-label-md rounded" [class]="palette(product)">{{ stockLabels[product.stockStatus] }}</span>
-              </td>
-              <td class="px-space-md py-3 font-code-md text-code-md text-right">{{ product.stockQty }}</td>
-              <td class="px-space-md py-3 font-code-md text-code-md text-right">{{ product.price | dh: 'entier' }} DH</td>
-              <td class="px-space-md py-3">
-                <div class="flex items-center justify-end gap-1">
-                  <a [href]="shopUrl + '/produit/' + product.slug" target="_blank" rel="noopener" title="Voir la fiche sur la boutique"
-                     class="p-1.5 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
-                    <span class="material-symbols-outlined text-[18px]">visibility</span>
-                  </a>
-                  <button type="button" title="Modifier la fiche, le prix et le stock" (click)="edit(product.slug)"
-                          class="p-1.5 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
-                    <span class="material-symbols-outlined text-[18px]">edit</span>
-                  </button>
-                  <button type="button" title="Archiver la référence" (click)="archive(product)" [disabled]="busy()"
-                          class="p-1.5 rounded text-outline hover:text-error hover:bg-surface-container transition-colors">
-                    <span class="material-symbols-outlined text-[18px]">archive</span>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="7" class="px-space-md py-space-xl text-center font-body-md text-body-md text-on-surface-variant">
-                Aucune référence ne correspond à ces critères.
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+                </td>
+                <td class="px-space-md py-3 font-body-sm text-body-sm text-on-surface-variant">
+                  <div>{{ product.subCategory }}</div>
+                  @if (!division()) {
+                    <div class="font-code-sm text-code-sm text-outline">{{ catalog.categoryById(product.categoryId)?.name }}</div>
+                  }
+                </td>
+                <td class="px-space-md py-3">
+                  <span class="px-2 py-0.5 font-label-md text-label-md rounded" [class]="palette(product)">{{ stockLabels[product.stockStatus] }}</span>
+                </td>
+                <td class="px-space-md py-3 font-code-md text-code-md text-right">{{ product.stockQty }}</td>
+                <td class="px-space-md py-3 font-code-md text-code-md text-right">{{ product.price | dh: 'entier' }} DH</td>
+                <td class="px-space-md py-3">
+                  <div class="flex items-center justify-end gap-1">
+                    <a [href]="shopUrl + '/produit/' + product.slug" target="_blank" rel="noopener" title="Voir la fiche sur la boutique"
+                       class="p-1.5 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">visibility</span>
+                    </a>
+                    <button type="button" title="Modifier la fiche, le prix et le stock" (click)="edit(product.slug)"
+                            class="p-1.5 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">edit</span>
+                    </button>
+                    <button type="button" title="Archiver la référence" (click)="archive(product)" [disabled]="busy()"
+                            class="p-1.5 rounded text-outline hover:text-error hover:bg-surface-container transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">archive</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="px-space-md py-space-xl text-center font-body-md text-body-md text-on-surface-variant">
+                  Aucune référence ne correspond à ces critères.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
+  }
 
   <!-- Références archivées -->
   <section class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md">

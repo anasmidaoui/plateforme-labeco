@@ -61,7 +61,7 @@ docker compose --profile full up -d
 |---|---|
 | http://localhost:8080 | La boutique (clients), servie par nginx |
 | http://localhost:8090 | La console d'administration (personnel LabEco), servie par le même nginx |
-| http://localhost:8080/api/… | API relayée par nginx : `/api/auth` et `/api/contact` vers identity, `/api/cart` vers cart, `/api/orders` vers order, `/api/invoices` vers billing, `/api/pricing/admin` et `/api/inventory/admin` vers pricing et inventory, le reste vers catalog |
+| http://localhost:8080/api/… | API relayée par nginx : `/api/auth` et `/api/contact` vers identity (et `/api/identity/admin` par la console), `/api/cart` vers cart, `/api/orders` vers order, `/api/invoices` vers billing, `/api/pricing/admin` et `/api/inventory/admin` vers pricing et inventory, le reste vers catalog |
 | http://localhost:8080/vwr/images/… | Les 3 045 images VWR |
 | 8081 – 8088 | Les huit services, exposés directement |
 | http://localhost:15672 | Console RabbitMQ (`labeco` / `labeco`) |
@@ -295,6 +295,9 @@ console.
 | `GET /api/auth/me` | Profil du porteur du jeton |
 | `POST /api/auth/password-reset` | Envoie par e-mail un lien vers `/mot-de-passe/nouveau?jeton=…` |
 | `POST /api/auth/password-reset/confirm` | Nouveau mot de passe, avec le jeton du lien |
+| `GET /api/identity/admin/clients` | Console : comptes clients avec leur laboratoire (admin) |
+| `PATCH /api/identity/admin/clients/{id}/active` | Console : désactive ou réactive un compte client (admin) |
+| `DELETE /api/identity/admin/clients/{id}` | Console : supprime un compte client, et son laboratoire s'il n'en a plus aucun (admin) |
 
 - Mots de passe hachés en **BCrypt** ; e-mail et ICE uniques.
 - **5 échecs verrouillent le compte 15 min**, même message pour un e-mail

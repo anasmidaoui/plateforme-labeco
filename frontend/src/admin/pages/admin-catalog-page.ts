@@ -1,17 +1,43 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { AdminCatalogApi, AdminCategory, AdminProduct, ArchivedProduct } from '../api/admin-catalog-api';
 import { SITES } from '../../core/data/sites';
-import { Product, STOCK_LABELS, StockStatus } from '../../core/models/catalog';
+import { Category, Product, STOCK_LABELS, StockStatus } from '../../core/models/catalog';
 import { CatalogService } from '../../core/services/catalog-service';
 import { DirhamPipe } from '../../shared/pipes/dirham-pipe';
 import { queryParamSignal } from '../../shared/utils/query-param';
 import { ProductEditor } from './product-editor';
 
+/** ?categorie= pour toutes les références d'une division, sans tri par catégorie. */
+const ALL_CATEGORIES = 'toutes';
+
+/** Carte cliquable : une division, ou une catégorie d'une division. */
+interface GroupCard {
+  count: number;
+  /** Références qui ne sont pas « En stock ». */
+  alerts: number;
+}
+
+interface DivisionCard extends GroupCard {
+  division: Category;
+  categories: number;
+}
+
+interface CategoryCard extends GroupCard {
+  name: string;
+}
+
+/**
+ * Catalogue en trois niveaux, portés par l'URL pour que « Précédent »
+ * remonte d'un cran : les divisions, puis les catégories d'une division
+ * (?division=), puis ses références (?division=&categorie=). Une recherche
+ * (?q=) affiche les références trouvées dans le niveau courant.
+ */
 @Component({
   selector: 'app-admin-catalog-page',
-  imports: [FormsModule, DirhamPipe, ProductEditor],
+  imports: [FormsModule, RouterLink, DirhamPipe, ProductEditor],
   templateUrl: './admin-catalog-page.html',
 })
 export class AdminCatalogPage {
@@ -38,14 +64,92 @@ export class AdminCatalogPage {
   /** Filtre texte, porté par l'URL (?q=) : la barre de la console peut le poser. */
   private readonly queryParam = queryParamSignal('q');
   protected readonly query = this.queryParam.value;
-  protected readonly categoryFilter = signal('toutes');
+  /** Slug de la division ouverte, vide au premier niveau. */
+  protected readonly division = queryParamSignal('division').value;
+  /** Nom de la catégorie ouverte, ALL_CATEGORIES pour toute la division, vide sinon. */
+  protected readonly category = queryParamSignal('categorie').value;
+  protected readonly allCategories = ALL_CATEGORIES;
   protected readonly stockFilter = signal<StockStatus | 'tous'>('tous');
-  protected readonly selection = signal<Set<string>>(new Set());
+  /** Vidée à chaque changement de division ou de catégorie. */
+  protected readonly selection = linkedSignal<string, Set<string>>({
+    source: () => `${this.division()}|${this.category()}`,
+    computation: () => new Set(),
+  });
 
+  protected readonly currentDivision = computed(() =>
+    this.division() ? this.catalog.categoryById(this.division()) : undefined,
+  );
+
+  /** Les références s'affichent dans une catégorie, ou dès qu'une recherche est saisie. */
+  protected readonly showProducts = computed(() => !!this.category() || !!this.query().trim());
+
+  /** Références chargées, rangées par division puis par catégorie. */
+  private readonly tree = computed(() => {
+    const divisions = new Map<string, Map<string, Product[]>>();
+    for (const product of this.catalog.products()) {
+      let categories = divisions.get(product.categoryId);
+      if (!categories) {
+        categories = new Map();
+        divisions.set(product.categoryId, categories);
+      }
+      const name = product.subCategory || 'Sans catégorie';
+      const list = categories.get(name);
+      if (list) {
+        list.push(product);
+      } else {
+        categories.set(name, [product]);
+      }
+    }
+    return divisions;
+  });
+
+  protected readonly divisionCards = computed<DivisionCard[]>(() =>
+    this.catalog.categories().map((division) => {
+      const categories = this.tree().get(division.id);
+      const products = categories ? [...categories.values()].flat() : [];
+      return {
+        division,
+        // Avant l'arrivée des références, le décompte annoncé par l'API.
+        count: categories ? products.length : division.productCount,
+        alerts: countAlerts(products),
+        categories: categories?.size ?? division.subcategories?.length ?? 0,
+      };
+    }),
+  );
+
+  /**
+   * Catégories de la division ouverte, les plus fournies d'abord. Celles
+   * encore vides (connues du référentiel) suivent, pour y créer une référence.
+   */
+  protected readonly categoryCards = computed<CategoryCard[]>(() => {
+    const division = this.division();
+    if (!division) {
+      return [];
+    }
+    const groups = this.tree().get(division) ?? new Map<string, Product[]>();
+    const cards: CategoryCard[] = [...groups].map(([name, products]) => ({
+      name,
+      count: products.length,
+      alerts: countAlerts(products),
+    }));
+    for (const category of this.categories()) {
+      if (category.divisionSlug === division && !groups.has(category.name)) {
+        cards.push({ name: category.name, count: 0, alerts: 0 });
+      }
+    }
+    return cards.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'fr'));
+  });
+
+  /** Références du niveau courant, filtrées par la recherche et la disponibilité. */
   protected readonly filtered = computed(() => {
     const needle = this.query().toLowerCase().trim();
+    const division = this.division();
+    const category = this.category();
     return this.catalog.products().filter((product) => {
-      if (this.categoryFilter() !== 'toutes' && product.categoryId !== this.categoryFilter()) {
+      if (division && product.categoryId !== division) {
+        return false;
+      }
+      if (category && category !== ALL_CATEGORIES && (product.subCategory || 'Sans catégorie') !== category) {
         return false;
       }
       if (this.stockFilter() !== 'tous' && product.stockStatus !== this.stockFilter()) {
@@ -60,6 +164,16 @@ export class AdminCatalogPage {
         (product.cas ?? '').includes(needle)
       );
     });
+  });
+
+  /** Où porte la recherche, pour le libellé du champ. */
+  protected readonly scopeLabel = computed(() => {
+    const category = this.category();
+    if (category && category !== ALL_CATEGORIES) {
+      return `dans « ${category} »`;
+    }
+    const division = this.currentDivision();
+    return division ? `dans ${division.name}` : 'dans tout le catalogue';
   });
 
   /** Valorisation du stock au prix catalogue, affichée en tête d'écran. */
@@ -229,6 +343,10 @@ export class AdminCatalogPage {
     );
   }
 
+  protected plural(count: number, word: string): string {
+    return `${count} ${word}${count > 1 ? 's' : ''}`;
+  }
+
   protected palette(product: Product): string {
     switch (product.stockStatus) {
       case 'in-stock':
@@ -241,4 +359,8 @@ export class AdminCatalogPage {
         return 'bg-red-500/10 text-red-700';
     }
   }
+}
+
+function countAlerts(products: Product[]): number {
+  return products.filter((product) => product.stockStatus !== 'in-stock').length;
 }

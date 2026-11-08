@@ -55,6 +55,11 @@ export const routes: Routes = [
         title: 'Marques | Console LabEco',
         loadComponent: () => import('./pages/admin-brands-page').then((m) => m.AdminBrandsPage),
       },
+      {
+        path: 'clients',
+        title: 'Comptes clients | Console LabEco',
+        loadComponent: () => import('./pages/admin-clients-page').then((m) => m.AdminClientsPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -52,15 +52,11 @@ export class AdminLayout {
 
   /**
    * Rubrique du menu à mettre en évidence. routerLinkActive ne suffit pas :
-   * « Comptes » est /commandes?vue=comptes, « Devis » et « Statistiques »
-   * sont des ancres du tableau de bord.
+   * « Devis » et « Statistiques » sont des ancres du tableau de bord.
    */
   protected readonly section = computed(() => {
     const tree = this.router.parseUrl(this.url());
     const page = tree.root.children[PRIMARY_OUTLET]?.segments[0]?.path ?? '';
-    if (page === 'commandes') {
-      return tree.queryParams['vue'] === 'comptes' ? 'comptes' : 'commandes';
-    }
     if (page === '') {
       return tree.fragment === 'devis' || tree.fragment === 'statistiques' ? tree.fragment : 'tableau';
     }
