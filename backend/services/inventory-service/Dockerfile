@@ -10,6 +10,10 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /build
 
+# Une coupure réseau pendant un téléchargement est retentée au lieu de faire
+# échouer le build, même une fois la requête envoyée (Maven 3.9 lit MAVEN_ARGS).
+ENV MAVEN_ARGS="-Daether.connector.http.retryHandler.count=5 -Daether.connector.http.retryHandler.requestSentEnabled=true"
+
 # Les POM d'abord : tant qu'aucune dépendance ne change, cette couche et le
 # téléchargement du dépôt Maven restent en cache.
 COPY pom.xml .
@@ -24,13 +28,17 @@ COPY services/cart-service/pom.xml      services/cart-service/
 COPY services/order-service/pom.xml     services/order-service/
 COPY services/quote-service/pom.xml     services/quote-service/
 COPY services/billing-service/pom.xml   services/billing-service/
-RUN mvn -B -q -pl services/inventory-service -am dependency:go-offline -DskipTests
+# Dépôt Maven local dans un cache BuildKit, partagé par tous les services et
+# gardé d'un build à l'autre : chaque dépendance n'est téléchargée qu'une fois
+# par serveur, même quand une couche est reconstruite. « locked » : deux builds
+# en parallèle n'écrivent jamais en même temps dans le dépôt.
+RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B -q -pl services/inventory-service -am dependency:go-offline -DskipTests
 
 COPY common   common
 COPY services services
 
 # -am construit aussi les modules common dont ce service dépend, et rien d'autre.
-RUN mvn -B -q -pl services/inventory-service -am package -DskipTests \
+RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B -q -pl services/inventory-service -am package -DskipTests \
  && cp services/inventory-service/target/inventory-service-*.jar /build/app.jar
 
 # --- Étape 2 : exécution -----------------------------------------------------
