@@ -355,12 +355,17 @@ export class AdminCatalogPage {
         return 'bg-amber-500/10 text-amber-700';
       case 'on-order':
         return 'bg-secondary-container text-on-secondary-container';
+      case 'average-delay':
+        return 'bg-sky-500/10 text-sky-800';
       default:
         return 'bg-red-500/10 text-red-700';
     }
   }
 }
 
+/** Un délai moyen est un mode de vente normal, pas une alerte de stock. */
 function countAlerts(products: Product[]): number {
-  return products.filter((product) => product.stockStatus !== 'in-stock').length;
+  return products.filter(
+    (product) => product.stockStatus !== 'in-stock' && product.stockStatus !== 'average-delay',
+  ).length;
 }

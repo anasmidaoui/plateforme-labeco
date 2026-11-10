@@ -1,0 +1,12 @@
+# Tableaux de bord versionnés dans le dépôt (docker/monitoring/grafana/dashboards) :
+# ils se modifient dans le JSON, pas dans l'interface.
+apiVersion: 1
+
+providers:
+  - name: labeco
+    folder: LabEco
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards

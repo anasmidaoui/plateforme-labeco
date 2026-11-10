@@ -122,6 +122,9 @@ export class ProductEditor {
   protected readonly tiers = signal<{ minQty: number; unitPrice: number }[]>([]);
   protected readonly stock = signal<StockView | null>(null);
   protected readonly stockDraft = signal<WarehouseStockInput[]>([]);
+  /** « Délai moyen : N j » quand le stock est épuisé ; réglé pour tout le produit. */
+  protected readonly averageDelayEnabled = signal(false);
+  protected readonly averageDelayDays = signal(5);
 
   constructor() {
     effect(() => {
@@ -373,6 +376,10 @@ export class ProductEditor {
 
   private showStock(stock: StockView): void {
     this.stock.set(stock);
+    this.averageDelayEnabled.set(stock.averageDelayDays !== null && stock.averageDelayDays !== undefined);
+    if (stock.averageDelayDays) {
+      this.averageDelayDays.set(stock.averageDelayDays);
+    }
     this.stockDraft.set(
       stock.warehouses.map((warehouse) => ({
         code: warehouse.code,
@@ -461,6 +468,51 @@ export class ProductEditor {
         this.error.set(error.message);
       },
     });
+  }
+
+  /**
+   * Délai moyen du produit : écrit pour chacun de ses conditionnements, puis
+   * la pastille du conditionnement affiché est relue (elle en dépend).
+   */
+  protected saveAverageDelay(): void {
+    const product = this.product();
+    const variant = this.variant();
+    if (!product || !variant || this.saving()) {
+      return;
+    }
+    const days = Math.round(Number(this.averageDelayDays()));
+    if (this.averageDelayEnabled() && !(days >= 1 && days <= 365)) {
+      this.error.set('Le délai moyen doit être compris entre 1 et 365 jours.');
+      return;
+    }
+    this.saving.set(true);
+    this.error.set(null);
+    this.api
+      .setAverageDelay(
+        product.variants.map((candidate) => candidate.id),
+        this.averageDelayEnabled() ? days : null,
+      )
+      .pipe(concatMap(() => this.api.stock(variant.id)))
+      .subscribe({
+        next: (stock) => {
+          this.saving.set(false);
+          this.showStock(stock);
+          this.patchListedVariant(variant.ref, {
+            stockStatus: stock.stockStatus,
+            stockQty: stock.qtyAvailable,
+            ...(stock.stockStatus === 'average-delay' ? { leadTime: `${stock.averageDelayDays} j` } : {}),
+          });
+          this.notice.set(
+            stock.averageDelayDays
+              ? `Délai moyen de ${stock.averageDelayDays} j enregistré : affiché dès que le stock est épuisé.`
+              : 'Délai moyen retiré : sans stock, le produit redevient « Rupture » ou « Sur commande ».',
+          );
+        },
+        error: (error: Error) => {
+          this.saving.set(false);
+          this.error.set(error.message);
+        },
+      });
   }
 
   /** La liste de la boutique montre un conditionnement par produit : on ne la touche que pour celui-là. */

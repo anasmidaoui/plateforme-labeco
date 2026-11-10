@@ -47,7 +47,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // /error : sans lui, une erreur imprevue repondrait 401 au lieu de 500.
-                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/error")
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/error",
+                                // Lu par Prometheus sur le port de gestion, jamais publié.
+                                "/actuator/prometheus")
                         .permitAll()
                         // Emettre, regler, annuler : l'administration seulement.
                         .requestMatchers(HttpMethod.POST, "/api/invoices").hasRole("ADMIN")

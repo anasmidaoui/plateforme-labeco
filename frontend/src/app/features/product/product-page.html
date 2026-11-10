@@ -152,9 +152,48 @@
             <span class="material-symbols-outlined text-[20px] text-primary shrink-0">warehouse</span>
             <div class="min-w-0">
               <app-stock-badge [status]="item.stockStatus" [leadTime]="item.leadTime" [quantity]="item.stockQty" />
-              <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                Entrepôt central de Casablanca (Tit Mellil). Expédition garantie sous {{ item.leadTime }} partout au Maroc via fret spécialisé réactif/machine.
-              </p>
+              <!-- Phrase tirée des dépôts réels (page Dépôts de la console), jamais d'un texte figé. -->
+              @switch (item.stockStatus) {
+                @case ('average-delay') {
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                    Aucun stock en dépôt : approvisionné à la demande auprès du fabricant, livraison en {{ item.leadTime }} en moyenne.
+                  </p>
+                }
+                @case ('on-order') {
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                    @if (nextRestock(); as restock) {
+                      Réapprovisionnement attendu le {{ restock.date }} ({{ restock.name }}) : la commande est acceptée et expédiée dès réception.
+                    } @else {
+                      Réapprovisionnement en cours : la commande est acceptée et expédiée dès réception.
+                    }
+                  </p>
+                }
+                @case ('out-of-stock') {
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                    Aucun stock dans nos dépôts pour le moment : demandez un devis, nos équipes cherchent une solution.
+                  </p>
+                }
+                @default {
+                  @if (stockedDepots().length) {
+                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                      En stock {{ stockedDepots().length > 1 ? 'dans nos ' + stockedDepots().length + ' dépôts' : 'dans notre dépôt' }} :
+                    </p>
+                    <ul class="mt-1 flex flex-col gap-0.5">
+                      @for (depot of stockedDepots(); track depot.name) {
+                        <li class="flex flex-wrap items-center gap-x-1 font-body-sm text-body-sm text-on-surface">
+                          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">location_on</span>
+                          <span class="font-semibold">{{ depot.name }}</span>
+                          <span class="text-on-surface-variant">
+                            — {{ depot.qtyAvailable }} disponible{{ depot.qtyAvailable > 1 ? 's' : '' }}, expédition sous {{ depot.leadTime }}
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">En stock : expédition sous {{ item.leadTime }}.</p>
+                  }
+                }
+              }
             </div>
           </div>
 

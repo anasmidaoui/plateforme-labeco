@@ -85,7 +85,7 @@ class OrderStockTest {
     @Test
     void lExpeditionRetireLaCommandeDuStock() {
         when(orders.statusOf(99L)).thenReturn(Optional.of(OrderStatus.EN_PREPARATION));
-        when(orders.updateStatus(99L, OrderStatus.EN_PREPARATION, OrderStatus.EXPEDIEE, null)).thenReturn(true);
+        when(orders.updateStatus(99L, OrderStatus.EN_PREPARATION, OrderStatus.EXPEDIEE, null, null)).thenReturn(true);
         when(orders.stockedLines(99L)).thenReturn(List.of(new StockedLine("112-4193", "Gants en nitrile", 4193L, 3)));
 
         service.changeStatus(99L, "expediee", null);
@@ -96,7 +96,7 @@ class OrderStockTest {
     @Test
     void uneCommandeAncienneRetrouveSaVarianteParLaReference() {
         when(orders.statusOf(99L)).thenReturn(Optional.of(OrderStatus.EN_PREPARATION));
-        when(orders.updateStatus(99L, OrderStatus.EN_PREPARATION, OrderStatus.EXPEDIEE, null)).thenReturn(true);
+        when(orders.updateStatus(99L, OrderStatus.EN_PREPARATION, OrderStatus.EXPEDIEE, null, null)).thenReturn(true);
         when(orders.stockedLines(99L)).thenReturn(List.of(new StockedLine("112-4193", "Gants en nitrile", null, 3)));
 
         service.changeStatus(99L, "expediee", null);
@@ -107,7 +107,7 @@ class OrderStockTest {
     @Test
     void onNExpediePasCeQuiNEstPasEnStock() {
         when(orders.statusOf(99L)).thenReturn(Optional.of(OrderStatus.EN_PREPARATION));
-        when(orders.updateStatus(99L, OrderStatus.EN_PREPARATION, OrderStatus.EXPEDIEE, null)).thenReturn(true);
+        when(orders.updateStatus(99L, OrderStatus.EN_PREPARATION, OrderStatus.EXPEDIEE, null, null)).thenReturn(true);
         when(orders.stockedLines(99L)).thenReturn(List.of(new StockedLine("112-4193", "Gants en nitrile", 4193L, 3)));
         doThrow(new ShortStock(4193, 1, 3)).when(inventory).ship(eq(99L), anyList());
 
@@ -121,7 +121,7 @@ class OrderStockTest {
     @Test
     void lAnnulationRendLeStockReserve() {
         when(orders.statusOf(99L)).thenReturn(Optional.of(OrderStatus.VALIDEE));
-        when(orders.updateStatus(99L, OrderStatus.VALIDEE, OrderStatus.ANNULEE, "client")).thenReturn(true);
+        when(orders.updateStatus(99L, OrderStatus.VALIDEE, OrderStatus.ANNULEE, "client", null)).thenReturn(true);
 
         service.changeStatus(99L, "annulee", "client");
 
@@ -131,7 +131,7 @@ class OrderStockTest {
     @Test
     void lesAutresEtapesNeTouchentPasAuStock() {
         when(orders.statusOf(99L)).thenReturn(Optional.of(OrderStatus.EN_ATTENTE));
-        when(orders.updateStatus(99L, OrderStatus.EN_ATTENTE, OrderStatus.VALIDEE, null)).thenReturn(true);
+        when(orders.updateStatus(99L, OrderStatus.EN_ATTENTE, OrderStatus.VALIDEE, null, null)).thenReturn(true);
 
         service.changeStatus(99L, "validee", null);
 
@@ -139,5 +139,17 @@ class OrderStockTest {
         verify(inventory, never()).release(anyLong());
         verify(orders, never()).stockedLines(anyLong());
         verify(catalog, never()).pricedVariants(anyList());
+    }
+
+    @org.junit.jupiter.api.Test
+    void lAuteurDUnChangementDeStatutPartALHistorique() {
+        when(orders.statusOf(99L)).thenReturn(java.util.Optional.of(OrderStatus.EN_ATTENTE));
+        when(orders.updateStatus(99L, OrderStatus.EN_ATTENTE, OrderStatus.VALIDEE, null, "admin@labeco.ma"))
+                .thenReturn(true);
+
+        service.changeStatus(99L, "validee", null, "admin@labeco.ma");
+
+        org.mockito.Mockito.verify(orders)
+                .updateStatus(99L, OrderStatus.EN_ATTENTE, OrderStatus.VALIDEE, null, "admin@labeco.ma");
     }
 }

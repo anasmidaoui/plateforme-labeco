@@ -100,6 +100,10 @@
                       <span>Facturer</span>
                     </button>
                   }
+                  <a routerLink="/historique" [queryParams]="{ type: 'commande', id: order.id }" title="Historique de la commande"
+                     class="p-1.5 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">history</span>
+                  </a>
                   <button type="button" (click)="toggle(order.id)" [title]="expanded() === order.id ? 'Replier' : 'Voir le détail'"
                           class="p-1.5 rounded text-outline hover:text-primary hover:bg-surface-container transition-colors">
                     <span class="material-symbols-outlined text-[18px]">{{ expanded() === order.id ? 'expand_less' : 'expand_more' }}</span>

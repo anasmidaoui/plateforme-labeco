@@ -1,0 +1,235 @@
+# =============================================================================
+# Alertes LabEco — envoyées par e-mail à ALERT_EMAIL (voir .env.example), par
+# le même serveur SMTP que la boutique (MAIL_HOST…). En développement, ce
+# serveur est Mailpit : les alertes s'y lisent sur le port 8025.
+#
+# Aucune alerte n'agit sur les conteneurs : elles préviennent, on décide.
+#
+# Grafana remplace $NOM par la variable d'environnement dans ce fichier : les
+# messages utilisent donc .Labels et .Values, jamais $labels ou $values.
+# =============================================================================
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: LabEco e-mail
+    receivers:
+      - uid: labeco-email
+        type: email
+        settings:
+          addresses: ${ALERT_EMAIL}
+          singleEmail: true
+
+policies:
+  - orgId: 1
+    receiver: LabEco e-mail
+    group_by: ["grafana_folder", "alertname"]
+    group_wait: 30s
+    group_interval: 5m
+    # Problème qui dure : un rappel toutes les 4 h, pas une rafale.
+    repeat_interval: 4h
+
+groups:
+  - orgId: 1
+    name: Services LabEco
+    folder: LabEco
+    interval: 1m
+    rules:
+      # --- Un service ne répond plus ------------------------------------------
+      - uid: labeco-service-down
+        title: Service arrêté
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource: { type: prometheus, uid: prometheus }
+              expr: up{job="labeco"}
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              datasource: { type: __expr__, uid: __expr__ }
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        for: 2m
+        noDataState: Alerting
+        execErrState: Error
+        labels: { gravite: critique }
+        annotations:
+          summary: "{{ .Labels.service }} ne répond plus depuis 2 minutes."
+          description: "Sur le serveur : docker logs labeco-… --tail 100, puis docker compose --profile full up -d."
+
+      # --- Erreurs serveur (hors assistant, suivi à part) -----------------------
+      - uid: labeco-errors-5xx
+        title: Erreurs serveur (5xx)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource: { type: prometheus, uid: prometheus }
+              # Au moins 3 erreurs ET plus de 5 % des requêtes, sur 5 minutes :
+              # une erreur isolée sur un site peu fréquenté ne réveille personne.
+              expr: >-
+                (
+                  100 * sum by (application) (rate(http_server_requests_seconds_count{status=~"5..", uri!~"/actuator.*", uri!="/api/catalog/assistant"}[5m]))
+                  / sum by (application) (rate(http_server_requests_seconds_count{uri!~"/actuator.*", uri!="/api/catalog/assistant"}[5m]))
+                )
+                and on (application)
+                sum by (application) (increase(http_server_requests_seconds_count{status=~"5..", uri!~"/actuator.*", uri!="/api/catalog/assistant"}[5m])) >= 3
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              datasource: { type: __expr__, uid: __expr__ }
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [5] }
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels: { gravite: critique }
+        annotations:
+          summary: "{{ .Labels.application }} : {{ humanize .Values.A.Value }} % de réponses en erreur 5xx."
+
+      # --- Lenteur -------------------------------------------------------------
+      - uid: labeco-slow
+        title: Réponses lentes
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource: { type: prometheus, uid: prometheus }
+              # 95e centile du temps de réponse, avec au moins 10 requêtes en 5 min.
+              # L'assistant (Gemini) est lent par nature : exclu.
+              expr: >-
+                histogram_quantile(0.95, sum by (application, le) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*", uri!="/api/catalog/assistant"}[5m])))
+                and on (application)
+                sum by (application) (increase(http_server_requests_seconds_count{uri!~"/actuator.*", uri!="/api/catalog/assistant"}[5m])) >= 10
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              datasource: { type: __expr__, uid: __expr__ }
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [2] }
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        labels: { gravite: attention }
+        annotations:
+          summary: "{{ .Labels.application }} : 95 % des requêtes en plus de {{ humanize .Values.A.Value }} s."
+
+      # --- Mémoire Java ------------------------------------------------------------
+      - uid: labeco-memory
+        title: Mémoire Java presque pleine
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource: { type: prometheus, uid: prometheus }
+              # Mémoire encore occupée APRÈS le ramasse-miettes : la vraie pression.
+              expr: 100 * max by (application) (jvm_gc_live_data_size_bytes / jvm_gc_max_data_size_bytes)
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              datasource: { type: __expr__, uid: __expr__ }
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [85] }
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        labels: { gravite: attention }
+        annotations:
+          summary: "{{ .Labels.application }} : mémoire Java occupée à {{ humanize .Values.A.Value }} % après nettoyage."
+
+      # --- Disque du serveur ---------------------------------------------------
+      - uid: labeco-disk
+        title: Disque presque plein
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource: { type: prometheus, uid: prometheus }
+              # Vu depuis les conteneurs : c'est le disque où Docker range ses données.
+              expr: 100 * (1 - min(disk_free_bytes / disk_total_bytes))
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              datasource: { type: __expr__, uid: __expr__ }
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [90] }
+        for: 15m
+        noDataState: OK
+        execErrState: Error
+        labels: { gravite: critique }
+        annotations:
+          summary: "Disque du serveur rempli à {{ humanize .Values.A.Value }} %."
+          description: "Sur le serveur : df -h, puis docker image prune -f et docker builder prune -f."
+
+      # --- Assistant IA ------------------------------------------------------------
+      - uid: labeco-gemini
+        title: Assistant IA en échec
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource: { type: prometheus, uid: prometheus }
+              # 502 = Gemini a refusé ou n'a pas répondu (quota, clé, panne Google).
+              expr: sum(increase(http_server_requests_seconds_count{application="catalog-service", uri="/api/catalog/assistant", status="502"}[15m]))
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              datasource: { type: __expr__, uid: __expr__ }
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [4] }
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: { gravite: attention }
+        annotations:
+          summary: "{{ humanize .Values.A.Value }} questions à l'assistant ont échoué en 15 minutes (Gemini)."
+          description: "docker logs labeco-catalog 2>&1 | grep -i gemini — quota dépassé, clé révoquée ou panne Google."

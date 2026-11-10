@@ -2,10 +2,12 @@ package ma.labeco.order.api;
 
 import jakarta.validation.Valid;
 import java.util.List;
+import ma.labeco.common.security.Actor;
 import ma.labeco.common.security.Caller;
 import ma.labeco.order.api.dto.OrderDtos.BillingData;
 import ma.labeco.order.api.dto.OrderDtos.CreateOrder;
 import ma.labeco.order.api.dto.OrderDtos.Order;
+import ma.labeco.order.api.dto.OrderDtos.OrderHistory;
 import ma.labeco.order.api.dto.OrderDtos.StatusChange;
 import ma.labeco.order.application.OrderService;
 import org.springframework.http.HttpStatus;
@@ -67,11 +69,18 @@ public class OrderController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Order place(@Valid @RequestBody CreateOrder request, @AuthenticationPrincipal Jwt jwt) {
-        return orders.place(request, Caller.from(jwt));
+        return orders.place(request, Caller.from(jwt), Actor.of(jwt));
     }
 
     @PatchMapping("/{id}/status")
-    public Order changeStatus(@PathVariable long id, @Valid @RequestBody StatusChange change) {
-        return orders.changeStatus(id, change.status(), change.note());
+    public Order changeStatus(@PathVariable long id, @Valid @RequestBody StatusChange change,
+                              @AuthenticationPrincipal Jwt jwt) {
+        return orders.changeStatus(id, change.status(), change.note(), Actor.of(jwt));
+    }
+
+    /** Dossier et étapes datées, avec leur auteur (administration seulement, voir SecurityConfig). */
+    @GetMapping("/{id}/history")
+    public OrderHistory history(@PathVariable long id) {
+        return orders.history(id);
     }
 }

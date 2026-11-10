@@ -66,6 +66,7 @@ docker compose --profile full up -d
 | 8081 – 8088 | Les huit services, exposés directement |
 | http://localhost:15672 | Console RabbitMQ (`labeco` / `labeco`) |
 | http://localhost:8025 | Mailpit : les e-mails envoyés par le site (« mot de passe oublié », messages de la page Contact), capturés sans partir |
+| http://localhost:3001 | Grafana (profil `monitoring`, voir « Supervision ») |
 
 Le profil sert à démontrer, tester l'intégration ou déployer. Les services sans
 clé `profiles` — les trois briques d'infrastructure — démarrent dans les deux
@@ -117,9 +118,9 @@ appliquée faute de police.
 | IBM Plex Sans (variable, latin + latin-ext) | 75 Ko |
 | Inter (variable, latin + latin-ext) — chiffres et références | 133 Ko |
 | JetBrains Mono (variable, latin + latin-ext) — déclarée, plus utilisée | 42 Ko |
-| Material Symbols — **sous-ensemble de 114 icônes** | 122 Ko |
+| Material Symbols — **sous-ensemble de 118 icônes** | 123 Ko |
 
-La police d'icônes complète pèse **3,9 Mo** ; seules les 114 icônes réellement
+La police d'icônes complète pèse **3,9 Mo** ; seules les 118 icônes réellement
 utilisées sont embarquées, soit 32 fois moins.
 
 ### Ajouter une icône
@@ -443,6 +444,7 @@ d'administration exigent un jeton administrateur, la lecture reste publique.
 | `GET /api/catalog/brands/{slug}/logo` | catalog | Logo servi publiquement, en cache un an (l'adresse change à chaque nouveau logo) |
 | `PUT /api/pricing/admin/prices/{variantId}`, `GET …/history` | pricing | Nouveau prix HT : l'ancien est clos, l'historique gardé ; le barème dégressif suit |
 | `GET/PUT /api/inventory/admin/stock/{variantId}` | inventory | Stock par dépôt, seuil d'alerte, délai, réapprovisionnement ; jamais sous les quantités réservées |
+| `PUT /api/inventory/admin/supply` | inventory | Délai moyen d'approvisionnement d'un produit (tous ses conditionnements), 1 à 365 jours, ou `null` pour le retirer |
 | `GET/POST /api/inventory/admin/warehouses`, `PUT/DELETE /api/inventory/admin/warehouses/{code}` | inventory | Dépôts (page Dépôts de la console) ; un dépôt ne se supprime que vide. Les dépôts et le stock d'exemple de l'import sont retirés par `V2__remove_seed_warehouses.sql` |
 
 Dans `/admin/catalogue` : bouton **Modifier** (panneau fiche, prix & stock par
@@ -463,6 +465,20 @@ Le stock suit chaque commande, sans saisie dans la console :
 | Expédiée | Elle **quitte le stock** : « En stock » et « Réservé » baissent ensemble |
 | Annulée avant expédition | La réservation est **rendue** : la quantité redevient disponible |
 | Annulée après expédition | Rien : la marchandise est partie, on ressaisit le stock si elle revient |
+
+**Les cinq pastilles de disponibilité**, calculées à la lecture (jamais stockées) :
+
+| Pastille | Quand |
+|---|---|
+| En stock (48h) | Disponible au-dessus du seuil d'alerte ; le délai est celui saisi par dépôt |
+| Stock limité | Disponible, mais au seuil d'alerte ou en dessous |
+| **Délai moyen : 5 j** | Plus de stock, et un délai moyen est réglé pour le produit (console, onglet « Prix & stock ») : LabEco l'approvisionne à la demande, la référence se commande |
+| Sur commande | Plus de stock, pas de délai moyen, mais un réapprovisionnement daté |
+| Rupture | Rien de tout cela : la commande est refusée |
+
+Le stock disponible passe toujours avant le délai moyen. Une commande d'un
+produit à délai moyen réserve ce qui existe ; le reste doit être en stock pour
+l'expédier, comme pour « Sur commande ».
 
 - **Tout ou rien** : si une seule ligne manque de stock, la commande est
   refusée (409, `OUT_OF_STOCK`) avec le nom du produit et la quantité
@@ -514,6 +530,72 @@ Côté boutique, sans avis publié, la fiche affiche « Aucun avis pour le
 moment », les étoiles des cartes produit sont masquées et le tri « Mieux
 notés » disparaît. Si order-service ne répond pas, l'avis est refusé (503,
 `REVIEWS_UNAVAILABLE`) plutôt qu'accepté sans preuve de livraison.
+
+### Supervision — Prometheus et Grafana
+
+```bash
+docker compose --profile full --profile monitoring up -d   # le déploiement fait de même
+```
+
+| Adresse | Contenu |
+|---|---|
+| http://localhost:3001 (serveur : `http://<adresse Tailscale>:3001`) | **Grafana**, utilisateur `admin`, mot de passe `GRAFANA_ADMIN_PASSWORD` |
+| http://localhost:9090 | Prometheus brut, depuis la machine seulement (sur le serveur : `ssh -L 9090:localhost:9090`) |
+
+- **Mesures** : chaque service publie `/actuator/prometheus` sur un **port de
+  gestion** (port de l'API + 1000 : 9081 à 9088), jamais publié sur l'hôte.
+  Prometheus le lit dans le réseau Docker toutes les 15 s et garde 15 jours.
+  Le `HEALTHCHECK` des Dockerfiles interroge aussi ce port.
+- **Tableaux de bord** (dossier LabEco) : *État des services* (en ligne,
+  requêtes, temps de réponse, erreurs 5xx, mémoire, processeur, base, disque,
+  routes les plus appelées) et *Activité* (commandes, devis, connexions,
+  comptes créés, assistant IA et échecs de Gemini, avis à modérer). Ils sont
+  versionnés dans `docker/monitoring/grafana/dashboards/` et se modifient là.
+- **Alertes par e-mail** à `ALERT_EMAIL`, par le serveur SMTP de la boutique
+  (Mailpit tant que `MAIL_HOST` n'est pas réglé) : service arrêté depuis
+  2 min, plus de 5 % d'erreurs 5xx, 95 % des requêtes au-delà de 2 s, mémoire
+  Java au-delà de 85 % après nettoyage, disque au-delà de 90 %, au moins
+  5 échecs de Gemini en 15 min. Définies dans
+  `docker/monitoring/grafana/provisioning/alerting/labeco.yml`.
+- **Rien n'agit sur les conteneurs** : la supervision observe et prévient.
+  `restart: unless-stopped` relance déjà un service qui plante.
+- Mesure métier : `labeco_reviews_pending` (avis à modérer, catalog-service).
+  Le reste vient des mesures HTTP standard de Spring Boot
+  (`http_server_requests_seconds`, étiquette `application`).
+
+### Historique — console d'administration
+
+Page **Historique** (`/historique` de la console). L'administrateur choisit
+d'abord quoi retracer, puis l'élément ; l'adresse garde ces choix
+(`?type=commande&id=600`), le lien se partage. Chaque commande de la page
+Commandes y mène aussi (icône historique).
+
+| Historique | Ce qu'on y voit | D'où ça vient |
+|---|---|---|
+| **Une commande** | Dossier complet (client, contact, livraison, facturation, paiement, bon de commande, lignes, montants, transport) et chaque étape datée : passée en ligne, validée, mise en préparation, expédiée, livrée ou annulée, avec le compte qui l'a faite et sa note ; stock réservé, sorti, rendu ; facture émise et réglée | order-service (`GET /api/orders/{id}/history`, table `order_status_history` + colonne `actor`), inventory-service, billing-service |
+| **Un produit** | Création de la fiche, chaque modification champ par champ (avant → après), archivage, restauration, évolution des prix de chaque conditionnement | catalog-service (`GET /api/catalog/admin/products/{slug}/history`, table `product_event`), pricing-service |
+| **Un stock** | Saisies de la console par dépôt (stock, seuil, délai, réapprovisionnement : avant → après), délai moyen, réservations, sorties à l'expédition, retours à l'annulation, avec un lien vers la commande | inventory-service (`GET /api/inventory/admin/history/{variantId}`, table `stock_event` + `stock_reservation`) |
+
+- L'auteur est l'**e-mail du compte** lu dans le jeton (`Actor.of`, module
+  common-security) : le client pour la commande passée, l'administrateur ensuite.
+- Le suivi des auteurs et des modifications commence avec ces migrations
+  (catalog `V5`, order `V3`, inventory `V5`) : avant, les étapes de commande
+  existent sans auteur, et les fiches importées affichent seulement leur date
+  de création.
+- Rien n'est effacé ni réécrit : l'historique s'ajoute, ligne après ligne.
+
+### Ce qu'un visiteur peut faire
+
+Un visiteur **consulte** le catalogue, les fiches produit, la recherche et les
+pages d'information. Toute autre action le mène à la connexion, qui le ramène
+ensuite à la page en cours : ajouter au panier, acheter, favoris, panier, devis,
+commande, compte, assistant IA, avis, formulaire de contact. Les pages entières
+sont gardées par `authGuard` ; les boutons des pages ouvertes par `VisitorGate`.
+
+Sur la fiche produit, la disponibilité cite les **dépôts réels** (page Dépôts
+de la console) : ceux qui ont du stock, avec la quantité et leur délai
+d'expédition, ou la date du prochain réapprovisionnement
+(`POST /api/inventory/availability/warehouses`, repris par catalog-service).
 
 ### Contact et pages d'information
 

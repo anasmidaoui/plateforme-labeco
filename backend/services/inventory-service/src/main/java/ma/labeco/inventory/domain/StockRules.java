@@ -40,6 +40,17 @@ public final class StockRules {
         return value;
     }
 
+    /** Delai moyen d'approvisionnement : null le retire, sinon 1 a 365 jours. */
+    public static Integer averageDelay(Integer days) {
+        if (days == null) {
+            return null;
+        }
+        if (days < 1 || days > 365) {
+            throw new BusinessException("INVALID_AVERAGE_DELAY", "Le délai moyen doit être compris entre 1 et 365 jours.");
+        }
+        return days;
+    }
+
     /** Delai affiche sur la pastille, ex. « 48h » ou « 2 semaines ». */
     public static String leadTime(String value) {
         if (value == null || value.isBlank()) {

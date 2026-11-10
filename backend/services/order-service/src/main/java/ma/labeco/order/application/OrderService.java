@@ -14,6 +14,8 @@ import ma.labeco.common.security.Caller;
 import ma.labeco.order.api.dto.OrderDtos.BillingData;
 import ma.labeco.order.api.dto.OrderDtos.CreateOrder;
 import ma.labeco.order.api.dto.OrderDtos.CreateOrderLine;
+import ma.labeco.order.api.dto.OrderDtos.OrderFile;
+import ma.labeco.order.api.dto.OrderDtos.OrderHistory;
 import ma.labeco.order.api.dto.OrderDtos.Order;
 import ma.labeco.order.application.port.CatalogPort.PricedVariant;
 import ma.labeco.order.application.port.CatalogPort;
@@ -91,7 +93,13 @@ public class OrderService {
                 .orElseThrow(() -> notFound(id));
     }
 
-    /** Reserve a l'administration par SecurityConfig : billing-service l'appelle avec le jeton de l'admin. */
+    /** Dossier et étapes d'une commande (page Historique de la console, administration seulement). */
+    public OrderHistory history(long id) {
+        OrderFile file = orders.file(id).orElseThrow(() -> notFound(id));
+        return new OrderHistory(file, orders.history(id));
+    }
+
+        /** Reserve a l'administration par SecurityConfig : billing-service l'appelle avec le jeton de l'admin. */
     public BillingData billingData(long id) {
         return orders.billingData(id).orElseThrow(() -> notFound(id));
     }
@@ -106,6 +114,12 @@ public class OrderService {
      */
     @Transactional
     public Order place(CreateOrder request, Caller caller) {
+        return place(request, caller, null);
+    }
+
+    /** @param actor e-mail du client, première étape de l'historique de la commande */
+    @Transactional
+    public Order place(CreateOrder request, Caller caller, String actor) {
         // SecurityConfig n'ouvre deja POST qu'aux clients ; on ne le suppose pas ici.
         if (caller.admin()) {
             throw new BusinessException("NOT_A_CUSTOMER",
@@ -141,7 +155,8 @@ public class OrderService {
                 lines.stream()
                         .map(line -> new NewLine(line.variantId(), line.ref(), line.name(), line.quantity(),
                                 Money.mad(line.unitPrice()).amount(), VAT_RATE))
-                        .toList()));
+                        .toList(),
+                actor));
         reserveStock(id, lines);
         return fetch(id);
     }
@@ -243,6 +258,12 @@ public class OrderService {
     /** Reserve a l'administration par SecurityConfig. */
     @Transactional
     public Order changeStatus(long id, String targetCode, String note) {
+        return changeStatus(id, targetCode, note, null);
+    }
+
+    /** @param actor e-mail de l'administrateur, inscrit à l'historique de la commande */
+    @Transactional
+    public Order changeStatus(long id, String targetCode, String note, String actor) {
         OrderStatus target = OrderStatus.fromCode(targetCode).orElseThrow(() ->
                 new BusinessException("INVALID_STATUS", "Statut inconnu : " + targetCode));
         OrderStatus current = orders.statusOf(id).orElseThrow(() -> notFound(id));
@@ -256,7 +277,7 @@ public class OrderService {
             throw new BusinessException("INVALID_TRANSITION",
                     "Passage de « %s » à « %s » non autorisé.".formatted(current.label(), target.label()));
         }
-        if (!orders.updateStatus(id, current, target, note)) {
+        if (!orders.updateStatus(id, current, target, note, actor)) {
             throw new BusinessException("CONCURRENT_UPDATE",
                     "La commande a été modifiée entre-temps, la liste a été rechargée.");
         }

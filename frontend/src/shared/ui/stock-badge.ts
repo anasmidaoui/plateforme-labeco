@@ -26,6 +26,8 @@ export class StockBadge {
         return this.quantity() !== null ? `Stock limité (${this.quantity()} unités)` : 'Stock limité';
       case 'on-order':
         return `Sur commande (${this.leadTime()})`;
+      case 'average-delay':
+        return `Délai moyen : ${this.leadTime()}`;
       default:
         return 'Rupture usine';
     }
@@ -39,6 +41,8 @@ export class StockBadge {
         return { chip: 'bg-amber-500/10 text-amber-700', dot: 'bg-amber-500' };
       case 'on-order':
         return { chip: 'bg-secondary-container/60 text-on-secondary-container', dot: 'bg-secondary' };
+      case 'average-delay':
+        return { chip: 'bg-sky-500/10 text-sky-800', dot: 'bg-sky-500' };
       default:
         return { chip: 'bg-red-500/10 text-red-700', dot: 'bg-red-500' };
     }

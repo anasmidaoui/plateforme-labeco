@@ -40,6 +40,31 @@
             </a>
           </div>
         </div>
+      } @else if (!auth.isAuthenticated()) {
+        <!-- Visiteur : il consulte ; écrire demande un compte. Les coordonnées restent à droite. -->
+        <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md md:p-space-lg flex flex-col gap-space-md">
+          <div class="flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-[28px] text-primary shrink-0" aria-hidden="true">lock</span>
+            <div>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Connectez-vous pour nous écrire</h2>
+              <p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                Les messages, les devis et les commandes passent par votre espace client : nous vous répondons
+                avec l'historique de votre laboratoire sous les yeux. Vous pouvez aussi nous appeler ou nous écrire
+                directement (coordonnées ci-contre).
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-space-sm">
+            <a routerLink="/connexion" [queryParams]="{ suite: '/contact' }"
+               class="px-6 py-3 bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold transition-colors">
+              Se connecter
+            </a>
+            <a routerLink="/inscription"
+               class="px-6 py-3 rounded ring-1 ring-outline-variant text-primary font-label-lg text-label-lg font-semibold hover:bg-surface-container-low transition-colors">
+              Créer un compte
+            </a>
+          </div>
+        </div>
       } @else {
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate
               class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md md:p-space-lg flex flex-col gap-space-md">

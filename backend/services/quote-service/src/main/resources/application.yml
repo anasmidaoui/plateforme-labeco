@@ -27,10 +27,24 @@ labeco:
     secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
 
 management:
+  # Port de gestion distinct du port de l'API (8087) et jamais publié sur
+  # l'hôte : Prometheus lit /actuator/prometheus dans le réseau Docker, le
+  # HEALTHCHECK du Dockerfile y lit /actuator/health. Rien n'est visible
+  # depuis la boutique (nginx ne relaie que /api).
+  server:
+    port: ${MANAGEMENT_PORT:9087}
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      # Chaque mesure porte le nom du service : les tableaux Grafana filtrent dessus.
+      application: ${spring.application.name}
+    distribution:
+      # Paliers de temps de réponse : 95e centile et requêtes lentes dans Grafana.
+      slo:
+        "[http.server.requests]": 50ms,100ms,250ms,500ms,1s,2s,5s
   endpoint:
     health:
       probes:

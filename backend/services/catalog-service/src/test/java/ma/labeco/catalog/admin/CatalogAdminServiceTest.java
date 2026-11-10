@@ -212,4 +212,40 @@ class CatalogAdminServiceTest {
                 .hasMessageContaining("trop lourd");
         verify(repo, never()).saveLogo(any(), any(), any());
     }
+
+    @Test
+    void uneModificationSansChangementNEncombrePasLHistorique() {
+        when(repo.findKey("gants-nitrile")).thenReturn(Optional.of(new ProductKey(5L, null)));
+
+        service.update("gants-nitrile", update("9002-88-4"), "admin@labeco.ma");
+
+        // La fiche simulée ne change pas entre avant et après : rien à inscrire.
+        verify(repo, org.mockito.Mockito.never()).recordEvent(org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.anyString(), any(), any());
+    }
+
+    @Test
+    void lArchivageEstInscritALHistoriqueAvecSonAuteur() {
+        when(repo.setActive("gants-nitrile", false)).thenReturn(true);
+
+        service.setActive("gants-nitrile", false, "admin@labeco.ma");
+
+        verify(repo).recordEvent(5L, "archived", "admin@labeco.ma", java.util.List.of());
+    }
+
+    @Test
+    void lesChangementsSontDecritsChampParChamp() {
+        AdminDtos.AdminProduct before = product("VWR", "Gants nitrile", false);
+        AdminDtos.AdminProduct after = product("Merck", "Gants nitrile", true);
+
+        org.assertj.core.api.Assertions.assertThat(ProductChanges.between(before, after)).containsExactly(
+                new AdminDtos.FieldChange("Marque", "VWR", "Merck"),
+                new AdminDtos.FieldChange("Promotion", "Non", "Oui"));
+    }
+
+    private static AdminDtos.AdminProduct product(String brand, String name, boolean promo) {
+        return new AdminDtos.AdminProduct("5", "gants-nitrile", name, "Gants", brand, "gants", "Gants", "consommables",
+                null, null, null, null, java.util.List.of(), java.util.List.of(), false, promo, true, null,
+                java.util.List.of());
+    }
 }

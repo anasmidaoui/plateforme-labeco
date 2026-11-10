@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import ma.labeco.catalog.api.dto.CatalogDtos;
 import ma.labeco.catalog.api.dto.CatalogDtos.Category;
 import ma.labeco.catalog.api.dto.CatalogDtos.Facet;
 import ma.labeco.catalog.api.dto.CatalogDtos.Facets;
@@ -131,6 +132,7 @@ public class CatalogQueryService {
 
             Map<Long, PricingPort.Price> prices = pricing.pricesFor(ids);
             Map<Long, InventoryPort.Availability> stock = inventory.availabilityFor(ids);
+            Map<Long, List<InventoryPort.Depot>> depots = inventory.depotsFor(ids);
 
             List<Variant> variants = new ArrayList<>(variantRows.size());
             for (Map<String, Object> v : variantRows) {
@@ -149,7 +151,11 @@ public class CatalogQueryService {
                         price == null ? List.of() : toTiers(price.tiers()),
                         av.stockStatus(),
                         av.qtyAvailable(),
-                        av.leadTime()));
+                        av.leadTime(),
+                        depots.getOrDefault(vid, List.of()).stream()
+                                .map(d -> new CatalogDtos.Depot(d.name(), d.city(), d.qtyAvailable(), d.leadTime(),
+                                        d.restockEta() == null ? null : d.restockEta().toString()))
+                                .toList()));
             }
 
             return new ProductDetail(

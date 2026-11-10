@@ -3,6 +3,7 @@ package ma.labeco.inventory.application;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import ma.labeco.common.core.BusinessException;
 import ma.labeco.inventory.domain.StockAllocation;
 import ma.labeco.inventory.domain.StockAllocation.Shelf;
@@ -46,9 +47,10 @@ public class ReservationService {
             return;
         }
         Map<Long, List<Shelf>> shelves = reservations.lockShelves(wanted.keySet());
+        Set<Long> onDemand = reservations.onDemand(wanted.keySet());
         Map<Long, List<Take>> plan = new LinkedHashMap<>();
-        wanted.forEach((variantId, quantity) -> plan.put(variantId,
-                StockAllocation.forOrder(variantId, shelves.getOrDefault(variantId, List.of()), quantity)));
+        wanted.forEach((variantId, quantity) -> plan.put(variantId, StockAllocation.forOrder(variantId,
+                shelves.getOrDefault(variantId, List.of()), quantity, onDemand.contains(variantId))));
         plan.forEach((variantId, takes) -> takes.forEach(take ->
                 reservations.reserve(orderId, variantId, take.warehouseId(), take.quantity())));
     }

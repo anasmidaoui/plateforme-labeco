@@ -6,12 +6,16 @@ import ma.labeco.catalog.admin.AdminDtos.ActiveChange;
 import ma.labeco.catalog.admin.AdminDtos.AdminBrand;
 import ma.labeco.catalog.admin.AdminDtos.AdminCategory;
 import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
+import ma.labeco.catalog.admin.AdminDtos.ProductHistory;
 import ma.labeco.catalog.admin.AdminDtos.ArchivedProduct;
 import ma.labeco.catalog.admin.AdminDtos.BrandUpdate;
 import ma.labeco.catalog.admin.AdminDtos.NewBrand;
 import ma.labeco.catalog.admin.AdminDtos.NewProduct;
 import ma.labeco.catalog.admin.AdminDtos.ProductUpdate;
+import ma.labeco.common.security.Actor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -77,18 +81,26 @@ public class AdminCatalogController {
     }
 
     @PutMapping("/products/{slug}")
-    public AdminProduct update(@PathVariable String slug, @Valid @RequestBody ProductUpdate update) {
-        return admin.update(slug, update);
+    public AdminProduct update(@PathVariable String slug, @Valid @RequestBody ProductUpdate update,
+                               @AuthenticationPrincipal Jwt jwt) {
+        return admin.update(slug, update, Actor.of(jwt));
     }
 
     @PatchMapping("/products/{slug}/active")
-    public AdminProduct setActive(@PathVariable String slug, @RequestBody ActiveChange change) {
-        return admin.setActive(slug, change.active());
+    public AdminProduct setActive(@PathVariable String slug, @RequestBody ActiveChange change,
+                                  @AuthenticationPrincipal Jwt jwt) {
+        return admin.setActive(slug, change.active(), Actor.of(jwt));
     }
 
     @PostMapping("/products")
     @ResponseStatus(HttpStatus.CREATED)
-    public AdminProduct create(@Valid @RequestBody NewProduct request) {
-        return admin.create(request);
+    public AdminProduct create(@Valid @RequestBody NewProduct request, @AuthenticationPrincipal Jwt jwt) {
+        return admin.create(request, Actor.of(jwt));
+    }
+
+    /** Création, modifications (avant → après), archivage : page Historique de la console. */
+    @GetMapping("/products/{slug}/history")
+    public ProductHistory history(@PathVariable String slug) {
+        return admin.history(slug);
     }
 }

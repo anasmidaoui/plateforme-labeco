@@ -1,5 +1,9 @@
 /** Disponibilité telle qu'affichée par les pastilles de stock des maquettes. */
-export type StockStatus = 'in-stock' | 'low-stock' | 'out-of-stock' | 'on-order';
+/**
+ * average-delay : pas de stock, mais LabEco approvisionne en N jours en moyenne
+ * (réglé par produit dans la console) ; leadTime porte alors ce délai (« 5 j »).
+ */
+export type StockStatus = 'in-stock' | 'low-stock' | 'out-of-stock' | 'on-order' | 'average-delay';
 
 /** Pictogrammes de danger SGH portés par les réactifs chimiques. */
 export type HazardClass =
@@ -31,6 +35,17 @@ export interface ProductDocument {
   size: string;
 }
 
+/** Dépôt créé dans la console (page Dépôts), vu depuis la fiche produit. */
+export interface ProductDepot {
+  name: string;
+  city: string;
+  qtyAvailable: number;
+  /** Délai d'expédition saisi pour ce dépôt, ex. « 48h ». */
+  leadTime: string;
+  /** Réapprovisionnement attendu, AAAA-MM-JJ. */
+  restockEta: string | null;
+}
+
 export interface Product {
   id: string;
   /** Référence catalogue (affichée en monospace partout). */
@@ -56,6 +71,11 @@ export interface Product {
   stockQty: number;
   /** Délai de livraison affiché sur la pastille, ex. « 48h ». */
   leadTime: string;
+  /**
+   * Dépôts qui ont du stock ou un réapprovisionnement daté, le mieux fourni
+   * d'abord. Fiche produit seulement : absent des listes.
+   */
+  depots?: ProductDepot[];
   rating: number;
   reviewCount: number;
   image: string;
@@ -145,4 +165,5 @@ export const STOCK_LABELS: Record<StockStatus, string> = {
   'low-stock': 'Stock limité',
   'out-of-stock': 'Rupture',
   'on-order': 'Sur commande',
+  'average-delay': 'Délai moyen',
 };

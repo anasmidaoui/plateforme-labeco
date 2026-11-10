@@ -72,6 +72,7 @@ class AdminCatalogSecurityTest {
                 .issuedAt(expiresAt.minus(Duration.ofHours(8)))
                 .expiresAt(expiresAt)
                 .claim(JwtKeys.ROLE_CLAIM, role)
+                .claim(JwtKeys.EMAIL_CLAIM, role + "@labeco.ma")
                 .build();
         var key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         return "Bearer " + JwtKeys.encoder(key).encode(JwtEncoderParameters.from(
@@ -113,12 +114,12 @@ class AdminCatalogSecurityTest {
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("FORBIDDEN"));
-        verify(admin, never()).update(any(), any());
+        verify(admin, never()).update(any(), any(), any());
     }
 
     @Test
     void lAdministrationModifieUneFiche() throws Exception {
-        when(admin.update(eq("acetonitrile"), any())).thenReturn(new AdminProduct("1", "acetonitrile",
+        when(admin.update(eq("acetonitrile"), any(), any())).thenReturn(new AdminProduct("1", "acetonitrile",
                 "Acétonitrile HPLC", "Acétonitrile", "VWR", "solvants", "Solvants", "chimie", "75-05-8", null, null,
                 null, List.of("Gradient"), List.of("hplc"), true, false, true, null, List.of()));
 
@@ -127,8 +128,10 @@ class AdminCatalogSecurityTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.isNew").value(true))
                 .andExpect(jsonPath("$.isPromo").value(false));
-        verify(admin).update("acetonitrile", new ProductUpdate("Acétonitrile HPLC", "Acétonitrile", "VWR",
-                "solvants", "75-05-8", null, null, null, List.of("Gradient"), List.of("hplc"), true, false));
+        // L'auteur de la modification, lu dans le jeton, part à l'historique de la fiche.
+        verify(admin).update(eq("acetonitrile"), eq(new ProductUpdate("Acétonitrile HPLC", "Acétonitrile", "VWR",
+                "solvants", "75-05-8", null, null, null, List.of("Gradient"), List.of("hplc"), true, false)),
+                eq("admin@labeco.ma"));
     }
 
     /**
@@ -138,7 +141,7 @@ class AdminCatalogSecurityTest {
      */
     @Test
     void uneEcritureDeLaConsoleAvecSonOrigineNestPasRefusee() throws Exception {
-        when(admin.update(eq("acetonitrile"), any())).thenReturn(new AdminProduct("1", "acetonitrile",
+        when(admin.update(eq("acetonitrile"), any(), any())).thenReturn(new AdminProduct("1", "acetonitrile",
                 "Acétonitrile HPLC", "Acétonitrile", "VWR", "solvants", "Solvants", "chimie", "75-05-8", null, null,
                 null, List.of("Gradient"), List.of("hplc"), true, false, true, null, List.of()));
 
@@ -146,6 +149,23 @@ class AdminCatalogSecurityTest {
                         .header("Origin", "http://localhost:8090")
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void lHistoriqueDUneFicheEstReserveALAdministration() throws Exception {
+        when(admin.history("acetonitrile")).thenReturn(new AdminDtos.ProductHistory("acetonitrile",
+                "Acétonitrile HPLC", true, Instant.parse("2026-01-05T10:00:00Z"), Instant.parse("2026-11-10T08:00:00Z"),
+                List.of(new AdminDtos.ProductEvent(1, "updated", "admin@labeco.ma",
+                        List.of(new AdminDtos.FieldChange("Marque", "VWR", "Merck")),
+                        Instant.parse("2026-11-10T08:00:00Z")))));
+
+        mvc.perform(get("/api/catalog/admin/products/acetonitrile/history").header("Authorization", valid("client")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/catalog/admin/products/acetonitrile/history").header("Authorization", valid("admin")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.events[0].actor").value("admin@labeco.ma"))
+                .andExpect(jsonPath("$.events[0].changes[0].before").value("VWR"))
+                .andExpect(jsonPath("$.events[0].changes[0].after").value("Merck"));
     }
 
     @Test

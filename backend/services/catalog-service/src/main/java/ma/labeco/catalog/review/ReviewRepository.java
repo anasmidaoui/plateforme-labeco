@@ -164,6 +164,11 @@ public class ReviewRepository {
         return productId.isPresent();
     }
 
+    /** Avis qui attendent une décision de l'administration (mesure de supervision). */
+    public long pendingCount() {
+        return db.sql("SELECT count(*) FROM review WHERE status = 'pending'").query(Long.class).single();
+    }
+
     /** Moyenne (au dixième) et nombre des avis publiés, recopiés sur le produit. */
     void refreshRating(long productId) {
         db.sql("""

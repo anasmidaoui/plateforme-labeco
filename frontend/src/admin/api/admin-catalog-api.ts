@@ -152,6 +152,8 @@ export interface StockView {
   warehouses: WarehouseStock[];
   stockStatus: StockStatus;
   qtyAvailable: number;
+  /** Délai moyen d'approvisionnement, en jours ; null s'il n'y en a pas. */
+  averageDelayDays: number | null;
 }
 
 /**
@@ -179,6 +181,11 @@ export abstract class AdminCatalogApi {
   abstract setPrice(variantId: string, amountHt: number): Observable<VariantPrice>;
   abstract stock(variantId: string): Observable<StockView>;
   abstract setStock(variantId: string, warehouses: WarehouseStockInput[]): Observable<StockView>;
+  /**
+   * Délai moyen d'un produit, pour tous ses conditionnements : affiché
+   * « Délai moyen : N j » quand le stock est épuisé. null le retire.
+   */
+  abstract setAverageDelay(variantIds: string[], days: number | null): Observable<void>;
   abstract warehouses(): Observable<AdminWarehouse[]>;
   abstract createWarehouse(warehouse: WarehouseInput): Observable<AdminWarehouse>;
   /** Nom et ville ; le code ne change pas. */
@@ -301,6 +308,18 @@ export class HttpAdminCatalogApi extends AdminCatalogApi {
     return this.http
       .put<StockView>(`${this.inventory}/stock/${encodeURIComponent(variantId)}`, { warehouses })
       .pipe(catchError(stockError));
+  }
+
+  setAverageDelay(variantIds: string[], days: number | null): Observable<void> {
+    return this.http
+      .put<unknown>(`${this.inventory}/supply`, {
+        variantIds: variantIds.map(Number),
+        averageDelayDays: days,
+      })
+      .pipe(
+        map(() => undefined),
+        catchError(stockError),
+      );
   }
 
   warehouses(): Observable<AdminWarehouse[]> {

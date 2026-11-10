@@ -46,6 +46,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin-messages-page').then((m) => m.AdminMessagesPage),
       },
       {
+        // ?type=commande|produit|stock&id=…&variante=… : lien partageable.
+        path: 'historique',
+        title: 'Historique | Console LabEco',
+        loadComponent: () => import('./pages/admin-history-page').then((m) => m.AdminHistoryPage),
+      },
+      {
         path: 'avis',
         title: 'Avis clients | Console LabEco',
         loadComponent: () => import('./pages/admin-reviews-page').then((m) => m.AdminReviewsPage),

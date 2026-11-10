@@ -74,7 +74,13 @@ public final class CatalogDtos {
             List<Tier> priceTiers,
             String stockStatus,
             int stockQty,
-            String leadTime) {
+            String leadTime,
+            /** Dépôts qui ont du stock ou un réapprovisionnement daté, le mieux fourni d'abord. */
+            List<Depot> depots) {
+    }
+
+    /** Dépôt affiché sur la fiche produit ; restockEta au format AAAA-MM-JJ. */
+    public record Depot(String name, String city, int qtyAvailable, String leadTime, String restockEta) {
     }
 
     /**

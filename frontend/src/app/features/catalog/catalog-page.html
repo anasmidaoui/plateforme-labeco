@@ -83,7 +83,7 @@
 
         <!-- Disponibilité -->
         <div class="flex flex-col gap-space-sm pt-space-sm border-t border-surface-container-low">
-          <span class="font-label-md text-label-md uppercase tracking-wider text-outline">Disponibilité Casablanca</span>
+          <span class="font-label-md text-label-md uppercase tracking-wider text-outline">Disponibilité</span>
           <label class="flex items-center gap-space-sm cursor-pointer group">
             <input type="checkbox" [checked]="filters().stockOnly" (change)="patch({ stockOnly: !filters().stockOnly })"
                    class="w-4 h-4 rounded accent-primary">
@@ -92,12 +92,17 @@
           </label>
           <div class="flex items-center gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
             <span class="w-4 h-4"></span>
-            <span class="flex-1">Sur commande (5-7 j)</span>
+            <span class="flex-1">Sur commande</span>
             <span class="font-code-sm text-code-sm text-outline">{{ availabilityFacets().onOrder }}</span>
           </div>
           <div class="flex items-center gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
             <span class="w-4 h-4"></span>
-            <span class="flex-1">Réapprovisionnement</span>
+            <span class="flex-1">Délai moyen</span>
+            <span class="font-code-sm text-code-sm text-outline">{{ availabilityFacets().averageDelay }}</span>
+          </div>
+          <div class="flex items-center gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+            <span class="w-4 h-4"></span>
+            <span class="flex-1">Stock limité</span>
             <span class="font-code-sm text-code-sm text-outline">{{ availabilityFacets().low }}</span>
           </div>
         </div>

@@ -54,7 +54,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS.toArray(String[]::new)).permitAll()
                         // /error : sans lui, une erreur imprevue repondrait 401 au lieu de 500.
-                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/error")
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/error",
+                                // Lu par Prometheus sur le port de gestion, jamais publié.
+                                "/actuator/prometheus")
                         .permitAll()
                         // Messages recus par le service client : l'administration seulement.
                         .requestMatchers("/api/contact/messages", "/api/contact/messages/**").hasRole("ADMIN")

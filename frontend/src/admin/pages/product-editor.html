@@ -194,6 +194,42 @@
     } @else {
       <!-- Prix & stock -->
       @if (product(); as current) {
+        <!-- Délai moyen : pour tout le produit, avant le choix du conditionnement -->
+        <section class="p-space-md rounded-lg ring-1 ring-surface-container-high flex flex-col gap-space-sm">
+          <h3 class="font-label-lg text-label-lg text-on-surface font-semibold">Délai moyen d'approvisionnement</h3>
+          <label class="flex items-center gap-space-sm cursor-pointer">
+            <input type="checkbox" name="averageDelayEnabled" [ngModel]="averageDelayEnabled()"
+                   (ngModelChange)="averageDelayEnabled.set($event)" class="w-4 h-4 rounded accent-primary">
+            <span class="font-body-md text-body-md text-on-surface">Afficher « Délai moyen » quand le stock est épuisé</span>
+          </label>
+          @if (averageDelayEnabled()) {
+            <label class="flex items-center gap-space-sm">
+              <span class="font-label-md text-label-md text-on-surface-variant">Délai moyen</span>
+              <input type="number" name="averageDelayDays" min="1" max="365" step="1"
+                     [ngModel]="averageDelayDays()" (ngModelChange)="averageDelayDays.set($event)"
+                     aria-label="Délai moyen en jours"
+                     class="h-10 w-24 px-3 bg-surface-container-low font-code-md text-code-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+              <span class="font-body-md text-body-md text-on-surface-variant">jours</span>
+            </label>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">
+              Aperçu en boutique quand le stock est à zéro :
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/10 text-sky-800 font-label-md text-body-sm font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>Délai moyen : {{ averageDelayDays() }} j
+              </span>
+            </p>
+          }
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Sans stock disponible, le produit s'affiche « Délai moyen » au lieu de « Rupture » et reste commandable ;
+            avec du stock, il reste « En stock ». S'applique
+            {{ current.variants.length > 1 ? 'aux ' + current.variants.length + ' conditionnements' : 'au conditionnement' }}
+            de ce produit.
+          </p>
+          <button type="button" (click)="saveAverageDelay()" [disabled]="saving() || !variant()"
+                  class="self-start h-10 px-4 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold transition-colors disabled:opacity-60">
+            Enregistrer le délai
+          </button>
+        </section>
+
         @if (current.variants.length > 1) {
           <label class="flex flex-col gap-1">
             <span class="font-label-md text-label-md text-on-surface">Conditionnement</span>

@@ -1,7 +1,11 @@
 package ma.labeco.catalog.admin;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.HashMap;
@@ -13,6 +17,8 @@ import ma.labeco.catalog.admin.AdminDtos.AdminCategory;
 import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
 import ma.labeco.catalog.admin.AdminDtos.AdminVariant;
 import ma.labeco.catalog.admin.AdminDtos.ArchivedProduct;
+import ma.labeco.catalog.admin.AdminDtos.FieldChange;
+import ma.labeco.catalog.admin.AdminDtos.ProductEvent;
 import ma.labeco.catalog.domain.ProductRules;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -373,5 +379,71 @@ public class CatalogAdminRepository {
     /** text[] relu par array_to_string(…, E'\n') : une valeur par ligne. */
     private static List<String> lines(String joined) {
         return joined == null || joined.isEmpty() ? List.of() : List.of(joined.split("\n"));
+    }
+
+    // --- Historique des fiches ---------------------------------------------------
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final TypeReference<List<FieldChange>> CHANGES = new TypeReference<>() {
+    };
+
+    /** Dates et état d'une fiche, pour l'en-tête de son historique. */
+    public record ProductDates(long id, String slug, String name, boolean active, Instant createdAt,
+                               Instant updatedAt) {
+    }
+
+    public Optional<ProductDates> productDates(String slug) {
+        return db.sql("""
+                        SELECT id, slug, name, is_active, created_at, updated_at
+                        FROM product WHERE slug = :slug
+                        """)
+                .param("slug", slug)
+                .query((rs, n) -> new ProductDates(rs.getLong("id"), rs.getString("slug"), rs.getString("name"),
+                        rs.getBoolean("is_active"),
+                        rs.getObject("created_at", OffsetDateTime.class).toInstant(),
+                        rs.getObject("updated_at", OffsetDateTime.class).toInstant()))
+                .optional();
+    }
+
+    public void recordEvent(long productId, String action, String actor, List<FieldChange> changes) {
+        String json;
+        try {
+            json = JSON.writeValueAsString(changes == null ? List.of() : changes);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
+        db.sql("""
+                        INSERT INTO product_event (product_id, action, actor, changes)
+                        VALUES (:product, :action, :actor, CAST(:changes AS jsonb))
+                        """)
+                .param("product", productId)
+                .param("action", action)
+                .param("actor", actor)
+                .param("changes", json)
+                .update();
+    }
+
+    public List<ProductEvent> events(long productId, int limit) {
+        return db.sql("""
+                        SELECT id, action, actor, changes::text AS changes, at
+                        FROM product_event
+                        WHERE product_id = :product
+                        ORDER BY at DESC, id DESC
+                        LIMIT :limit
+                        """)
+                .param("product", productId)
+                .param("limit", limit)
+                .query((rs, n) -> new ProductEvent(rs.getLong("id"), rs.getString("action"), rs.getString("actor"),
+                        readChanges(rs.getString("changes")),
+                        rs.getObject("at", OffsetDateTime.class).toInstant()))
+                .list();
+    }
+
+    private static List<FieldChange> readChanges(String json) {
+        try {
+            return json == null ? List.of() : JSON.readValue(json, CHANGES);
+        } catch (JsonProcessingException e) {
+            return List.of();
+        }
     }
 }

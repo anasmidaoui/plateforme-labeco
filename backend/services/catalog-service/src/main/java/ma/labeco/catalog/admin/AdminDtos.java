@@ -3,6 +3,7 @@ package ma.labeco.catalog.admin;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.time.Instant;
 import java.util.List;
 
 /** Contrats de la gestion du catalogue (console d'administration). */
@@ -98,5 +99,23 @@ public final class AdminDtos {
     public record BrandUpdate(
             @NotBlank(message = "Le nom de la marque est obligatoire.") @Size(max = 120) String name,
             @Size(max = 300, message = "L'adresse du site est trop longue.") String website) {
+    }
+
+    /** Un champ modifié : valeurs lisibles, null quand le champ était (ou devient) vide. */
+    public record FieldChange(String field, String before, String after) {
+    }
+
+    /**
+     * Action sur une fiche.
+     *
+     * @param action created, updated, archived ou restored
+     * @param actor  e-mail du compte qui a agi
+     */
+    public record ProductEvent(long id, String action, String actor, List<FieldChange> changes, Instant at) {
+    }
+
+    /** Historique d'une fiche, le plus récent d'abord. */
+    public record ProductHistory(String slug, String name, boolean active, Instant createdAt, Instant updatedAt,
+                                 List<ProductEvent> events) {
     }
 }

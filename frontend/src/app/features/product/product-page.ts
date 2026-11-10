@@ -6,6 +6,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { CartService, VAT_RATE } from '../../../core/services/cart-service';
 import { CatalogService } from '../../../core/services/catalog-service';
 import { FavoritesService } from '../../../core/services/favorites-service';
+import { VisitorGate } from '../../../core/services/visitor-gate';
 import { DirhamPipe } from '../../../shared/pipes/dirham-pipe';
 import { ProductCard } from '../../../shared/ui/product-card';
 import { RatingStars } from '../../../shared/ui/rating-stars';
@@ -23,6 +24,7 @@ export class ProductPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly cart = inject(CartService);
+  private readonly gate = inject(VisitorGate);
   protected readonly catalog = inject(CatalogService);
   protected readonly favorites = inject(FavoritesService);
 
@@ -83,6 +85,22 @@ export class ProductPage {
 
   protected readonly totalTtc = computed(() => this.unitPrice() * (1 + VAT_RATE));
 
+  /** Dépôts qui peuvent expédier tout de suite (page Dépôts de la console). */
+  protected readonly stockedDepots = computed(() =>
+    (this.product()?.depots ?? []).filter((depot) => depot.qtyAvailable > 0),
+  );
+
+  /** Prochain réapprovisionnement daté, tous dépôts confondus. */
+  protected readonly nextRestock = computed(() => {
+    const dated = (this.product()?.depots ?? [])
+      .filter((depot) => !!depot.restockEta)
+      .sort((a, b) => (a.restockEta ?? '').localeCompare(b.restockEta ?? ''));
+    const first = dated[0];
+    return first
+      ? { name: first.name, date: (first.restockEta ?? '').split('-').reverse().join('/') }
+      : null;
+  });
+
   protected readonly services = [
     {
       icon: 'local_shipping',
@@ -105,18 +123,21 @@ export class ProductPage {
     this.quantity.set(Math.max(1, Math.min(999, Math.round(value) || 1)));
   }
 
-  protected addToCart(): void {
+  /** Visiteur : vers la connexion, qui ramène ensuite sur cette fiche. */
+  protected addToCart(): boolean {
     const product = this.product();
-    if (!product) {
-      return;
+    if (!product || !this.gate.allow()) {
+      return false;
     }
     this.cart.add(product, this.quantity());
     this.added.set(true);
     setTimeout(() => this.added.set(false), 2000);
+    return true;
   }
 
   protected buyNow(): void {
-    this.addToCart();
-    this.router.navigate(['/panier']);
+    if (this.addToCart()) {
+      this.router.navigate(['/panier']);
+    }
   }
 }

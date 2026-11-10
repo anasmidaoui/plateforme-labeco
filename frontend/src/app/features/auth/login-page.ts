@@ -16,6 +16,8 @@ export class LoginPage {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly error = signal('');
+  /** Arrivé ici depuis une action réservée aux comptes (panier, devis…), pas depuis le menu. */
+  protected readonly fromAction = !!this.route.snapshot.queryParamMap.get('suite');
   protected readonly loading = signal(false);
   protected readonly showPassword = signal(false);
 

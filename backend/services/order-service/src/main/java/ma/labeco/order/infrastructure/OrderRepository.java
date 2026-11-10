@@ -1,7 +1,9 @@
 package ma.labeco.order.infrastructure;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -9,8 +11,11 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import ma.labeco.order.api.dto.OrderDtos.BillingData;
 import ma.labeco.order.api.dto.OrderDtos.BillingLine;
+import ma.labeco.order.api.dto.OrderDtos.FileLine;
 import ma.labeco.order.api.dto.OrderDtos.Order;
+import ma.labeco.order.api.dto.OrderDtos.OrderFile;
 import ma.labeco.order.api.dto.OrderDtos.OrderLine;
+import ma.labeco.order.api.dto.OrderDtos.StatusEvent;
 import ma.labeco.order.domain.OrderStatus;
 import ma.labeco.order.domain.OrderTotals;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -172,7 +177,7 @@ public class OrderRepository {
                            String deliveryContact, String deliveryPhone, String deliveryAddress,
                            String deliveryCity, String deliveryPostalCode, String deliveryNotes,
                            String billingCompany, String billingIce, String billingAddress,
-                           String billingCity, OrderTotals totals, List<NewLine> lines) {
+                           String billingCity, OrderTotals totals, List<NewLine> lines, String placedBy) {
     }
 
     /** @param variantId variante chez catalog-service : le stock est tenu par variante */
@@ -282,7 +287,7 @@ public class OrderRepository {
                     .param("position", position++)
                     .update();
         }
-        recordHistory(id, null, OrderStatus.EN_ATTENTE, "Commande passee en ligne");
+        recordHistory(id, null, OrderStatus.EN_ATTENTE, "Commande passée en ligne", o.placedBy());
         return id;
     }
 
@@ -292,7 +297,8 @@ public class OrderRepository {
      *
      * @return false si le statut a change entre-temps
      */
-    public boolean updateStatus(long id, OrderStatus from, OrderStatus to, String note) {
+    /** @param actor e-mail de l'administrateur, inscrit à l'historique */
+    public boolean updateStatus(long id, OrderStatus from, OrderStatus to, String note, String actor) {
         int updated = db.sql("""
                         UPDATE "order"
                         SET status       = :to::order_status,
@@ -306,21 +312,108 @@ public class OrderRepository {
                 .param("to", to.code())
                 .update();
         if (updated == 1) {
-            recordHistory(id, from, to, note);
+            recordHistory(id, from, to, note, actor);
         }
         return updated == 1;
     }
 
-    private void recordHistory(long orderId, OrderStatus from, OrderStatus to, String note) {
+    private void recordHistory(long orderId, OrderStatus from, OrderStatus to, String note, String actor) {
         db.sql("""
-                        INSERT INTO order_status_history (order_id, from_status, to_status, note)
-                        VALUES (:id, CAST(:from AS order_status), :to::order_status, :note)
+                        INSERT INTO order_status_history (order_id, from_status, to_status, note, actor)
+                        VALUES (:id, CAST(:from AS order_status), :to::order_status, :note, :actor)
                         """)
                 .param("id", orderId)
                 .param("from", from == null ? null : from.code())
                 .param("to", to.code())
                 .param("note", note)
+                .param("actor", actor)
                 .update();
+    }
+
+    /** Étapes de la commande, de la plus ancienne à la plus récente. */
+    public List<StatusEvent> history(long orderId) {
+        return db.sql("""
+                        SELECT from_status::text AS from_status, to_status::text AS to_status, actor, note, changed_at
+                        FROM order_status_history
+                        WHERE order_id = :id
+                        ORDER BY changed_at, id
+                        """)
+                .param("id", orderId)
+                .query((rs, n) -> {
+                    String from = rs.getString("from_status");
+                    String to = rs.getString("to_status");
+                    return new StatusEvent(from, label(from), to, label(to), rs.getString("actor"),
+                            rs.getString("note"), rs.getObject("changed_at", OffsetDateTime.class).toInstant());
+                })
+                .list();
+    }
+
+    /** Dossier complet : client, livraison, facturation, montants, transport, lignes. */
+    public Optional<OrderFile> file(long id) {
+        List<FileLine> lines = db.sql("""
+                        SELECT ref_snapshot, name_snapshot, packaging_snapshot, variant_id, quantity,
+                               unit_price_ht, line_total_ht, lot_number
+                        FROM order_line
+                        WHERE order_id = :id
+                        ORDER BY position, id
+                        """)
+                .param("id", id)
+                .query((rs, n) -> new FileLine(rs.getString("ref_snapshot"), rs.getString("name_snapshot"),
+                        rs.getString("packaging_snapshot"), rs.getObject("variant_id", Long.class),
+                        rs.getInt("quantity"), rs.getBigDecimal("unit_price_ht"), rs.getBigDecimal("line_total_ht"),
+                        rs.getString("lot_number")))
+                .list();
+        return db.sql("""
+                        SELECT id, reference, status::text AS status, placed_at, payment_method::text AS payment_method,
+                               purchase_order_number, delivery_contact, delivery_phone, delivery_address,
+                               delivery_city, delivery_postal_code, delivery_notes, billing_company, billing_ice,
+                               billing_address, billing_city, subtotal_ht, volume_discount_ht, shipping_ht,
+                               total_ht, vat_amount, total_ttc, carrier, tracking_number, expected_delivery_at,
+                               shipped_at, delivered_at
+                        FROM "order"
+                        WHERE id = :id
+                        """)
+                .param("id", id)
+                .query((rs, n) -> new OrderFile(
+                        rs.getLong("id"),
+                        rs.getString("reference"),
+                        rs.getString("status"),
+                        label(rs.getString("status")),
+                        instant(rs, "placed_at"),
+                        rs.getString("payment_method"),
+                        rs.getString("purchase_order_number"),
+                        rs.getString("delivery_contact"),
+                        rs.getString("delivery_phone"),
+                        rs.getString("delivery_address"),
+                        rs.getString("delivery_city"),
+                        rs.getString("delivery_postal_code"),
+                        rs.getString("delivery_notes"),
+                        rs.getString("billing_company"),
+                        rs.getString("billing_ice"),
+                        rs.getString("billing_address"),
+                        rs.getString("billing_city"),
+                        rs.getBigDecimal("subtotal_ht"),
+                        rs.getBigDecimal("volume_discount_ht"),
+                        rs.getBigDecimal("shipping_ht"),
+                        rs.getBigDecimal("total_ht"),
+                        rs.getBigDecimal("vat_amount"),
+                        rs.getBigDecimal("total_ttc"),
+                        rs.getString("carrier"),
+                        rs.getString("tracking_number"),
+                        rs.getObject("expected_delivery_at", LocalDate.class),
+                        instant(rs, "shipped_at"),
+                        instant(rs, "delivered_at"),
+                        lines))
+                .optional();
+    }
+
+    private static String label(String code) {
+        return code == null ? null : OrderStatus.fromCode(code).map(OrderStatus::label).orElse(code);
+    }
+
+    private static Instant instant(java.sql.ResultSet rs, String column) throws java.sql.SQLException {
+        OffsetDateTime value = rs.getObject(column, OffsetDateTime.class);
+        return value == null ? null : value.toInstant();
     }
 
     private static Order withLines(Order o, List<OrderLine> lines) {

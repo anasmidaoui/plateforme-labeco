@@ -43,18 +43,22 @@ export const routes: Routes = [
       {
         path: 'panier',
         title: 'Panier & devis | LabEco Maroc',
+        // Un visiteur ne fait que consulter le catalogue : panier, devis,
+        // commande et compte demandent une connexion (voir VisitorGate).
+        canActivate: [authGuard],
         loadComponent: () => import('./features/cart/cart-page').then((m) => m.CartPage),
       },
       {
         path: 'devis',
         title: 'Demande de devis B2B | LabEco Maroc',
+        canActivate: [authGuard],
         loadComponent: () => import('./features/quote/quote-page').then((m) => m.QuotePage),
       },
       {
         path: 'commande',
         title: 'Commande & checkout B2B | LabEco Maroc',
         // order-service refuse une commande sans compte : on le demande avant
-        // la saisie, pas au moment de valider. Le panier, lui, reste ouvert.
+        // la saisie, pas au moment de valider.
         canActivate: [authGuard],
         loadComponent: () => import('./features/checkout/checkout-page').then((m) => m.CheckoutPage),
       },

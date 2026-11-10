@@ -1,0 +1,372 @@
+<div class="p-gutter flex flex-col gap-space-lg">
+  <header>
+    <h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface font-bold tracking-tight">Historique</h1>
+    <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs max-w-3xl">
+      Choisissez ce que vous voulez retracer, puis l'élément : chaque étape est datée, avec le compte qui l'a faite.
+    </p>
+  </header>
+
+  <!-- Étape 1 : quoi consulter -->
+  <section aria-labelledby="historique-etape-1" class="flex flex-col gap-space-sm">
+    <h2 id="historique-etape-1" class="font-label-lg text-label-lg text-outline uppercase tracking-wider">1. Que voulez-vous consulter ?</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+      @for (option of types; track option.id) {
+        <button type="button" (click)="chooseType(option.id)" [attr.aria-pressed]="type() === option.id"
+                class="text-left p-space-md rounded-xl flex gap-space-sm items-start transition-all"
+                [class]="type() === option.id
+                  ? 'bg-primary/5 ring-2 ring-primary'
+                  : 'bg-surface-container-lowest ring-1 ring-surface-container-high hover:ring-primary/60'">
+          <span class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                [class]="type() === option.id ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-primary'">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">{{ option.icon }}</span>
+          </span>
+          <span class="min-w-0">
+            <span class="block font-label-lg text-label-lg text-on-surface font-semibold">{{ option.title }}</span>
+            <span class="block font-body-sm text-body-sm text-on-surface-variant mt-0.5">{{ option.text }}</span>
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (type(); as current) {
+    @if (!id()) {
+      <!-- Étape 2 : lequel -->
+      <section aria-labelledby="historique-etape-2" class="flex flex-col gap-space-sm">
+        <h2 id="historique-etape-2" class="font-label-lg text-label-lg text-outline uppercase tracking-wider">
+          2. {{ current === 'commande' ? 'Quelle commande ?' : current === 'produit' ? 'Quel produit ?' : 'Le stock de quel produit ?' }}
+        </h2>
+        <label class="relative max-w-xl">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-outline" aria-hidden="true">search</span>
+          <input type="search" name="historique-recherche" [ngModel]="search()" (ngModelChange)="search.set($event)"
+                 [attr.aria-label]="current === 'commande' ? 'Rechercher une commande' : 'Rechercher un produit'"
+                 [placeholder]="current === 'commande' ? 'Référence (CMD-…), laboratoire ou client' : 'Nom, référence, marque ou numéro CAS'"
+                 class="w-full h-11 pl-10 pr-3 bg-surface-container-lowest font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+        </label>
+
+        @if (current === 'commande') {
+          <div class="flex flex-col gap-1">
+            @for (order of orderChoices(); track order.id) {
+              <button type="button" (click)="choose(order.id)"
+                      class="w-full text-left px-space-md py-space-sm bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high hover:ring-primary transition-all flex flex-wrap items-center justify-between gap-space-sm">
+                <span class="min-w-0">
+                  <span class="block font-code-md text-code-md text-primary font-semibold">{{ order.reference }}</span>
+                  <span class="block font-body-sm text-body-sm text-on-surface-variant truncate">
+                    {{ order.customerCompany }} · {{ order.customerName }} · {{ formatWhen(order.date) }}
+                  </span>
+                </span>
+                <span class="flex items-center gap-space-sm shrink-0">
+                  <span class="font-code-sm text-code-sm text-on-surface">{{ order.totalTtc | dh }} DH TTC</span>
+                  <span class="px-2 py-0.5 rounded font-label-md text-label-md" [class]="statusClass(order.status)">
+                    {{ orderStatusLabels[order.status] }}
+                  </span>
+                  <span class="material-symbols-outlined text-[18px] text-outline" aria-hidden="true">chevron_right</span>
+                </span>
+              </button>
+            } @empty {
+              <p class="p-space-md text-center font-body-md text-body-md text-on-surface-variant bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high">
+                {{ search().trim() ? 'Aucune commande ne correspond à cette recherche.' : 'Aucune commande pour le moment.' }}
+              </p>
+            }
+          </div>
+        } @else {
+          @if (search().trim().length < 2) {
+            <p class="font-body-sm text-body-sm text-on-surface-variant">
+              Tapez au moins deux caractères : nom, référence, marque ou numéro CAS. Les fiches archivées sont aussi proposées.
+            </p>
+          } @else {
+            <div class="flex flex-col gap-1">
+              @for (product of productChoices(); track product.slug) {
+                <button type="button" (click)="choose(product.slug)"
+                        class="w-full text-left px-space-md py-space-sm bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high hover:ring-primary transition-all flex items-center justify-between gap-space-sm">
+                  <span class="min-w-0">
+                    <span class="block font-label-lg text-label-lg text-on-surface font-semibold truncate">{{ product.name }}</span>
+                    <span class="block font-body-sm text-body-sm text-on-surface-variant">
+                      <span class="font-code-sm text-code-sm">{{ product.ref }}</span> · {{ product.brand }}
+                      @if (product.archived) { · <span class="text-amber-700">archivée</span> }
+                    </span>
+                  </span>
+                  <span class="material-symbols-outlined text-[18px] text-outline shrink-0" aria-hidden="true">chevron_right</span>
+                </button>
+              } @empty {
+                <p class="p-space-md text-center font-body-md text-body-md text-on-surface-variant bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high">
+                  Aucun produit ne correspond à cette recherche.
+                </p>
+              }
+            </div>
+          }
+        }
+      </section>
+    } @else {
+      <!-- Étape 3 : le détail et sa chronologie -->
+      <section aria-labelledby="historique-etape-3" class="flex flex-col gap-space-md">
+        <div class="flex flex-wrap items-center gap-x-space-md gap-y-1">
+          <button type="button" (click)="back()"
+                  class="inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            {{ current === 'commande' ? 'Choisir une autre commande' : 'Choisir un autre produit' }}
+          </button>
+          <h2 id="historique-etape-3" class="font-label-lg text-label-lg text-outline uppercase tracking-wider">
+            3. Historique {{ current === 'commande' ? 'de la commande' : current === 'produit' ? 'du produit' : 'du stock' }}
+            @if (subject()) { <span class="normal-case tracking-normal text-on-surface">— {{ subject() }}</span> }
+          </h2>
+        </div>
+
+        @if (loading()) {
+          <p class="p-space-lg text-center font-body-md text-body-md text-on-surface-variant bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high" role="status">Chargement de l'historique…</p>
+        } @else if (error(); as message) {
+          <p class="p-space-sm rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm" role="alert">{{ message }}</p>
+        } @else {
+          <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-space-lg items-start">
+            <!-- Résumé -->
+            <div class="flex flex-col gap-space-md min-w-0">
+              @if (orderData(); as data) {
+                @let o = data.history.order;
+                <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-space-sm">
+                    <h3 class="font-code-md text-code-md text-primary font-semibold">{{ o.reference }}</h3>
+                    <span class="px-2 py-0.5 rounded font-label-md text-label-md" [class]="statusClass(o.status)">{{ o.statusLabel }}</span>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">Passée le {{ formatWhen(o.placedAt) }}</p>
+                  <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-space-md gap-y-space-sm font-body-sm text-body-sm">
+                    <div>
+                      <dt class="text-outline">Laboratoire</dt>
+                      <dd class="text-on-surface">{{ o.billingCompany }}@if (o.billingIce) { · ICE {{ o.billingIce }} }</dd>
+                    </div>
+                    <div>
+                      <dt class="text-outline">Contact</dt>
+                      <dd class="text-on-surface">{{ o.deliveryContact }}@if (o.deliveryPhone) { · {{ o.deliveryPhone }} }</dd>
+                    </div>
+                    <div>
+                      <dt class="text-outline">Livraison</dt>
+                      <dd class="text-on-surface">{{ o.deliveryAddress }}, {{ o.deliveryPostalCode ? o.deliveryPostalCode + ' ' : '' }}{{ o.deliveryCity }}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-outline">Facturation</dt>
+                      <dd class="text-on-surface">{{ o.billingAddress }}, {{ o.billingCity }}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-outline">Paiement</dt>
+                      <dd class="text-on-surface">{{ paymentLabel(o.paymentMethod) }}</dd>
+                    </div>
+                    @if (o.purchaseOrderNumber) {
+                      <div>
+                        <dt class="text-outline">Bon de commande</dt>
+                        <dd class="text-on-surface font-code-sm text-code-sm">{{ o.purchaseOrderNumber }}</dd>
+                      </div>
+                    }
+                    @if (o.carrier || o.trackingNumber) {
+                      <div>
+                        <dt class="text-outline">Transport</dt>
+                        <dd class="text-on-surface">{{ o.carrier ?? '' }}@if (o.trackingNumber) { · suivi {{ o.trackingNumber }} }</dd>
+                      </div>
+                    }
+                    @if (o.deliveryNotes) {
+                      <div class="sm:col-span-2">
+                        <dt class="text-outline">Consignes de livraison</dt>
+                        <dd class="text-on-surface whitespace-pre-line">{{ o.deliveryNotes }}</dd>
+                      </div>
+                    }
+                  </dl>
+                </article>
+
+                <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-sm">
+                  <h3 class="font-label-lg text-label-lg text-on-surface font-semibold">Contenu de la commande</h3>
+                  <div class="overflow-x-auto">
+                    <table class="w-full min-w-[420px] text-left font-body-sm text-body-sm">
+                      <thead>
+                        <tr class="border-b border-surface-container-high text-outline">
+                          <th class="py-1.5 pr-2 font-label-md text-label-md">Référence</th>
+                          <th class="py-1.5 px-2 font-label-md text-label-md text-right">Qté</th>
+                          <th class="py-1.5 px-2 font-label-md text-label-md text-right">PU HT</th>
+                          <th class="py-1.5 pl-2 font-label-md text-label-md text-right">Total HT</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (line of o.lines; track $index) {
+                          <tr class="border-b border-surface-container-low last:border-0 align-top">
+                            <td class="py-1.5 pr-2">
+                              <span class="block font-code-sm text-code-sm text-primary">{{ line.ref }}</span>
+                              <span class="block text-on-surface">{{ line.name }}@if (line.packaging) { — {{ line.packaging }} }</span>
+                              @if (line.lot) { <span class="block text-outline">Lot {{ line.lot }}</span> }
+                            </td>
+                            <td class="py-1.5 px-2 text-right font-code-sm text-code-sm">{{ line.quantity }}</td>
+                            <td class="py-1.5 px-2 text-right font-code-sm text-code-sm">{{ line.unitPriceHt | dh: 'exact' }}</td>
+                            <td class="py-1.5 pl-2 text-right font-code-sm text-code-sm">{{ line.lineTotalHt | dh: 'exact' }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                  <dl class="flex flex-col gap-0.5 font-body-sm text-body-sm self-end min-w-[220px]">
+                    <div class="flex justify-between gap-space-md"><dt class="text-outline">Sous-total HT</dt><dd class="font-code-sm text-code-sm">{{ o.subtotalHt | dh: 'exact' }} DH</dd></div>
+                    @if (o.volumeDiscountHt) {
+                      <div class="flex justify-between gap-space-md"><dt class="text-outline">Remise volume</dt><dd class="font-code-sm text-code-sm">-{{ o.volumeDiscountHt | dh: 'exact' }} DH</dd></div>
+                    }
+                    <div class="flex justify-between gap-space-md"><dt class="text-outline">Transport HT</dt><dd class="font-code-sm text-code-sm">{{ o.shippingHt | dh: 'exact' }} DH</dd></div>
+                    <div class="flex justify-between gap-space-md"><dt class="text-outline">TVA</dt><dd class="font-code-sm text-code-sm">{{ o.vatAmount | dh: 'exact' }} DH</dd></div>
+                    <div class="flex justify-between gap-space-md pt-1 border-t border-surface-container-high"><dt class="text-on-surface font-semibold">Total TTC</dt><dd class="font-code-md text-code-md text-on-surface font-semibold">{{ o.totalTtc | dh: 'exact' }} DH</dd></div>
+                  </dl>
+                </article>
+              }
+
+              @if (productData(); as data) {
+                <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-sm">
+                  <div class="flex flex-wrap items-start justify-between gap-space-sm">
+                    <h3 class="font-label-lg text-label-lg text-on-surface font-semibold">{{ data.history.name }}</h3>
+                    <span class="px-2 py-0.5 rounded font-label-md text-label-md"
+                          [class]="data.history.active ? 'bg-emerald-500/10 text-emerald-700' : 'bg-amber-500/10 text-amber-700'">
+                      {{ data.history.active ? 'En ligne' : 'Archivée' }}
+                    </span>
+                  </div>
+                  <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-space-md gap-y-space-sm font-body-sm text-body-sm">
+                    <div><dt class="text-outline">Créée le</dt><dd class="text-on-surface">{{ formatWhen(data.history.createdAt) }}</dd></div>
+                    <div><dt class="text-outline">Dernière modification</dt><dd class="text-on-surface">{{ formatWhen(data.history.updatedAt) }}</dd></div>
+                    @if (data.product; as product) {
+                      <div><dt class="text-outline">Marque</dt><dd class="text-on-surface">{{ product.brand || '—' }}</dd></div>
+                      <div><dt class="text-outline">Catégorie</dt><dd class="text-on-surface">{{ product.categoryName }}</dd></div>
+                      <div class="sm:col-span-2">
+                        <dt class="text-outline">Conditionnements</dt>
+                        <dd class="text-on-surface flex flex-col gap-0.5">
+                          @for (variant of product.variants; track variant.id) {
+                            <span><span class="font-code-sm text-code-sm text-primary">{{ variant.ref }}</span> — {{ variant.packaging }}@if (!variant.active) { <span class="text-outline"> (inactif)</span> }</span>
+                          }
+                        </dd>
+                      </div>
+                    }
+                  </dl>
+                  @if (data.history.active) {
+                    <a [href]="shopUrl + '/produit/' + data.history.slug" target="_blank" rel="noopener"
+                       class="self-start inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">storefront</span> Voir la fiche en boutique
+                    </a>
+                  }
+                </article>
+              }
+
+              @if (stockData(); as data) {
+                <article class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col gap-space-sm">
+                  <h3 class="font-label-lg text-label-lg text-on-surface font-semibold">{{ data.product.name }}</h3>
+                  @if (data.product.variants.length > 1) {
+                    <label class="flex flex-col gap-1">
+                      <span class="font-label-md text-label-md text-on-surface-variant">Conditionnement</span>
+                      <select [ngModel]="data.variantId" (ngModelChange)="chooseVariant($event)" name="historique-variante"
+                              class="h-10 px-3 bg-surface-container-low font-body-md text-body-md rounded-lg outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary">
+                        @for (variant of data.product.variants; track variant.id) {
+                          <option [value]="variant.id">{{ variant.ref }} — {{ variant.packaging }}</option>
+                        }
+                      </select>
+                    </label>
+                  } @else if (selectedVariant(); as variant) {
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">
+                      Conditionnement <span class="font-code-sm text-code-sm text-on-surface">{{ variant.ref }}</span> — {{ variant.packaging }}
+                    </p>
+                  }
+                  @if (data.stock; as stock) {
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">
+                      Aujourd'hui : <strong class="text-on-surface">{{ stockLabels[stock.stockStatus] }}</strong> · {{ stock.qtyAvailable }} disponible(s)
+                      @if (stock.averageDelayDays) { · délai moyen {{ stock.averageDelayDays }} j }
+                    </p>
+                    @if (stock.warehouses.length) {
+                      <div class="overflow-x-auto">
+                        <table class="w-full min-w-[380px] text-left font-body-sm text-body-sm">
+                          <thead>
+                            <tr class="border-b border-surface-container-high text-outline">
+                              <th class="py-1.5 pr-2 font-label-md text-label-md">Dépôt</th>
+                              <th class="py-1.5 px-2 font-label-md text-label-md text-right">En stock</th>
+                              <th class="py-1.5 px-2 font-label-md text-label-md text-right">Réservé</th>
+                              <th class="py-1.5 pl-2 font-label-md text-label-md">Réappro.</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            @for (row of stock.warehouses; track row.code) {
+                              <tr class="border-b border-surface-container-low last:border-0">
+                                <td class="py-1.5 pr-2 text-on-surface">{{ row.name }}</td>
+                                <td class="py-1.5 px-2 text-right font-code-sm text-code-sm">{{ row.qtyOnHand }}</td>
+                                <td class="py-1.5 px-2 text-right font-code-sm text-code-sm">{{ row.qtyReserved }}</td>
+                                <td class="py-1.5 pl-2 font-code-sm text-code-sm">{{ row.restockEta ? formatWhen(row.restockEta) : '—' }}</td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    } @else {
+                      <p class="font-body-sm text-body-sm text-on-surface-variant">Aucun dépôt n'est encore créé (page Dépôts).</p>
+                    }
+                  }
+                </article>
+              }
+            </div>
+
+            <!-- Chronologie -->
+            <div class="flex flex-col gap-space-sm min-w-0">
+              <h3 class="font-label-lg text-label-lg text-on-surface font-semibold">
+                Chronologie
+                <span class="font-body-sm text-body-sm text-outline font-normal">
+                  — {{ current === 'commande' ? 'de la première à la dernière étape' : 'de la plus récente à la plus ancienne' }}
+                </span>
+              </h3>
+              <ol class="flex flex-col gap-space-md">
+                @for (item of entries(); track item.key; let last = $last) {
+                  <li class="relative pl-11">
+                    @if (!last) {
+                      <span class="absolute left-[15px] top-9 -bottom-4 w-0.5 bg-surface-container-high" aria-hidden="true"></span>
+                    }
+                    <span class="absolute left-0 top-0 w-8 h-8 rounded-full flex items-center justify-center" [class]="toneClass(item.tone)">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">{{ item.icon }}</span>
+                    </span>
+                    <div class="bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high p-space-sm flex flex-col gap-1">
+                      <div class="flex flex-wrap items-baseline justify-between gap-x-space-sm">
+                        <p class="font-label-lg text-label-lg text-on-surface font-semibold">{{ item.title }}</p>
+                        <time class="font-code-sm text-code-sm text-outline" [attr.datetime]="item.at">{{ item.when }}</time>
+                      </div>
+                      @if (item.actor) {
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">par <span class="font-semibold text-on-surface">{{ item.actor }}</span></p>
+                      }
+                      @for (line of item.details; track $index) {
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">{{ line }}</p>
+                      }
+                      @if (item.changes.length) {
+                        <div class="overflow-x-auto mt-1">
+                          <table class="w-full min-w-[320px] text-left font-body-sm text-body-sm">
+                            <thead>
+                              <tr class="border-b border-surface-container-high text-outline">
+                                <th class="py-1 pr-2 font-label-md text-label-md">Champ</th>
+                                <th class="py-1 px-2 font-label-md text-label-md">Avant</th>
+                                <th class="py-1 pl-2 font-label-md text-label-md">Après</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @for (change of item.changes; track change.field) {
+                                <tr class="border-b border-surface-container-low last:border-0 align-top">
+                                  <td class="py-1 pr-2 text-on-surface-variant">{{ change.field }}</td>
+                                  <td class="py-1 px-2 text-outline">{{ change.before ?? '—' }}</td>
+                                  <td class="py-1 pl-2 text-on-surface font-semibold">{{ change.after ?? '—' }}</td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      }
+                      @if (item.orderId && current === 'stock') {
+                        <button type="button" (click)="openOrder(item.orderId)"
+                                class="self-start inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline">
+                          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">receipt_long</span>
+                          Voir l'historique de la commande
+                        </button>
+                      }
+                    </div>
+                  </li>
+                } @empty {
+                  <li class="p-space-md text-center font-body-md text-body-md text-on-surface-variant bg-surface-container-lowest rounded-lg ring-1 ring-surface-container-high">
+                    Aucun événement enregistré pour l'instant.
+                  </li>
+                }
+              </ol>
+            </div>
+          </div>
+        }
+      </section>
+    }
+  }
+</div>

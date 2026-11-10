@@ -32,13 +32,14 @@ jobs:
             echo "::endgroup::"
           done
 
+      # Supervision comprise (Prometheus, Grafana) : images officielles, rien à construire.
       - name: Redémarrer les services (CD)
-        run: docker compose --profile full up -d
+        run: docker compose --profile full --profile monitoring up -d
 
       - name: Attendre que tous les services soient healthy
         run: |
           for i in $(seq 1 36); do
-            STATUS=$(docker compose --profile full ps -a --format '{{.Name}} {{.State}} {{.Health}}')
+            STATUS=$(docker compose --profile full --profile monitoring ps -a --format '{{.Name}} {{.State}} {{.Health}}')
             if ! echo "$STATUS" | grep -qE 'starting|unhealthy|exited|restarting|created'; then
               echo "$STATUS"
               echo "Tous les services sont en marche."

@@ -3,6 +3,7 @@ package ma.labeco.inventory.infrastructure;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import ma.labeco.inventory.domain.StockAllocation.Shelf;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -52,6 +53,14 @@ public class ReservationRepository {
                 .list().stream()
                 .collect(Collectors.groupingBy(Row::variantId,
                         Collectors.mapping(Row::shelf, Collectors.toList())));
+    }
+
+    /** Références approvisionnées à la demande (délai moyen réglé dans la console). */
+    public Set<Long> onDemand(Collection<Long> variantIds) {
+        return Set.copyOf(db.sql("SELECT variant_id FROM variant_supply WHERE variant_id = ANY(:ids)")
+                .param("ids", variantIds.toArray(Long[]::new))
+                .query(Long.class)
+                .list());
     }
 
     /** Vrai si la commande a déjà réservé (ou expédié) quelque chose. */

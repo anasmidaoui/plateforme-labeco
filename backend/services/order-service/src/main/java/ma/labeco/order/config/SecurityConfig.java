@@ -49,12 +49,16 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // /error : sans lui, une erreur imprevue repondrait 401 au lieu de 500.
-                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/error")
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/error",
+                                // Lu par Prometheus sur le port de gestion, jamais publié.
+                                "/actuator/prometheus")
                         .permitAll()
                         // Faire avancer une commande : l'administration seulement.
                         .requestMatchers(HttpMethod.PATCH, "/api/orders/*/status").hasRole("ADMIN")
                         // Extrait de facturation, lu par billing-service avec le jeton de l'admin.
                         .requestMatchers(HttpMethod.GET, "/api/orders/*/billing").hasRole("ADMIN")
+                        // Historique complet (auteurs, notes) : la console seulement.
+                        .requestMatchers(HttpMethod.GET, "/api/orders/*/history").hasRole("ADMIN")
                         // Commander : un client, pour son laboratoire. Un admin n'en a pas.
                         .requestMatchers(HttpMethod.POST, "/api/orders").hasRole("CLIENT")
                         .anyRequest().authenticated())

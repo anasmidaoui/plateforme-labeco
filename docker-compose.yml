@@ -293,5 +293,68 @@ services:
       quote-service:
         condition: service_started
 
+  # --- Supervision : profil « monitoring » -----------------------------------
+  #   docker compose --profile full --profile monitoring up -d
+  # Prometheus relève les mesures des services, Grafana les affiche (port 3001)
+  # et envoie les alertes par e-mail. Configuration : docker/monitoring/.
+  # Rien ici n'agit sur les conteneurs : la supervision observe et prévient.
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v3.5.0
+    container_name: labeco-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      # 15 jours d'historique : quelques centaines de Mo au plus.
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    # Interface brute, pour déboguer une requête : depuis le serveur seulement
+    # (ssh -L 9090:localhost:9090). Grafana, lui, la joint par le réseau Docker.
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:12.1.0
+    container_name: labeco-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      # À définir dans .env sur le serveur ; « admin » par défaut, que Grafana
+      # demande de changer à la première connexion.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_DEFAULT_LANGUAGE: fr-FR
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/labeco-services.json
+      # Adresse de Grafana dans les liens des e-mails d'alerte.
+      GF_SERVER_ROOT_URL: ${GRAFANA_URL:-http://localhost:3001}
+      # Alertes : même serveur SMTP que la boutique (Mailpit en développement).
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: ${MAIL_HOST:-mailpit}:${MAIL_PORT:-1025}
+      GF_SMTP_USER: ${MAIL_USERNAME:-}
+      GF_SMTP_PASSWORD: ${MAIL_PASSWORD:-}
+      GF_SMTP_FROM_ADDRESS: ${ALERT_FROM:-no-reply@labeco.ma}
+      GF_SMTP_FROM_NAME: Supervision LabEco
+      # Destinataire des alertes, repris par provisioning/alerting/labeco.yml.
+      ALERT_EMAIL: ${ALERT_EMAIL:-service-client@labeco.ma}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./docker/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+    # Comme la boutique (8080) : joint par Tailscale, mot de passe exigé.
+    ports:
+      - "3001:3000"
+    depends_on:
+      prometheus:
+        condition: service_started
+
 volumes:
   postgres-data:
+  prometheus-data:
+  grafana-data:

@@ -8,6 +8,19 @@ import org.junit.jupiter.api.Test;
 class AvailabilityStatusTest {
 
     @Test
+    void leDelaiMoyenRemplaceLaRuptureEtLeSurCommande() {
+        assertThat(AvailabilityStatus.of(0, 5, false, 5)).isEqualTo("average-delay");
+        assertThat(AvailabilityStatus.of(0, 5, true, 5)).isEqualTo("average-delay");
+        assertThat(AvailabilityStatus.averageDelayLabel(5)).isEqualTo("5 j");
+    }
+
+    @Test
+    void leStockDisponiblePasseAvantLeDelaiMoyen() {
+        assertThat(AvailabilityStatus.of(30, 5, false, 5)).isEqualTo("in-stock");
+        assertThat(AvailabilityStatus.of(2, 5, false, 5)).isEqualTo("low-stock");
+    }
+
+    @Test
     @DisplayName("stock confortable au-dessus du seuil")
     void inStock() {
         assertThat(AvailabilityStatus.of(103, 5, false)).isEqualTo("in-stock");

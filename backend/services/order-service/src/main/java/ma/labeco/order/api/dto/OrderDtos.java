@@ -8,6 +8,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -99,5 +101,56 @@ public final class OrderDtos {
 
     public record BillingLine(String ref, String name, int quantity, BigDecimal unitPriceHt,
                               BigDecimal taxRate, BigDecimal lineTotalHt) {
+    }
+
+    /** Historique d'une commande : son dossier et chaque étape, dans l'ordre. */
+    public record OrderHistory(OrderFile order, List<StatusEvent> events) {
+    }
+
+    /**
+     * Une étape. from est null pour la commande passée en ligne.
+     *
+     * @param actor e-mail du compte (client ou administrateur) ; null avant l'historique des auteurs
+     */
+    public record StatusEvent(String from, String fromLabel, String to, String toLabel, String actor, String note,
+                              Instant at) {
+    }
+
+    /** Dossier complet d'une commande, tel qu'enregistré. */
+    public record OrderFile(
+            long id,
+            String reference,
+            String status,
+            String statusLabel,
+            Instant placedAt,
+            String paymentMethod,
+            String purchaseOrderNumber,
+            String deliveryContact,
+            String deliveryPhone,
+            String deliveryAddress,
+            String deliveryCity,
+            String deliveryPostalCode,
+            String deliveryNotes,
+            String billingCompany,
+            String billingIce,
+            String billingAddress,
+            String billingCity,
+            BigDecimal subtotalHt,
+            BigDecimal volumeDiscountHt,
+            BigDecimal shippingHt,
+            BigDecimal totalHt,
+            BigDecimal vatAmount,
+            BigDecimal totalTtc,
+            String carrier,
+            String trackingNumber,
+            LocalDate expectedDeliveryAt,
+            Instant shippedAt,
+            Instant deliveredAt,
+            List<FileLine> lines) {
+    }
+
+    /** Ligne du dossier ; variantId relie la ligne aux mouvements de stock. */
+    public record FileLine(String ref, String name, String packaging, Long variantId, int quantity,
+                           BigDecimal unitPriceHt, BigDecimal lineTotalHt, String lot) {
     }
 }

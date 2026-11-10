@@ -5,6 +5,9 @@ import java.util.Objects;
 import ma.labeco.catalog.admin.AdminDtos.AdminBrand;
 import ma.labeco.catalog.admin.AdminDtos.AdminCategory;
 import ma.labeco.catalog.admin.AdminDtos.AdminProduct;
+import ma.labeco.catalog.admin.AdminDtos.FieldChange;
+import ma.labeco.catalog.admin.AdminDtos.ProductHistory;
+import ma.labeco.catalog.admin.CatalogAdminRepository.ProductDates;
 import ma.labeco.catalog.admin.AdminDtos.ArchivedProduct;
 import ma.labeco.catalog.admin.AdminDtos.BrandUpdate;
 import ma.labeco.catalog.admin.AdminDtos.NewBrand;
@@ -163,9 +166,15 @@ public class CatalogAdminService {
         return new BusinessException("BRAND_NOT_FOUND", "Marque introuvable : " + slug);
     }
 
-    @Transactional
     public AdminProduct update(String slug, ProductUpdate update) {
+        return update(slug, update, null);
+    }
+
+    /** @param actor e-mail du compte qui modifie, inscrit à l'historique de la fiche */
+    @Transactional
+    public AdminProduct update(String slug, ProductUpdate update, String actor) {
         ProductKey current = repo.findKey(slug).orElseThrow(() -> notFound(slug));
+        AdminProduct before = get(slug);
         // Un CAS deja en base n'est pas re-verifie : une fiche importee avec un
         // CAS douteux reste modifiable sans obliger a le corriger d'abord.
         String cas = Objects.equals(ProductRules.optional(update.cas()), current.cas())
@@ -184,7 +193,12 @@ public class CatalogAdminService {
                 ProductRules.cleanList(update.keywords(), MAX_KEYWORDS, "Mots-clés"),
                 update.isNew(),
                 update.isPromo()));
-        return get(slug);
+        AdminProduct after = get(slug);
+        List<FieldChange> changes = ProductChanges.between(before, after);
+        if (!changes.isEmpty()) {
+            repo.recordEvent(current.id(), "updated", actor, changes);
+        }
+        return after;
     }
 
     /**
@@ -193,8 +207,12 @@ public class CatalogAdminService {
      * d'ici la, le produit s'affiche « sans prix », comme quand pricing-service
      * ne repond pas.
      */
-    @Transactional
     public AdminProduct create(NewProduct request) {
+        return create(request, null);
+    }
+
+    @Transactional
+    public AdminProduct create(NewProduct request, String actor) {
         String ref = request.ref().trim();
         if (repo.refTaken(ref)) {
             throw new BusinessException("REF_TAKEN", "La référence %s existe déjà au catalogue.".formatted(ref));
@@ -214,16 +232,33 @@ public class CatalogAdminService {
                 true,
                 false));
         repo.insertVariant(id, ref, request.packaging().trim(), ProductRules.optional(request.unit()));
-        return get(slug);
+        AdminProduct created = get(slug);
+        repo.recordEvent(id, "created", actor, ProductChanges.creation(created, ref, request.packaging().trim()));
+        return created;
     }
 
     /** Archiver retire la reference du catalogue public sans rien effacer ; restaurer la remet. */
-    @Transactional
     public AdminProduct setActive(String slug, boolean active) {
+        return setActive(slug, active, null);
+    }
+
+    @Transactional
+    public AdminProduct setActive(String slug, boolean active, String actor) {
+        AdminProduct before = get(slug);
         if (!repo.setActive(slug, active)) {
             throw notFound(slug);
         }
+        if (before != null && before.active() != active) {
+            repo.recordEvent(Long.parseLong(before.id()), active ? "restored" : "archived", actor, List.of());
+        }
         return get(slug);
+    }
+
+    /** Historique d'une fiche : ses actions, le plus récent d'abord (300 au plus). */
+    public ProductHistory history(String slug) {
+        ProductDates dates = repo.productDates(slug).orElseThrow(() -> notFound(slug));
+        return new ProductHistory(dates.slug(), dates.name(), dates.active(), dates.createdAt(), dates.updatedAt(),
+                repo.events(dates.id(), 300));
     }
 
     private long categoryId(String slug) {

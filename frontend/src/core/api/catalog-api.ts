@@ -4,7 +4,7 @@ import { Observable, map, of } from 'rxjs';
 
 import { CATEGORIES, QUICK_ACCESS } from '../data/categories';
 import { PRODUCTS } from '../data/products';
-import { Category, Product, QuickAccessItem } from '../models/catalog';
+import { Category, Product, ProductDepot, QuickAccessItem } from '../models/catalog';
 
 /**
  * Frontière avec le backend catalogue. Les composants ne dépendent que de
@@ -91,6 +91,7 @@ interface ApiVariant {
   stockStatus: string;
   stockQty: number;
   leadTime: string;
+  depots?: ProductDepot[];
 }
 
 interface ApiDetail extends ApiCard {
@@ -238,6 +239,7 @@ export class HttpCatalogApi extends CatalogApi {
 
     return {
       ...base,
+      depots: first?.depots ?? [],
       formula: detail.formula || undefined,
       purity: detail.purity || undefined,
       molarMass: detail.molarMass || undefined,

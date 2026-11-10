@@ -1,0 +1,35 @@
+# =============================================================================
+# Prometheus — relève les mesures des 8 services LabEco toutes les 15 s.
+#
+# Chaque service publie /actuator/prometheus sur son PORT DE GESTION (port de
+# l'API + 1000), joignable seulement dans le réseau Docker : rien de tout cela
+# n'est publié sur l'hôte. Les noms sont ceux des services Compose.
+# =============================================================================
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: labeco
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["identity-service:9081"]
+        labels: { service: identity-service }
+      - targets: ["catalog-service:9082"]
+        labels: { service: catalog-service }
+      - targets: ["pricing-service:9083"]
+        labels: { service: pricing-service }
+      - targets: ["inventory-service:9084"]
+        labels: { service: inventory-service }
+      - targets: ["cart-service:9085"]
+        labels: { service: cart-service }
+      - targets: ["order-service:9086"]
+        labels: { service: order-service }
+      - targets: ["quote-service:9087"]
+        labels: { service: quote-service }
+      - targets: ["billing-service:9088"]
+        labels: { service: billing-service }
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

@@ -14,6 +14,15 @@ class StockAllocationTest {
     private static final Shelf FES = new Shelf(2, 3, 0, false);      // 3 disponibles
 
     @Test
+    void uneReferenceADelaiMoyenSeCommandeSansStock() {
+        assertThat(StockAllocation.forOrder(42, List.of(), 4, true)).isEmpty();
+        assertThat(StockAllocation.forOrder(42, List.of(FES), 5, true))
+                .containsExactly(new Take(2, 3));
+        assertThatThrownBy(() -> StockAllocation.forOrder(42, List.of(FES), 5, false))
+                .isInstanceOf(InsufficientStock.class);
+    }
+
+    @Test
     void unSeulDepotQuandIlSuffit() {
         assertThat(StockAllocation.forOrder(42, List.of(FES, RABAT), 5))
                 .containsExactly(new Take(1, 5));

@@ -3,6 +3,7 @@ package ma.labeco.catalog.infrastructure.http;
 import java.util.List;
 import java.util.Map;
 import ma.labeco.catalog.application.port.InventoryPort;
+import ma.labeco.catalog.application.port.InventoryPort.Depot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -18,6 +19,10 @@ public class InventoryHttpAdapter implements InventoryPort {
 
     private static final Logger log = LoggerFactory.getLogger(InventoryHttpAdapter.class);
     private static final ParameterizedTypeReference<Map<Long, Availability>> TYPE =
+            new ParameterizedTypeReference<>() {
+            };
+
+    private static final ParameterizedTypeReference<Map<Long, List<Depot>>> DEPOTS =
             new ParameterizedTypeReference<>() {
             };
 
@@ -41,6 +46,24 @@ public class InventoryHttpAdapter implements InventoryPort {
             return body == null ? Map.of() : body;
         } catch (RuntimeException e) {
             log.warn("inventory-service injoignable ({}), catalogue servi sans stock", e.getMessage());
+            return Map.of();
+        }
+    }
+
+    @Override
+    public Map<Long, List<Depot>> depotsFor(List<Long> variantIds) {
+        if (variantIds == null || variantIds.isEmpty()) {
+            return Map.of();
+        }
+        try {
+            Map<Long, List<Depot>> body = client.post()
+                    .uri("/api/inventory/availability/warehouses")
+                    .body(Map.of("variantIds", variantIds))
+                    .retrieve()
+                    .body(DEPOTS);
+            return body == null ? Map.of() : body;
+        } catch (RuntimeException e) {
+            log.warn("inventory-service injoignable ({}), fiche servie sans le detail des depots", e.getMessage());
             return Map.of();
         }
     }

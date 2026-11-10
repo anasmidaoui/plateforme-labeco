@@ -39,6 +39,12 @@
       <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-lg">
         Accédez à vos tarifs négociés, vos devis en cours et l'historique documentaire de vos lots.
       </p>
+      @if (fromAction) {
+        <p class="mb-space-md p-space-sm rounded-lg bg-secondary-container/60 text-on-secondary-container font-body-sm text-body-sm" role="status">
+          Un compte professionnel est nécessaire pour ajouter au panier, demander un devis, commander ou nous écrire.
+          Connectez-vous : vous reviendrez ensuite à la page que vous consultiez.
+        </p>
+      }
 
       <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-space-md">
         <div class="flex flex-col gap-1">

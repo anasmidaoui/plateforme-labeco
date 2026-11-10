@@ -212,7 +212,9 @@ export class AiAssistantService {
         text: `J'ai trouvé ${matches.length} référence${matches.length > 1 ? 's' : ''} correspondant à votre recherche. ${matches[0].shortName} est disponible ${
           matches[0].stockStatus === 'in-stock'
             ? `en stock sous ${matches[0].leadTime}`
-            : 'sur commande'
+            : matches[0].stockStatus === 'average-delay'
+              ? `sous ${matches[0].leadTime} en moyenne`
+              : 'sur commande'
         }.`,
       };
     }

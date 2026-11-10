@@ -22,6 +22,24 @@ public class StockRepository {
      * desynchronise du jour ou une reservation bouge sans passer par le code
      * qui la met a jour.
      */
+    /**
+     * Dépôts qui comptent pour la fiche produit : ceux qui ont du stock
+     * disponible ou un réapprovisionnement daté, le mieux fourni d'abord.
+     */
+    public List<Map<String, Object>> byWarehouse(List<Long> variantIds) {
+        return db.sql("""
+                SELECT s.variant_id, w.code, w.name, w.city,
+                       GREATEST(s.qty_available, 0) AS qty_available,
+                       s.lead_time_label AS lead_time,
+                       s.restock_eta
+                FROM stock s
+                JOIN warehouse w ON w.id = s.warehouse_id
+                WHERE s.variant_id = ANY(:ids) AND w.is_active
+                  AND (s.qty_available > 0 OR s.restock_eta IS NOT NULL)
+                ORDER BY s.variant_id, s.qty_available DESC, w.city
+                """).param("ids", variantIds.toArray(Long[]::new)).query().listOfRows();
+    }
+
     public List<Map<String, Object>> availability(List<Long> variantIds) {
         return db.sql("""
                 SELECT s.variant_id,

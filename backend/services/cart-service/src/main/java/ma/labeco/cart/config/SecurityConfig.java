@@ -48,7 +48,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/cart/merge").authenticated()
                         .requestMatchers("/api/cart", "/api/cart/**").permitAll()
                         // /error : sans lui, une erreur imprevue repondrait 401 au lieu de 500.
-                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/error")
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/error",
+                                // Lu par Prometheus sur le port de gestion, jamais publié.
+                                "/actuator/prometheus")
                         .permitAll()
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(unauthenticated))

@@ -36,9 +36,17 @@ public final class StockAllocation {
      * @return ce qui est réservé, au plus {@code quantity}
      */
     public static List<Take> forOrder(long variantId, List<Shelf> shelves, int quantity) {
+        return forOrder(variantId, shelves, quantity, false);
+    }
+
+    /**
+     * @param onDemand la référence a un délai moyen : LabEco l'approvisionne à
+     *     la demande, elle se commande comme une référence « Sur commande »
+     */
+    public static List<Take> forOrder(long variantId, List<Shelf> shelves, int quantity, boolean onDemand) {
         List<Take> takes = take(shelves, quantity);
         int available = total(takes);
-        if (available < quantity && shelves.stream().noneMatch(Shelf::restockPlanned)) {
+        if (available < quantity && !onDemand && shelves.stream().noneMatch(Shelf::restockPlanned)) {
             throw new InsufficientStock(variantId, available, quantity);
         }
         return takes;

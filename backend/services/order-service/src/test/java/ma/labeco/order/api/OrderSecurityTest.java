@@ -126,12 +126,12 @@ class OrderSecurityTest {
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("FORBIDDEN"));
-        verify(orders, never()).changeStatus(anyLong(), any(), any());
+        verify(orders, never()).changeStatus(anyLong(), any(), any(), any());
 
         mvc.perform(patch("/api/orders/1/status").header("Authorization", admin())
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk());
-        verify(orders).changeStatus(eq(1L), eq("validee"), any());
+        verify(orders).changeStatus(eq(1L), eq("validee"), any(), any());
     }
 
     @Test
@@ -150,7 +150,7 @@ class OrderSecurityTest {
         mvc.perform(post("/api/orders").header("Authorization", admin())
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isForbidden());
-        verify(orders, never()).place(any(), any());
+        verify(orders, never()).place(any(), any(), any());
     }
 
     @Test
@@ -173,5 +173,20 @@ class OrderSecurityTest {
         mvc.perform(get("/api/orders").header("Authorization", outdated))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("SESSION_OUTDATED"));
+    }
+
+    @Test
+    void lHistoriqueDUneCommandeEstReserveALAdministration() throws Exception {
+        mvc.perform(get("/api/orders/3/history").header("Authorization", client(7)))
+                .andExpect(status().isForbidden());
+        verify(orders, never()).history(anyLong());
+
+        when(orders.history(3L)).thenReturn(new ma.labeco.order.api.dto.OrderDtos.OrderHistory(null, List.of(
+                new ma.labeco.order.api.dto.OrderDtos.StatusEvent(null, null, "en-attente", "En attente de validation",
+                        "client@labo.ma", "Commande passée en ligne", Instant.parse("2026-11-10T08:00:00Z")))));
+        mvc.perform(get("/api/orders/3/history").header("Authorization", admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.events[0].actor").value("client@labo.ma"))
+                .andExpect(jsonPath("$.events[0].toLabel").value("En attente de validation"));
     }
 }

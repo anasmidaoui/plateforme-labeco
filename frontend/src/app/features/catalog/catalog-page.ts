@@ -83,6 +83,7 @@ export class CatalogPage {
     return {
       inStock: products.filter((product) => product.stockStatus === 'in-stock').length,
       onOrder: products.filter((product) => product.stockStatus === 'on-order').length,
+      averageDelay: products.filter((product) => product.stockStatus === 'average-delay').length,
       low: products.filter((product) => product.stockStatus === 'low-stock').length,
     };
   });
