@@ -15,8 +15,9 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Le catalogue reste public ; seule sa gestion (/api/catalog/admin) exige un
- * jeton administrateur emis par identity-service.
+ * Le catalogue reste public ; sa gestion (/api/catalog/admin) exige un jeton
+ * administrateur emis par identity-service, et l'assistant IA un compte
+ * connecte : chaque question consomme le quota Gemini.
  */
 @Configuration
 @EnableConfigurationProperties(JwtProperties.class)
@@ -25,10 +26,11 @@ public class SecurityConfig {
     private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
     static final String ADMIN_PREFIX = "/api/catalog/admin";
+    static final String ASSISTANT_PATH = "/api/catalog/assistant";
 
     @Bean
     SecurityFilterChain api(HttpSecurity http) throws Exception {
-        return AdminRoutes.publicApiWithAdmin(http, ADMIN_PREFIX);
+        return AdminRoutes.publicApiWithAdmin(http, ADMIN_PREFIX, null, ASSISTANT_PATH);
     }
 
     @Bean

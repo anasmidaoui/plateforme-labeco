@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { finalize } from 'rxjs';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Subscription, finalize } from 'rxjs';
 
 import { AssistantAction, AssistantApi, AssistantAnswer } from '../api/assistant-api';
 import { EMPTY_FILTERS, Product } from '../models/catalog';
+import { AuthService } from './auth-service';
 import { CatalogService } from './catalog-service';
 
 export interface AssistantMessage {
@@ -16,6 +17,9 @@ export interface AssistantMessage {
   action?: AssistantAction;
   at: Date;
 }
+
+const WELCOME =
+  "Bonjour, je suis l'assistant technique LabEco. Je peux rechercher une molécule par son numéro CAS, comparer des références ou résumer une fiche de données de sécurité.";
 
 const SUGGESTIONS = [
   'Quel solvant pour une analyse HPLC en gradient ?',
@@ -30,25 +34,23 @@ const SUGGESTIONS = [
  * Les questions partent d'abord vers l'assistant du serveur (Gemini, qui
  * interroge le catalogue). S'il n'est pas configuré ou ne répond pas, la
  * réponse est produite localement à partir du catalogue — `answer`.
+ *
+ * Réservé aux comptes connectés, comme côté serveur : chaque question consomme
+ * le quota Gemini. La conversation est effacée quand le compte change.
  */
 @Injectable({ providedIn: 'root' })
 export class AiAssistantService {
   private readonly catalog = inject(CatalogService);
   private readonly api = inject(AssistantApi);
+  private readonly auth = inject(AuthService);
   private sequence = 0;
   /** Le serveur a répondu « non configuré » : inutile de le redemander. */
   private remoteDisabled = false;
+  /** Question en cours chez le serveur, annulée par `reset`. */
+  private request?: Subscription;
 
   private readonly openSignal = signal(false);
-  private readonly messagesSignal = signal<AssistantMessage[]>([
-    {
-      id: 0,
-      author: 'assistant',
-      text: "Bonjour, je suis l'assistant technique LabEco. Je peux rechercher une molécule par son numéro CAS, comparer des références ou résumer une fiche de données de sécurité.",
-      products: [],
-      at: new Date(),
-    },
-  ]);
+  private readonly messagesSignal = signal<AssistantMessage[]>([this.welcome()]);
 
   private readonly pendingSignal = signal(false);
 
@@ -58,6 +60,20 @@ export class AiAssistantService {
   readonly messages = this.messagesSignal.asReadonly();
   readonly suggestions = SUGGESTIONS;
   readonly hasConversation = computed(() => this.messagesSignal().length > 1);
+  /** Un visiteur voit l'assistant mais doit se connecter pour l'interroger. */
+  readonly canAsk = this.auth.isAuthenticated;
+
+  constructor() {
+    // Déconnexion ou changement de compte : la conversation du précédent ne reste pas affichée.
+    let owner = this.auth.user()?.id ?? null;
+    effect(() => {
+      const current = this.auth.user()?.id ?? null;
+      if (current !== owner) {
+        owner = current;
+        untracked(() => this.reset());
+      }
+    });
+  }
 
   toggle(): void {
     this.openSignal.update((open) => !open);
@@ -71,7 +87,10 @@ export class AiAssistantService {
     this.openSignal.set(false);
   }
 
-  /** Ouvre le panneau depuis la barre de recherche, en posant la saisie en cours. */
+  /**
+   * Ouvre le panneau depuis la barre de recherche, en posant la saisie en cours.
+   * Un visiteur y trouve l'invitation à se connecter, sans question envoyée.
+   */
   openWith(query: string): void {
     this.open();
     const text = query.trim();
@@ -80,9 +99,19 @@ export class AiAssistantService {
     }
   }
 
+  /** Nouvelle discussion : efface l'échange et abandonne la réponse attendue. */
+  reset(): void {
+    this.request?.unsubscribe();
+    this.request = undefined;
+    this.pendingSignal.set(false);
+    // On retente le serveur : sa clé a pu être configurée depuis.
+    this.remoteDisabled = false;
+    this.messagesSignal.set([this.welcome()]);
+  }
+
   ask(question: string): void {
     const text = question.trim();
-    if (!text || this.pendingSignal()) {
+    if (!text || this.pendingSignal() || !this.canAsk()) {
       return;
     }
     // L'historique part SANS la question : le serveur la reçoit à part.
@@ -96,7 +125,7 @@ export class AiAssistantService {
       return;
     }
     this.pendingSignal.set(true);
-    this.api
+    this.request = this.api
       .ask(text, history)
       .pipe(finalize(() => this.pendingSignal.set(false)))
       .subscribe({
@@ -120,6 +149,10 @@ export class AiAssistantService {
         .slice(0, 3),
       action: reply.action && (reply.action.total ?? 0) > 0 ? reply.action : undefined,
     };
+  }
+
+  private welcome(): AssistantMessage {
+    return { id: ++this.sequence, author: 'assistant', text: WELCOME, products: [], at: new Date() };
   }
 
   private push(message: Omit<AssistantMessage, 'id' | 'at'>): void {

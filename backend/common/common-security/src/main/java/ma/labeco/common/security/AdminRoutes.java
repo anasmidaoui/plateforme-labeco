@@ -15,7 +15,8 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 
 /**
  * Securite des services dont l'API est publique (catalogue, tarifs, stock) et
- * dont seules les routes d'administration exigent un jeton administrateur.
+ * dont seules les routes d'administration exigent un jeton administrateur —
+ * plus, au besoin, quelques routes reservees aux comptes connectes.
  *
  * <p>Le jeton n'est lu QUE sur ces routes. Le front l'envoie sur tous ses
  * appels une fois connecte : lu partout, un jeton perime ferait echouer en 401
@@ -40,12 +41,25 @@ public final class AdminRoutes {
      */
     public static SecurityFilterChain publicApiWithAdmin(HttpSecurity http, String adminPrefix, String servicePrefix)
             throws Exception {
+        return publicApiWithAdmin(http, adminPrefix, servicePrefix, null);
+    }
+
+    /**
+     * @param accountPrefix prefixe des routes reservees a un compte connecte,
+     *     client ou administrateur, ex. « /api/catalog/assistant » ; null s'il n'y en a pas
+     */
+    public static SecurityFilterChain publicApiWithAdmin(HttpSecurity http, String adminPrefix, String servicePrefix,
+            String accountPrefix) throws Exception {
         AuthenticationEntryPoint unauthenticated = (request, response, e) ->
                 problem(response, HttpStatus.UNAUTHORIZED, "AUTHENTICATION_REQUIRED",
-                        "Connectez-vous avec un compte administrateur.");
+                        isUnder(request, accountPrefix)
+                                ? "Connectez-vous à votre espace client pour continuer."
+                                : "Connectez-vous avec un compte administrateur.");
         AccessDeniedHandler forbidden = (request, response, e) ->
                 problem(response, HttpStatus.FORBIDDEN, "FORBIDDEN",
-                        "Cette action est réservée à l'administration.");
+                        isUnder(request, accountPrefix)
+                                ? "Cette action est réservée aux comptes clients."
+                                : "Cette action est réservée à l'administration.");
         DefaultBearerTokenResolver bearer = new DefaultBearerTokenResolver();
         http
                 // Reprend la configuration CORS de Spring MVC (WebMvcConfigurer du service).
@@ -60,6 +74,10 @@ public final class AdminRoutes {
                         // role « service » -> ROLE_SERVICE (JwtKeys.roleAuthorities).
                         auth.requestMatchers(servicePrefix, servicePrefix + "/**").hasRole("SERVICE");
                     }
+                    if (accountPrefix != null) {
+                        // Une personne connectee ; un jeton de service n'y a pas sa place.
+                        auth.requestMatchers(accountPrefix, accountPrefix + "/**").hasAnyRole("CLIENT", "ADMIN");
+                    }
                     auth.anyRequest().permitAll();
                 })
                 .exceptionHandling(errors -> errors
@@ -69,13 +87,17 @@ public final class AdminRoutes {
                         .authenticationEntryPoint(unauthenticated)
                         .accessDeniedHandler(forbidden)
                         .bearerTokenResolver(request -> isUnder(request, adminPrefix)
-                                || (servicePrefix != null && isUnder(request, servicePrefix))
+                                || isUnder(request, servicePrefix) || isUnder(request, accountPrefix)
                                 ? bearer.resolve(request) : null)
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(JwtKeys.authenticationConverter())));
         return http.build();
     }
 
+    /** Faux pour un prefixe null : la categorie de routes n'existe pas dans ce service. */
     static boolean isUnder(HttpServletRequest request, String prefix) {
+        if (prefix == null) {
+            return false;
+        }
         String path = request.getRequestURI().substring(request.getContextPath().length());
         return path.equals(prefix) || path.startsWith(prefix + "/");
     }

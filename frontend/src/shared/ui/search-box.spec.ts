@@ -3,6 +3,7 @@ import { Router, provideRouter } from '@angular/router';
 import { Observable, of } from 'rxjs';
 
 import { AssistantApi, OfflineAssistantApi } from '../../core/api/assistant-api';
+import { AuthApi, MockAuthApi } from '../../core/api/auth-api';
 import { CatalogApi, MockCatalogApi } from '../../core/api/catalog-api';
 import { SearchApi, SearchPage, SearchSuggestion } from '../../core/api/search-api';
 import { SearchBox } from './search-box';
@@ -42,6 +43,7 @@ describe('SearchBox', () => {
         { provide: SearchApi, useValue: api },
         { provide: CatalogApi, useClass: MockCatalogApi },
         { provide: AssistantApi, useClass: OfflineAssistantApi },
+        { provide: AuthApi, useClass: MockAuthApi },
       ],
     });
     router = TestBed.inject(Router);

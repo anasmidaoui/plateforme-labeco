@@ -14,10 +14,17 @@
             </p>
           </div>
         </div>
-        <button type="button" (click)="assistant.close()" aria-label="Fermer l'assistant"
-                class="p-1 text-outline-variant hover:text-surface-container-lowest rounded transition-colors">
-          <span class="material-symbols-outlined text-[20px]">close</span>
-        </button>
+        <div class="flex items-center gap-1">
+          <button type="button" (click)="assistant.reset()" [disabled]="!assistant.hasConversation()"
+                  aria-label="Nouvelle discussion" title="Nouvelle discussion"
+                  class="p-1 text-outline-variant hover:text-surface-container-lowest rounded transition-colors disabled:opacity-40 disabled:pointer-events-none">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">refresh</span>
+          </button>
+          <button type="button" (click)="assistant.close()" aria-label="Fermer l'assistant" title="Fermer"
+                  class="p-1 text-outline-variant hover:text-surface-container-lowest rounded transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
       </div>
 
       <div class="p-space-md bg-surface-container-low flex flex-col gap-space-md max-h-[50vh] overflow-y-auto">
@@ -69,7 +76,7 @@
           </div>
         }
 
-        @if (!assistant.hasConversation()) {
+        @if (assistant.canAsk() && !assistant.hasConversation()) {
           <div class="flex flex-col gap-1.5 pl-9">
             <span class="font-label-md text-[11px] text-outline uppercase tracking-wider">Actions rapides :</span>
             <div class="flex flex-wrap gap-1.5">
@@ -84,6 +91,7 @@
         }
       </div>
 
+      @if (assistant.canAsk()) {
       <form class="p-space-sm bg-surface-container-lowest flex items-center gap-1 border-t border-surface-container-high"
             (submit)="$event.preventDefault(); send()">
         <input type="text" name="question" [ngModel]="draft()" (ngModelChange)="draft.set($event)"
@@ -94,6 +102,25 @@
           <span class="material-symbols-outlined text-[18px]">send</span>
         </button>
       </form>
+      } @else {
+        <div class="p-space-md bg-surface-container-lowest border-t border-surface-container-high flex flex-col gap-space-sm">
+          <p class="font-body-sm text-body-sm text-on-surface flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">lock</span>
+            <span>Connectez-vous à votre espace client pour poser vos questions à l’assistant.</span>
+          </p>
+          <div class="flex flex-wrap gap-space-sm">
+            <a routerLink="/connexion" [queryParams]="{ suite: returnUrl() }" (click)="assistant.close()"
+               class="inline-flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary-container text-on-primary rounded font-label-md text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">login</span>
+              <span>Se connecter</span>
+            </a>
+            <a routerLink="/inscription" (click)="assistant.close()"
+               class="inline-flex items-center px-3 py-1.5 text-primary rounded ring-1 ring-outline-variant hover:ring-primary font-label-md text-label-md transition-colors">
+              Créer un compte
+            </a>
+          </div>
+        </div>
+      }
     </div>
   }
 

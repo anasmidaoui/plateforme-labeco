@@ -18,7 +18,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Assistant technique. Répond 503 {@code ASSISTANT_DISABLED} sans clé d'API,
+ * Assistant technique, réservé aux comptes connectés (401 sinon, voir
+ * SecurityConfig). Répond 503 {@code ASSISTANT_DISABLED} sans clé d'API,
  * 502 {@code ASSISTANT_UPSTREAM} si Gemini échoue : dans les deux cas le front
  * bascule sur son assistant local.
  */

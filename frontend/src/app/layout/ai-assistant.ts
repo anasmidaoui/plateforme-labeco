@@ -28,6 +28,12 @@ export class AiAssistant {
     this.assistant.ask(suggestion);
   }
 
+  /** Page où revenir après la connexion ; pas les pages de connexion elles-mêmes. */
+  protected returnUrl(): string | null {
+    const url = this.router.url;
+    return /^\/(connexion|inscription)(\?|$)/.test(url) ? null : url;
+  }
+
   /** Ouvre la recherche proposée par l'assistant — sur clic seulement. */
   protected openSearch(action: AssistantAction): void {
     this.assistant.close();

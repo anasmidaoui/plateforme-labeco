@@ -223,7 +223,7 @@ glyphe reste petit, ce qui produisait de faux positifs.
 | `GET /api/catalog/suggest?q=&limit=` | Suggestions pendant la frappe : sans prix ni stock, donc sans appel à pricing ou inventory |
 | `GET /api/catalog/products?q=&stock=&sort=&page=&size=` | Page de résultats classée, filtrée et paginée |
 | `GET /api/catalog/facets?q=&stock=` | Répartition par division |
-| `POST /api/catalog/assistant` | Assistant technique adossé à Gemini (Google) |
+| `POST /api/catalog/assistant` | Assistant technique adossé à Gemini (Google), compte connecté requis |
 
 - **Correspondance par préfixe** (`to_tsquery` avec `:*`) : « gants nitr » trouve
   « Gants en nitrile » pendant la frappe, sans accents ni casse.
@@ -253,6 +253,12 @@ alors sur ses réponses locales. La clé reste côté serveur, dans l'en-tête
 `GEMINI_THINKING_LEVEL` (`low` par défaut, vide pour un modèle qui ne
 l'accepte pas). Un refus de Google (quota, panne) répond 502 et le front prend
 le relais.
+
+Chaque question consomme le quota Gemini : l'assistant est **réservé aux
+comptes connectés**. catalog-service répond 401 sans jeton client (ou
+administrateur), et le panneau affiche à un visiteur « Se connecter » à la
+place du champ de saisie. Le bouton ⟳ du panneau ouvre une nouvelle
+discussion ; la conversation est aussi effacée à la déconnexion.
 
 ```bash
 # Natif
