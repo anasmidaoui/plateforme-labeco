@@ -12,6 +12,7 @@ C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\ma
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\application\SearchText.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\assistant\AssistantController.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\assistant\AssistantService.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\assistant\GeminiClient.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\CatalogServiceApplication.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\config\HttpClientsConfig.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\config\SecurityConfig.java

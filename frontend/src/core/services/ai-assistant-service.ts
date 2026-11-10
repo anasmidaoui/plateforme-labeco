@@ -27,7 +27,7 @@ const SUGGESTIONS = [
 /**
  * Assistant technique.
  *
- * Les questions partent d'abord vers l'assistant du serveur (Claude, qui
+ * Les questions partent d'abord vers l'assistant du serveur (Gemini, qui
  * interroge le catalogue). S'il n'est pas configuré ou ne répond pas, la
  * réponse est produite localement à partir du catalogue — `answer`.
  */

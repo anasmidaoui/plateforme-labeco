@@ -1,15 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: ma.labeco.catalog.admin.AdminCatalogSecurityTest
 -------------------------------------------------------------------------------
-Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 4.758 s <<< FAILURE! -- in ma.labeco.catalog.admin.AdminCatalogSecurityTest
-ma.labeco.catalog.admin.AdminCatalogSecurityTest.uneEcritureDeLaConsoleAvecSonOrigineNestPasRefusee -- Time elapsed: 0.011 s <<< FAILURE!
-java.lang.AssertionError: Status expected:<200> but was:<403>
-	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
-	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
-	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:640)
-	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
-	at ma.labeco.catalog.admin.AdminCatalogSecurityTest.uneEcritureDeLaConsoleAvecSonOrigineNestPasRefusee(AdminCatalogSecurityTest.java:148)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
-
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.359 s -- in ma.labeco.catalog.admin.AdminCatalogSecurityTest

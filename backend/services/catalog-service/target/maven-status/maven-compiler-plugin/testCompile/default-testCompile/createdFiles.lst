@@ -1,0 +1,7 @@
+ma\labeco\catalog\domain\ProductRulesTest.class
+ma\labeco\catalog\assistant\AssistantServiceTest.class
+ma\labeco\catalog\assistant\GeminiLiveTest.class
+ma\labeco\catalog\application\SearchTextTest.class
+ma\labeco\catalog\admin\CatalogAdminServiceTest.class
+ma\labeco\catalog\admin\AdminCatalogSecurityTest.class
+ma\labeco\catalog\assistant\GeminiClientTest.class

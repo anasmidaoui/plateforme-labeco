@@ -1,12 +1,12 @@
 package ma.labeco.catalog.assistant;
 
-import com.anthropic.errors.AnthropicServiceException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import ma.labeco.catalog.assistant.AssistantService.Answer;
 import ma.labeco.catalog.assistant.AssistantService.Turn;
+import ma.labeco.catalog.assistant.GeminiClient.GeminiException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -18,8 +18,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Assistant technique. Repond 503 {@code ASSISTANT_DISABLED} sans cle d'API :
- * le front bascule alors sur son assistant local.
+ * Assistant technique. Répond 503 {@code ASSISTANT_DISABLED} sans clé d'API,
+ * 502 {@code ASSISTANT_UPSTREAM} si Gemini échoue : dans les deux cas le front
+ * bascule sur son assistant local.
  */
 @RestController
 @RequestMapping("/api/catalog/assistant")
@@ -27,7 +28,7 @@ public class AssistantController {
 
     private static final Logger log = LoggerFactory.getLogger(AssistantController.class);
 
-    /** Historique borne : le contexte utile d'un echange de chat tient en quelques tours. */
+    /** Historique borné : le contexte utile d'un échange de chat tient en quelques tours. */
     private static final int MAX_HISTORY = 8;
 
     private final AssistantService assistant;
@@ -50,10 +51,12 @@ public class AssistantController {
         try {
             Answer answer = assistant.ask(body.question().trim(), history);
             return ResponseEntity.ok(answer);
-        } catch (AnthropicServiceException e) {
-            log.warn("Assistant : l'API Claude a repondu {} ({})", e.statusCode(), e.getMessage());
-            return problem(HttpStatus.BAD_GATEWAY, "ASSISTANT_UPSTREAM",
-                    "L'assistant est momentanément indisponible.");
+        } catch (GeminiException e) {
+            // Corps de l'erreur Google dans le journal (jamais la clé, qui est dans un en-tête).
+            log.warn("Assistant : l'API Gemini a repondu {} ({})", e.status(), e.getMessage());
+            return problem(HttpStatus.BAD_GATEWAY, "ASSISTANT_UPSTREAM", e.status() == 429
+                    ? "L'assistant est très sollicité : réessayez dans une minute."
+                    : "L'assistant est momentanément indisponible.");
         }
     }
 

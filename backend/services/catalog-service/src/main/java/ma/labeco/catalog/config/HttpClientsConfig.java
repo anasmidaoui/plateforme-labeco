@@ -39,4 +39,17 @@ public class HttpClientsConfig {
                                @Value("${labeco.services.inventory-url}") String url) {
         return builder.baseUrl(url).requestFactory(shortTimeouts()).build();
     }
+
+    /**
+     * API Gemini de l'assistant. Délai long : le modèle peut enchaîner
+     * plusieurs recherches avant de répondre (nginx attend 90 s).
+     */
+    @Bean
+    RestClient geminiHttp(RestClient.Builder builder,
+                          @Value("${labeco.assistant.base-url}") String url) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(30000);
+        return builder.baseUrl(url).requestFactory(factory).build();
+    }
 }

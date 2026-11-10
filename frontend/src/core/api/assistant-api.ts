@@ -34,7 +34,7 @@ export abstract class AssistantApi {
   abstract ask(question: string, history: AssistantTurn[]): Observable<AssistantAnswer>;
 }
 
-/** Assistant servi par catalog-service, adossé à Claude. */
+/** Assistant servi par catalog-service, adossé à Gemini. */
 @Injectable()
 export class HttpAssistantApi extends AssistantApi {
   private readonly http = inject(HttpClient);

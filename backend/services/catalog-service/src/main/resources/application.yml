@@ -48,8 +48,16 @@ labeco:
   offers:
     initial-delay: ${OFFERS_INITIAL_DELAY:PT5S}
     refresh-every: ${OFFERS_REFRESH_EVERY:PT10M}
-  # Assistant IA : desactive (le front garde son assistant local) tant que
-  # ANTHROPIC_API_KEY n'est pas fournie. La cle ne quitte jamais le serveur.
+  # Assistant IA, adosse a Gemini (cle a creer sur aistudio.google.com).
+  # Desactive (le front garde son assistant local) tant que GEMINI_API_KEY
+  # n'est pas fournie. La cle ne quitte jamais le serveur.
   assistant:
-    model: ${ASSISTANT_MODEL:claude-opus-5-5}
-    api-key: ${ANTHROPIC_API_KEY:}
+    api-key: ${GEMINI_API_KEY:}
+    # Modele stable, rapide et peu couteux. gemini-3.8-flash raisonne mieux mais
+    # repondait 503 (« high demand ») aux essais de novembre 2026.
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    # Reflexion du modele avant de repondre : « low » pour un chat rapide.
+    # Vide : reglage par defaut du modele (a laisser vide pour un modele qui
+    # n'accepte pas thinkingLevel).
+    thinking-level: ${GEMINI_THINKING_LEVEL:low}
+    base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}

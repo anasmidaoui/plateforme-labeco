@@ -152,7 +152,9 @@ services:
       INVENTORY_URL: http://inventory-service:8084
       # Assistant IA : reprise de l'environnement de l'hôte. Vide = désactivé,
       # le front garde alors ses réponses locales.
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Clé Gemini (aistudio.google.com) et modèle, à mettre dans .env sur le serveur.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
     ports:
       - "8082:8082"
     depends_on:

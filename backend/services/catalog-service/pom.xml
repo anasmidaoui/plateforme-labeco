@@ -14,11 +14,6 @@
   <description>Produits, variantes, categories, documents</description>
 
   <dependencies>
-    <!-- Assistant technique : appels a l'API Claude, cote serveur uniquement. -->
-    <dependency>
-      <groupId>com.anthropic</groupId>
-      <artifactId>anthropic-java</artifactId>
-    </dependency>
     <dependency>
       <groupId>ma.labeco</groupId>
       <artifactId>common-core</artifactId>

@@ -41,7 +41,7 @@ export const appConfig: ApplicationConfig = {
     // implémentation HTTP est déclarée avec elles, hors du chargement initial.
     // Recherche classée, filtrée et paginée par catalog-service.
     { provide: SearchApi, useClass: HttpSearchApi },
-    // Assistant adossé à Claude ; sans clé d'API côté serveur, le front
+    // Assistant adossé à Gemini ; sans clé d'API côté serveur, le front
     // retombe de lui-même sur ses réponses locales.
     { provide: AssistantApi, useClass: HttpAssistantApi },
   ],

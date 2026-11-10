@@ -223,7 +223,7 @@ glyphe reste petit, ce qui produisait de faux positifs.
 | `GET /api/catalog/suggest?q=&limit=` | Suggestions pendant la frappe : sans prix ni stock, donc sans appel à pricing ou inventory |
 | `GET /api/catalog/products?q=&stock=&sort=&page=&size=` | Page de résultats classée, filtrée et paginée |
 | `GET /api/catalog/facets?q=&stock=` | Répartition par division |
-| `POST /api/catalog/assistant` | Assistant technique adossé à Claude |
+| `POST /api/catalog/assistant` | Assistant technique adossé à Gemini (Google) |
 
 - **Correspondance par préfixe** (`to_tsquery` avec `:*`) : « gants nitr » trouve
   « Gants en nitrile » pendant la frappe, sans accents ni casse.
@@ -244,14 +244,19 @@ glyphe reste petit, ce qui produisait de faux positifs.
 
 **Assistant IA.** Il interroge le catalogue via deux outils (`search_catalog`,
 `get_product`) et propose d'ouvrir une recherche, sans jamais naviguer
-d'office. Il est **désactivé tant que `ANTHROPIC_API_KEY` n'est pas fournie** à
-catalog-service ; le front retombe alors sur ses réponses locales. La clé
-reste côté serveur. Le modèle se règle avec `ASSISTANT_MODEL` (par défaut
-`claude-opus-5-5`).
+d'office. Il s'appuie sur **l'API Gemini** de Google (méthode
+`generateContent`, appelée en REST par `GeminiClient`) et est **désactivé tant
+que `GEMINI_API_KEY` n'est pas fournie** à catalog-service ; le front retombe
+alors sur ses réponses locales. La clé reste côté serveur, dans l'en-tête
+`x-goog-api-key`. Le modèle se règle avec `GEMINI_MODEL` (par défaut
+`gemini-3.5-flash-lite` : stable, environ 1 s par appel) et la réflexion avec
+`GEMINI_THINKING_LEVEL` (`low` par défaut, vide pour un modèle qui ne
+l'accepte pas). Un refus de Google (quota, panne) répond 502 et le front prend
+le relais.
 
 ```bash
 # Natif
-ANTHROPIC_API_KEY=sk-ant-... mvn spring-boot:run   # dans backend/services/catalog-service
+GEMINI_API_KEY=... mvn spring-boot:run   # dans backend/services/catalog-service
 # Conteneurisé : la variable de l'hôte est transmise par docker-compose.yml
 ```
 
