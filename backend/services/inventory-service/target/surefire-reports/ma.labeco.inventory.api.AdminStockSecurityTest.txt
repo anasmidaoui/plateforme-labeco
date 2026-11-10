@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: ma.labeco.inventory.api.AdminStockSecurityTest
 -------------------------------------------------------------------------------
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.745 s -- in ma.labeco.inventory.api.AdminStockSecurityTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.645 s -- in ma.labeco.inventory.api.AdminStockSecurityTest

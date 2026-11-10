@@ -104,7 +104,9 @@
             <option value="prix-croissant">Prix croissant</option>
             <option value="prix-decroissant">Prix décroissant</option>
             <option value="nouveautes">Nouveautés</option>
-            <option value="notes">Mieux notés</option>
+            @if (catalog.hasReviews()) {
+              <option value="notes">Mieux notés</option>
+            }
           </select>
           <div class="flex items-center rounded ring-1 ring-outline-variant overflow-hidden">
             <button type="button" (click)="view.set('list')" aria-label="Affichage en liste"

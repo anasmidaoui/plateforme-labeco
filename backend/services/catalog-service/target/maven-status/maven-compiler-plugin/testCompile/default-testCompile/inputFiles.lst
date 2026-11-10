@@ -6,3 +6,5 @@ C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\te
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\test\java\ma\labeco\catalog\assistant\GeminiClientTest.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\test\java\ma\labeco\catalog\assistant\GeminiLiveTest.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\test\java\ma\labeco\catalog\domain\ProductRulesTest.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\test\java\ma\labeco\catalog\review\ReviewSecurityTest.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\test\java\ma\labeco\catalog\review\ReviewServiceTest.java

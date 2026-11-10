@@ -63,6 +63,10 @@
         <span class="material-symbols-outlined text-[20px]">mail</span>
         <span class="flex-1">Messages clients</span>
       </a>
+      <a routerLink="/avis" (click)="sidebarOpen.set(false)" [class]="navClass('avis')">
+        <span class="material-symbols-outlined text-[20px]">rate_review</span>
+        <span class="flex-1">Avis clients</span>
+      </a>
       <a routerLink="/" fragment="statistiques" (click)="sidebarOpen.set(false)" [class]="navClass('statistiques')">
         <span class="material-symbols-outlined text-[20px]">analytics</span>
         <span class="flex-1">Statistiques</span>

@@ -2,6 +2,7 @@ package ma.labeco.order.infrastructure;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -186,6 +187,29 @@ public class OrderRepository {
      *     soit enregistree : OrderService la retrouve alors par sa reference
      */
     public record StockedLine(String ref, String name, Long variantId, int quantity) {
+    }
+
+    /**
+     * Parmi {@code refs}, celles qu'une commande LIVRÉE a apportées au laboratoire.
+     * Lu par catalog-service : seul un laboratoire qui a reçu un produit peut le noter.
+     */
+    public List<String> deliveredRefs(long organizationId, Collection<String> refs) {
+        if (refs.isEmpty()) {
+            return List.of();
+        }
+        return db.sql("""
+                        SELECT DISTINCT l.ref_snapshot
+                        FROM order_line l
+                        JOIN "order" o ON o.id = l.order_id
+                        WHERE o.organization_id = :org
+                          AND o.status = 'livree'
+                          AND l.ref_snapshot IN (:refs)
+                        ORDER BY l.ref_snapshot
+                        """)
+                .param("org", organizationId)
+                .param("refs", refs)
+                .query(String.class)
+                .list();
     }
 
     public List<StockedLine> stockedLines(long orderId) {

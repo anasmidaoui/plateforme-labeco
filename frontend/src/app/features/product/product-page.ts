@@ -10,12 +10,13 @@ import { DirhamPipe } from '../../../shared/pipes/dirham-pipe';
 import { ProductCard } from '../../../shared/ui/product-card';
 import { RatingStars } from '../../../shared/ui/rating-stars';
 import { StockBadge } from '../../../shared/ui/stock-badge';
+import { ProductReviews } from './product-reviews';
 
 type ProductTab = 'description' | 'caracteristiques' | 'compatibilites' | 'avis';
 
 @Component({
   selector: 'app-product-page',
-  imports: [RouterLink, DecimalPipe, DirhamPipe, ProductCard, RatingStars, StockBadge],
+  imports: [RouterLink, DecimalPipe, DirhamPipe, ProductCard, ProductReviews, RatingStars, StockBadge],
   templateUrl: './product-page.html',
 })
 export class ProductPage {

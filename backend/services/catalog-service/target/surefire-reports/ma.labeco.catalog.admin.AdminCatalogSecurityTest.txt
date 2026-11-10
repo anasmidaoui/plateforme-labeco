@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: ma.labeco.catalog.admin.AdminCatalogSecurityTest
 -------------------------------------------------------------------------------
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.378 s -- in ma.labeco.catalog.admin.AdminCatalogSecurityTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.134 s -- in ma.labeco.catalog.admin.AdminCatalogSecurityTest

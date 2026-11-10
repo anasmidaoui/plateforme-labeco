@@ -6,6 +6,7 @@ import { catchError, map, of, scan, startWith, switchMap } from 'rxjs';
 
 import { SearchApi, SearchPage as ResultPage, SearchQuery } from '../../../core/api/search-api';
 import { CatalogSort } from '../../../core/models/catalog';
+import { CatalogService } from '../../../core/services/catalog-service';
 import { ProductCard } from '../../../shared/ui/product-card';
 import { ELLIPSIS, paginationWindow } from '../../../shared/utils/pagination';
 
@@ -34,6 +35,8 @@ export class SearchPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly searchApi = inject(SearchApi);
+  /** Pour savoir si le tri « Mieux notés » a un sens. */
+  protected readonly catalog = inject(CatalogService);
 
   protected readonly ellipsis = ELLIPSIS;
 

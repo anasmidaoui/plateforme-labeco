@@ -1,6 +1,6 @@
 ma\labeco\order\api\OrderSecurityTest.class
-ma\labeco\order\domain\OrderStatusTest.class
 ma\labeco\order\application\OrderStockTest.class
+ma\labeco\order\domain\OrderStatusTest.class
 ma\labeco\order\domain\LinePricingTest.class
 ma\labeco\order\domain\OrderTotalsCalculatorTest.class
 ma\labeco\order\application\OrderPricingTest.class

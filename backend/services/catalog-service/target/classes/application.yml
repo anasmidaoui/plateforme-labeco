@@ -38,12 +38,15 @@ logging:
 
 labeco:
   jwt:
-    # Le meme secret qu'identity-service : seules les routes /api/catalog/admin
-    # exigent un jeton (administrateur). Le reste du catalogue reste public.
+    # Le meme secret qu'identity-service. Jeton administrateur : /api/catalog/admin ;
+    # compte connecte : l'assistant et /api/catalog/my-reviews. Le reste est public.
     secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
   services:
     pricing-url: ${PRICING_URL:http://localhost:8083}
     inventory-url: ${INVENTORY_URL:http://localhost:8084}
+    # Avis : livraison vérifiée dans order-service, signature lue dans identity-service.
+    order-url: ${ORDER_URL:http://localhost:8086}
+    identity-url: ${IDENTITY_URL:http://localhost:8081}
   # Copie locale des prix et du stock, pour filtrer et trier en SQL.
   offers:
     initial-delay: ${OFFERS_INITIAL_DELAY:PT5S}

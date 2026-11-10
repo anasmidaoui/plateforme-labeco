@@ -40,6 +40,20 @@ public class HttpClientsConfig {
         return builder.baseUrl(url).requestFactory(shortTimeouts()).build();
     }
 
+    /** Commandes livrées du client, avant d'accepter son avis (avec SON jeton). */
+    @Bean
+    RestClient orderClient(RestClient.Builder builder,
+                           @Value("${labeco.services.order-url}") String url) {
+        return builder.baseUrl(url).requestFactory(shortTimeouts()).build();
+    }
+
+    /** Profil du client (type de laboratoire, ville), pour signer son avis. */
+    @Bean
+    RestClient identityClient(RestClient.Builder builder,
+                              @Value("${labeco.services.identity-url}") String url) {
+        return builder.baseUrl(url).requestFactory(shortTimeouts()).build();
+    }
+
     /**
      * API Gemini de l'assistant. Délai long : le modèle peut enchaîner
      * plusieurs recherches avant de répondre (nginx attend 90 s).

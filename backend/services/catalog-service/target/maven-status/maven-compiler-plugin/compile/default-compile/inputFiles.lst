@@ -7,7 +7,9 @@ C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\ma
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\api\dto\CatalogDtos.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\application\CatalogQueryService.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\application\OfferSynchronizer.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\application\port\IdentityPort.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\application\port\InventoryPort.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\application\port\OrderPort.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\application\port\PricingPort.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\application\SearchText.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\assistant\AssistantController.java
@@ -18,5 +20,13 @@ C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\ma
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\config\SecurityConfig.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\domain\ProductRules.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\infrastructure\CatalogRepository.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\infrastructure\http\IdentityHttpAdapter.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\infrastructure\http\InventoryHttpAdapter.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\infrastructure\http\OrderHttpAdapter.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\infrastructure\http\PricingHttpAdapter.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewAdminController.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewController.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewDtos.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewErrorHandler.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewRepository.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewService.java

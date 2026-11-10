@@ -62,6 +62,26 @@ public class OrderService {
         return caller.admin() ? orders.findAll() : orders.findByOrganization(caller.organizationId());
     }
 
+    /** Une commande compte au plus 200 lignes : autant de references au plus. */
+    private static final int MAX_REFS = 200;
+
+    /**
+     * References reçues par le laboratoire du client (commandes livrées), parmi
+     * celles demandées. Un administrateur n'a pas de laboratoire : liste vide.
+     */
+    public List<String> deliveredRefs(Caller caller, List<String> refs) {
+        if (caller.admin() || refs == null || refs.isEmpty()) {
+            return List.of();
+        }
+        List<String> wanted = refs.stream()
+                .filter(ref -> ref != null && !ref.isBlank())
+                .map(String::trim)
+                .distinct()
+                .limit(MAX_REFS)
+                .toList();
+        return orders.deliveredRefs(caller.organizationId(), wanted);
+    }
+
     /**
      * La commande d'un autre laboratoire repond « introuvable », pas « interdit » :
      * un client ne peut pas sonder quelles references existent.

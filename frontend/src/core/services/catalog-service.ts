@@ -36,6 +36,9 @@ export class CatalogService {
   readonly categories = this.categoriesSignal.asReadonly();
   readonly quickAccess = this.quickAccessSignal.asReadonly();
 
+  /** Au moins un avis publié : sans lui, le tri « Mieux notés » ne trierait rien. */
+  readonly hasReviews = computed(() => this.productsSignal().some((product) => product.reviewCount > 0));
+
   /** Vrai tant que l'API ne répond pas ; les tentatives continuent en fond. */
   readonly unavailable = computed(() => this.failing().size > 0);
 

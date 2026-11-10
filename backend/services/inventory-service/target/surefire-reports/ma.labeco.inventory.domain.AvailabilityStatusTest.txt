@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: ma.labeco.inventory.domain.AvailabilityStatusTest
 -------------------------------------------------------------------------------
-Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in ma.labeco.inventory.domain.AvailabilityStatusTest
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in ma.labeco.inventory.domain.AvailabilityStatusTest

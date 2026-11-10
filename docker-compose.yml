@@ -150,6 +150,10 @@ services:
       # Noms de services Compose : la résolution DNS interne fait le reste.
       PRICING_URL: http://pricing-service:8083
       INVENTORY_URL: http://inventory-service:8084
+      # Avis : un laboratoire ne note que ce qu'il a reçu (commandes livrées),
+      # et l'avis est signé de son type et de sa ville (profil du compte).
+      ORDER_URL: http://order-service:8086
+      IDENTITY_URL: http://identity-service:8081
       # Assistant IA : reprise de l'environnement de l'hôte. Vide = désactivé,
       # le front garde alors ses réponses locales.
       # Clé Gemini (aistudio.google.com) et modèle, à mettre dans .env sur le serveur.

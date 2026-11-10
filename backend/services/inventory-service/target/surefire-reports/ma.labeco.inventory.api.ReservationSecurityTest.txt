@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: ma.labeco.inventory.api.ReservationSecurityTest
 -------------------------------------------------------------------------------
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.313 s -- in ma.labeco.inventory.api.ReservationSecurityTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.296 s -- in ma.labeco.inventory.api.ReservationSecurityTest

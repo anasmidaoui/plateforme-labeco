@@ -39,6 +39,20 @@ public class OrderController {
         return orders.list(Caller.from(jwt));
     }
 
+    /**
+     * Parmi les references demandées, celles que le laboratoire du client a
+     * reçues (commande livrée). catalog-service s'en sert, avec le jeton du
+     * client, avant d'accepter un avis.
+     */
+    @PostMapping("/delivered-refs")
+    public List<String> deliveredRefs(@RequestBody RefsRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return orders.deliveredRefs(Caller.from(jwt), request == null ? List.of() : request.refs());
+    }
+
+    /** En POST, comme les tarifs : les références voyagent dans le corps, sans souci d'encodage. */
+    public record RefsRequest(List<String> refs) {
+    }
+
     @GetMapping("/{id}")
     public Order get(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
         return orders.get(id, Caller.from(jwt));

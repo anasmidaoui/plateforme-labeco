@@ -117,9 +117,9 @@ appliquée faute de police.
 | IBM Plex Sans (variable, latin + latin-ext) | 75 Ko |
 | Inter (variable, latin + latin-ext) — chiffres et références | 133 Ko |
 | JetBrains Mono (variable, latin + latin-ext) — déclarée, plus utilisée | 42 Ko |
-| Material Symbols — **sous-ensemble de 112 icônes** | 121 Ko |
+| Material Symbols — **sous-ensemble de 114 icônes** | 122 Ko |
 
-La police d'icônes complète pèse **3,9 Mo** ; seules les 112 icônes réellement
+La police d'icônes complète pèse **3,9 Mo** ; seules les 114 icônes réellement
 utilisées sont embarquées, soit 32 fois moins.
 
 ### Ajouter une icône
@@ -483,6 +483,37 @@ Le stock suit chaque commande, sans saisie dans la console :
   est refusée (503, `INVENTORY_UNAVAILABLE`) plutôt que d'être enregistrée sans
   toucher au stock. Une commande refusée après la réservation rend aussitôt ce
   qui avait été réservé.
+
+### Avis laboratoires — catalog-service
+
+Un avis n'est jamais inventé ni écrit par n'importe qui :
+
+1. **Qui peut écrire** : un client connecté dont le laboratoire a **reçu** le
+   produit, c'est-à-dire qu'une commande contenant l'une de ses références est
+   passée à « Livrée ». catalog-service le vérifie auprès d'order-service avec
+   le jeton du client (`POST /api/orders/delivered-refs`) : il ne peut se
+   renseigner que sur le laboratoire de ce jeton.
+2. **Signature** : « type de laboratoire — ville », lus dans le profil du
+   compte (`GET /api/auth/me`), jamais le nom du laboratoire.
+3. **Modération** : l'avis attend dans la console (**Avis clients**) ; il
+   n'apparaît sur la fiche, et ne compte dans la note, qu'une fois publié. Un
+   avis modifié par son auteur repasse en attente.
+4. **Note du produit** : `product.rating` (moyenne au dixième) et
+   `product.review_count` sont recalculés à chaque publication, retrait ou
+   modification. La migration `V4__reviews.sql` les a remis à zéro : les notes
+   affichées jusque-là ne reposaient sur aucun avis.
+
+| Route | Accès | Rôle |
+|---|---|---|
+| `GET /api/catalog/products/{slug}/reviews` | public | Avis publiés (50 plus récents) |
+| `GET/PUT /api/catalog/my-reviews/{slug}` | client connecté | Peut-il noter ce produit ? Écrire ou modifier son avis (note 1 à 5, titre facultatif, 10 à 2 000 caractères) |
+| `GET /api/catalog/admin/reviews` | administrateur | Avis à modérer, publiés, refusés |
+| `PUT /api/catalog/admin/reviews/{id}/status` | administrateur | `published` ou `rejected` |
+
+Côté boutique, sans avis publié, la fiche affiche « Aucun avis pour le
+moment », les étoiles des cartes produit sont masquées et le tri « Mieux
+notés » disparaît. Si order-service ne répond pas, l'avis est refusé (503,
+`REVIEWS_UNAVAILABLE`) plutôt qu'accepté sans preuve de livraison.
 
 ### Contact et pages d'information
 

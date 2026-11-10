@@ -154,6 +154,19 @@ class OrderSecurityTest {
     }
 
     @Test
+    void unClientDemandeCeQueSonLaboratoireARecu() throws Exception {
+        when(orders.deliveredRefs(new Caller(false, 7L), List.of("ACN-1", "ACN-2"))).thenReturn(List.of("ACN-2"));
+
+        mvc.perform(post("/api/orders/delivered-refs").header("Authorization", client(7))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"refs\":[\"ACN-1\",\"ACN-2\"]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]").value("ACN-2"));
+        mvc.perform(post("/api/orders/delivered-refs")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"refs\":[\"ACN-1\"]}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void unJetonClientSansLaboratoireDemandeDeSeReconnecter() throws Exception {
         String outdated = token(SECRET, "client", null, Instant.now().plus(Duration.ofHours(1)));
 

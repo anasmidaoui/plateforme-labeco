@@ -3,6 +3,7 @@ package ma.labeco.common.security;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -41,23 +42,24 @@ public final class AdminRoutes {
      */
     public static SecurityFilterChain publicApiWithAdmin(HttpSecurity http, String adminPrefix, String servicePrefix)
             throws Exception {
-        return publicApiWithAdmin(http, adminPrefix, servicePrefix, null);
+        return publicApiWithAdmin(http, adminPrefix, servicePrefix, new String[0]);
     }
 
     /**
-     * @param accountPrefix prefixe des routes reservees a un compte connecte,
-     *     client ou administrateur, ex. « /api/catalog/assistant » ; null s'il n'y en a pas
+     * @param accountPrefixes prefixes des routes reservees a un compte connecte,
+     *     client ou administrateur, ex. « /api/catalog/assistant »
      */
     public static SecurityFilterChain publicApiWithAdmin(HttpSecurity http, String adminPrefix, String servicePrefix,
-            String accountPrefix) throws Exception {
+            String... accountPrefixes) throws Exception {
+        List<String> accounts = List.of(accountPrefixes);
         AuthenticationEntryPoint unauthenticated = (request, response, e) ->
                 problem(response, HttpStatus.UNAUTHORIZED, "AUTHENTICATION_REQUIRED",
-                        isUnder(request, accountPrefix)
+                        isUnderAny(request, accounts)
                                 ? "Connectez-vous à votre espace client pour continuer."
                                 : "Connectez-vous avec un compte administrateur.");
         AccessDeniedHandler forbidden = (request, response, e) ->
                 problem(response, HttpStatus.FORBIDDEN, "FORBIDDEN",
-                        isUnder(request, accountPrefix)
+                        isUnderAny(request, accounts)
                                 ? "Cette action est réservée aux comptes clients."
                                 : "Cette action est réservée à l'administration.");
         DefaultBearerTokenResolver bearer = new DefaultBearerTokenResolver();
@@ -74,9 +76,9 @@ public final class AdminRoutes {
                         // role « service » -> ROLE_SERVICE (JwtKeys.roleAuthorities).
                         auth.requestMatchers(servicePrefix, servicePrefix + "/**").hasRole("SERVICE");
                     }
-                    if (accountPrefix != null) {
+                    for (String account : accounts) {
                         // Une personne connectee ; un jeton de service n'y a pas sa place.
-                        auth.requestMatchers(accountPrefix, accountPrefix + "/**").hasAnyRole("CLIENT", "ADMIN");
+                        auth.requestMatchers(account, account + "/**").hasAnyRole("CLIENT", "ADMIN");
                     }
                     auth.anyRequest().permitAll();
                 })
@@ -87,10 +89,14 @@ public final class AdminRoutes {
                         .authenticationEntryPoint(unauthenticated)
                         .accessDeniedHandler(forbidden)
                         .bearerTokenResolver(request -> isUnder(request, adminPrefix)
-                                || isUnder(request, servicePrefix) || isUnder(request, accountPrefix)
+                                || isUnder(request, servicePrefix) || isUnderAny(request, accounts)
                                 ? bearer.resolve(request) : null)
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(JwtKeys.authenticationConverter())));
         return http.build();
+    }
+
+    private static boolean isUnderAny(HttpServletRequest request, List<String> prefixes) {
+        return prefixes.stream().anyMatch(prefix -> isUnder(request, prefix));
     }
 
     /** Faux pour un prefixe null : la categorie de routes n'existe pas dans ce service. */
