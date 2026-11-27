@@ -1,0 +1,116 @@
+# =============================================================================
+# LabEco — mode HTTPS (LABECO_TLS_MODE=letsencrypt, provided ou test)
+#
+#   https://${SHOP_HOST}     la boutique (clients)
+#   https://${CONSOLE_HOST}  la console (personnel LabEco)
+#
+# Deux sous-domaines, deux origines : le navigateur isole leurs sessions.
+# nginx termine TLS (443) et relaie en HTTP sur le réseau Docker interne ; le
+# port 80 ne sert que la redirection vers HTTPS et le défi ACME.
+#
+# Rendu au démarrage, et à chaque changement de certificat, par
+# bin/labeco-sites.sh : certificats contrôlés avant (présents, lisibles,
+# couvrant l'hôte, non expirés, clé correspondante ; chaîne vérifiée par les
+# autorités publiques hors development et test). Ne pas modifier dans le
+# conteneur : modifier ce gabarit.
+# =============================================================================
+include /etc/nginx/snippets/labeco-http.conf;
+include /etc/nginx/snippets/labeco-tls.conf;
+
+map $host $labeco_shop_url    { default "${SHOP_ORIGIN}"; }
+map $host $labeco_console_url { default "${CONSOLE_ORIGIN}"; }
+# HSTS : seulement en HTTPS ; vide (en-tête absent) tant que LABECO_HSTS_MAX_AGE vaut 0.
+map $scheme $labeco_hsts      { https "${HSTS_VALUE}"; default ""; }
+
+# --- Port 80 : rien d'autre que la redirection et le défi ACME -------------------
+
+# Hôte inconnu (balayage par adresse IP, nom inattendu) : connexion fermée.
+server {
+    listen 80 default_server;
+    server_name _;
+
+    # Sonde du HEALTHCHECK de l'image, depuis le conteneur seulement.
+    location = /healthz {
+        allow 127.0.0.1;
+        deny all;
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location / {
+        return 444;
+    }
+}
+
+server {
+    listen 80;
+    server_name ${SHOP_HOST};
+    include /etc/nginx/snippets/labeco-acme.conf;
+
+    # Adresse configurée, pas l'en-tête Host du client : aucune redirection
+    # vers un hôte choisi par un tiers.
+    location / {
+        return 301 ${SHOP_ORIGIN}$request_uri;
+    }
+}
+
+server {
+    listen 80;
+    server_name ${CONSOLE_HOST};
+    include /etc/nginx/snippets/labeco-acme.conf;
+
+    location / {
+        return 301 ${CONSOLE_ORIGIN}$request_uri;
+    }
+}
+
+# --- Port 443 -------------------------------------------------------------------
+
+# Nom (SNI) inconnu ou absent : poignée de main TLS refusée, aucun certificat
+# présenté — ni l'un des deux sites servi sous un nom inattendu.
+server {
+    listen 443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
+
+# --- Boutique ------------------------------------------------------------------
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${SHOP_HOST};
+
+    # Clé privée TLS : montée en lecture seule depuis l'hôte (LABECO_TLS_DIR),
+    # jamais dans l'image ni dans git. Sans rapport avec la clé RSA qui signe
+    # les jetons (identity-service).
+    ssl_certificate     ${TLS_PATH}/live/${SHOP_HOST}/fullchain.pem;
+    ssl_certificate_key ${TLS_PATH}/live/${SHOP_HOST}/privkey.pem;
+
+    root /usr/share/nginx/html;
+    index index.html;
+    include /etc/nginx/snippets/labeco-headers.conf;
+
+    include /etc/nginx/snippets/labeco-shop.conf;
+}
+
+# --- Console d'administration --------------------------------------------------
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${CONSOLE_HOST};
+
+    ssl_certificate     ${TLS_PATH}/live/${CONSOLE_HOST}/fullchain.pem;
+    ssl_certificate_key ${TLS_PATH}/live/${CONSOLE_HOST}/privkey.pem;
+
+    root /usr/share/nginx/admin;
+    index index.html;
+    include /etc/nginx/snippets/labeco-headers.conf;
+
+    # Accès restreint : CONSOLE_ALLOW_FROM (« all », ou des adresses et plages).
+    # nginx est l'entrée publique : $remote_addr est l'adresse du visiteur.
+    ${CONSOLE_ACCESS}
+    deny all;
+
+    include /etc/nginx/snippets/labeco-console.conf;
+}

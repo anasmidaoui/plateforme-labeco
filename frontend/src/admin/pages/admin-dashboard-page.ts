@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Product } from '../../core/models/catalog';
@@ -6,18 +6,19 @@ import { ORDER_STATUS_LABELS, Order, QUOTE_STATUS_LABELS } from '../../core/mode
 import { CatalogService } from '../../core/services/catalog-service';
 import { CommerceService } from '../../core/services/commerce-service';
 import { DirhamPipe } from '../../shared/pipes/dirham-pipe';
+import {
+  Column,
+  MonthRevenue,
+  SERIES_COLORS,
+  axisLabel,
+  columnDescription,
+  niceScale,
+  revenueColumns,
+  revenueMix,
+  shortAmount,
+} from './revenue-chart';
 
-interface MonthPoint {
-  /** « 2026-11 » */
-  key: string;
-  /** « nov. » */
-  label: string;
-  /** CA HT des équipements et du mobilier. */
-  equipment: number;
-  /** CA HT du reste : consommables, réactifs, sciences de la vie… */
-  consumables: number;
-  orders: number;
-}
+type MonthPoint = MonthRevenue;
 
 /** Divisions comptées comme « équipements » dans le graphique ; le reste est consommable. */
 const EQUIPMENT_DIVISIONS = new Set(['equipements-et-instruments', 'mobilier-de-laboratoire']);
@@ -40,8 +41,12 @@ export class AdminDashboardPage {
   protected readonly quoteLabels = QUOTE_STATUS_LABELS;
 
   private readonly today = new Date();
-  private readonly chartWidth = 720;
-  private readonly chartHeight = 220;
+
+  protected readonly colors = SERIES_COLORS;
+  /** Le graphique, ou ses chiffres en tableau (même contenu, lisible sans survol). */
+  protected readonly chartView = signal<'chart' | 'table'>('chart');
+  /** Colonne survolée ou sélectionnée au clavier : son info-bulle est affichée. */
+  protected readonly hovered = signal<number | null>(null);
 
   /** « novembre 2026 » */
   protected readonly monthLabel = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(this.today);
@@ -55,9 +60,17 @@ export class AdminDashboardPage {
   protected readonly series = computed<MonthPoint[]>(() => {
     const months: MonthPoint[] = [];
     const short = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
+    const long = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
     for (let back = 11; back >= 0; back--) {
       const date = new Date(this.today.getFullYear(), this.today.getMonth() - back, 1);
-      months.push({ key: monthKey(date), label: short.format(date), equipment: 0, consumables: 0, orders: 0 });
+      months.push({
+        key: monthKey(date),
+        label: short.format(date),
+        longLabel: long.format(date),
+        equipment: 0,
+        consumables: 0,
+        orders: 0,
+      });
     }
     const byKey = new Map(months.map((month) => [month.key, month]));
     const byRef = new Map(this.catalog.products().map((product) => [product.ref, product]));
@@ -85,11 +98,16 @@ export class AdminDashboardPage {
 
   protected readonly chartEmpty = computed(() => this.series().every((point) => point.orders === 0));
   protected readonly peak = computed(() => Math.max(0, ...this.series().map(total)));
-  private readonly maxValue = computed(() => Math.max(1, this.peak()));
 
-  /** Aires empilées : le total, et la part consommables en dessous. */
-  protected readonly consumablesPath = computed(() => this.buildPath((point) => point.consumables));
-  protected readonly totalPath = computed(() => this.buildPath(total));
+  /** Colonnes empilées par mois, sur des graduations rondes. */
+  protected readonly scale = computed(() => niceScale(this.peak()));
+  protected readonly columns = computed(() => revenueColumns(this.series(), this.scale()));
+  protected readonly mix = computed(() => revenueMix(this.series()));
+  protected readonly peakLabel = computed(() => shortAmount(this.peak()));
+  protected readonly hoveredColumn = computed(() => {
+    const index = this.hovered();
+    return index === null ? null : (this.columns()[index] ?? null);
+  });
 
   /** Toutes les références en alerte, la rupture d'abord : jamais tronqué au comptage. */
   protected readonly stockAlerts = computed(() => {
@@ -140,23 +158,25 @@ export class AdminDashboardPage {
       .slice(0, 4),
   );
 
-  protected x(index: number): number {
-    return (index / (this.series().length - 1)) * this.chartWidth;
+  protected axisLabel(tick: number): string {
+    return axisLabel(tick, this.scale().max);
   }
 
-  protected y(value: number): number {
-    return this.chartHeight - (value / this.maxValue()) * (this.chartHeight - 20);
+  protected columnDescription(column: Column): string {
+    return columnDescription(column);
   }
 
-  protected total(point: MonthPoint): number {
-    return total(point);
-  }
-
-  private buildPath(pick: (point: MonthPoint) => number): string {
-    const line = this.series()
-      .map((point, index) => `${index === 0 ? 'M' : 'L'} ${this.x(index).toFixed(1)} ${this.y(pick(point)).toFixed(1)}`)
-      .join(' ');
-    return `${line} L ${this.chartWidth} ${this.chartHeight} L 0 ${this.chartHeight} Z`;
+  /**
+   * Position de l'info-bulle : à droite de la colonne pour la première moitié
+   * de l'année, à gauche pour la seconde, sans jamais sortir du graphique ni
+   * couvrir la colonne qu'elle décrit.
+   */
+  protected tooltipPosition(index: number): { left: string | null; right: string | null } {
+    const count = this.columns().length;
+    if (index < count / 2) {
+      return { left: `min(calc(${((index + 1) / count) * 100}% + 4px), calc(100% - 13rem))`, right: null };
+    }
+    return { left: null, right: `min(calc(${((count - index) / count) * 100}% + 4px), calc(100% - 13rem))` };
   }
 
   /**

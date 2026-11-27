@@ -4,21 +4,17 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
-import ma.labeco.common.security.DeploymentGuard;
+import ma.labeco.common.security.BearerFailures;
+import ma.labeco.common.security.JwksVerificationConfig;
 import ma.labeco.common.security.JwtKeys;
-import ma.labeco.common.security.JwtProperties;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -27,12 +23,14 @@ import org.springframework.security.web.access.AccessDeniedHandler;
  * Demander un devis est ouvert a tous : un visiteur sans compte peut le faire,
  * un client connecte y joint son jeton pour le retrouver ensuite. Lire exige
  * un jeton ; changer le statut ou le chiffrage, le role administrateur.
+ *
+ * <p>Sessions signees RS256 par identity-service, verifiees avec les cles
+ * publiques de son JWKS ({@link JwksVerificationConfig}) ; un jeton de service
+ * n'y est pas accepte.
  */
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@Import(JwksVerificationConfig.class)
 public class SecurityConfig {
-
-    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
     @Bean
     SecurityFilterChain api(HttpSecurity http) throws Exception {
@@ -61,14 +59,10 @@ public class SecurityConfig {
                 .oauth2ResourceServer(server -> server
                         .authenticationEntryPoint(unauthenticated)
                         .accessDeniedHandler(forbidden)
+                        // Clés d'identity-service illisibles : 503, ni 401 ni 500.
+                        .withObjectPostProcessor(BearerFailures.sessions(unauthenticated))
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(JwtKeys.authenticationConverter())));
         return http.build();
-    }
-
-    @Bean
-    JwtDecoder jwtDecoder(JwtProperties properties, Environment environment) {
-        DeploymentGuard.requireRealJwtSecret(environment, properties, log);
-        return JwtKeys.decoder(properties.key());
     }
 
     @Bean

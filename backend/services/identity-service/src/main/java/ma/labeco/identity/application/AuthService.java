@@ -13,6 +13,7 @@ import ma.labeco.common.core.BusinessException;
 import ma.labeco.identity.api.dto.AuthDtos.RegisterRequest;
 import ma.labeco.identity.api.dto.AuthDtos.SessionView;
 import ma.labeco.identity.api.dto.AuthDtos.UserView;
+import ma.labeco.identity.api.dto.MfaDtos.LoginResponse;
 import ma.labeco.identity.application.TokenService.IssuedToken;
 import ma.labeco.identity.domain.LoginLock;
 import ma.labeco.identity.domain.LoginSpace;
@@ -23,6 +24,7 @@ import ma.labeco.identity.infrastructure.AccountRepository.Account;
 import ma.labeco.identity.infrastructure.AccountRepository.NewOrganization;
 import ma.labeco.identity.infrastructure.AccountRepository.NewSite;
 import ma.labeco.identity.infrastructure.AccountRepository.NewUser;
+import ma.labeco.identity.mfa.MfaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -56,6 +58,7 @@ public class AuthService {
     private final ResetMailer mailer;
     private final Executor background;
     private final String resetPageUrl;
+    private final MfaService mfa;
 
     /**
      * Hache de reference : un e-mail inconnu coute le meme temps de BCrypt
@@ -67,7 +70,9 @@ public class AuthService {
     public AuthService(AccountRepository accounts, PasswordEncoder passwords, TokenService tokens, Clock clock,
                        ResetMailer mailer,
                        @Qualifier("applicationTaskExecutor") Executor background,
-                       @Value("${labeco.front-url}") String frontUrl) {
+                       @Value("${labeco.front-url}") String frontUrl,
+                       MfaService mfa) {
+        this.mfa = mfa;
         this.accounts = accounts;
         this.passwords = passwords;
         this.tokens = tokens;
@@ -115,19 +120,23 @@ public class AuthService {
         return openSession(account);
     }
 
-    /** Connexion a la boutique. */
+    /** Connexion a la boutique : toujours une session (un administrateur y est refuse). */
     public SessionView login(String rawEmail, String password) {
-        return login(rawEmail, password, LoginSpace.BOUTIQUE);
+        return login(rawEmail, password, LoginSpace.BOUTIQUE).toSession();
     }
 
     /**
      * Pas de @Transactional : chaque echec doit etre enregistre meme si la
      * connexion est refusee par une exception, qu'une transaction annulerait.
      *
+     * <p>Un client recoit sa session. Un administrateur, mot de passe et statut
+     * verifies, ne recoit qu'une etape MFA : aucun JWT avant le deuxieme facteur
+     * (MfaService), quel que soit l'environnement.
+     *
      * @param space site depuis lequel on se connecte : la boutique n'ouvre de
      *              session qu'aux clients, la console qu'aux administrateurs
      */
-    public SessionView login(String rawEmail, String password, LoginSpace space) {
+    public LoginResponse login(String rawEmail, String password, LoginSpace space) {
         Instant now = clock.instant();
         Optional<Account> found = accounts.findByEmail(normalizeEmail(rawEmail));
         if (found.isEmpty()) {
@@ -153,8 +162,14 @@ public class AuthService {
         }
         space.requireRole(account.role());
 
+        if ("admin".equals(account.role())) {
+            // Mot de passe juste : son compteur d'echecs repart de zero ; la
+            // connexion, elle, n'aura lieu qu'apres le deuxieme facteur.
+            accounts.clearFailedLogins(account.id());
+            return mfa.beginSecondFactor(account);
+        }
         accounts.recordSuccessfulLogin(account.id());
-        return openSession(account);
+        return LoginResponse.session(openSession(account));
     }
 
     public UserView profile(String subject) {
@@ -206,6 +221,11 @@ public class AuthService {
                         "Ce lien n'est plus valable : il a déjà servi ou a expiré. Faites une nouvelle demande."));
         accounts.changePassword(userId, passwords.encode(newPassword));
         accounts.consumeResetTokens(userId);
+        // Le MFA reste actif, secrets et codes de recuperation compris : seul le
+        // mot de passe change. Les etapes MFA ouvertes avec l'ANCIEN mot de passe
+        // ne servent plus. Aucune session n'est ouverte ici (connexion ensuite,
+        // deuxieme facteur compris).
+        mfa.invalidateChallenges(userId, "mot de passe reinitialise", null);
         log.info("Mot de passe reinitialise pour l'utilisateur {}", userId);
     }
 
@@ -222,7 +242,7 @@ public class AuthService {
         return new SessionView(toView(account), token.value(), token.expiresAt().toEpochMilli());
     }
 
-    static UserView toView(Account account) {
+    public static UserView toView(Account account) {
         boolean staff = "admin".equals(account.role());
         return new UserView(
                 account.publicId().toString(),

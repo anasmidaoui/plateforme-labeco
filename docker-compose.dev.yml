@@ -1,0 +1,163 @@
+# =============================================================================
+# LabEco — surcharge de DÉVELOPPEMENT (poste local), jamais en production
+#
+# docker-compose.yml seul est la configuration de production : rien n'y est
+# publié sauf nginx. Ce fichier rend, sur 127.0.0.1 seulement, ce dont un
+# poste de développement a besoin :
+#   - PostgreSQL, Redis, RabbitMQ pour les services lancés en natif
+#     (mvn spring-boot:run) ;
+#   - les 8 services pour « ng serve » (proxy.conf.json vise localhost:808x) ;
+#   - Mailpit (SMTP 1025, boîte web http://localhost:8025) ;
+#   - l'interface de Prometheus (9090) ;
+#   - nginx en HTTP (boutique 8080, console 8090), ou en HTTPS local avec des
+#     certificats de TEST (LABECO_TLS_MODE=test, port 8443) : docker/tls/README.md.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile full up -d
+#
+# Ou une fois pour toutes dans le .env LOCAL (jamais celui du serveur) :
+#   LABECO_ENVIRONMENT=development
+#   COMPOSE_FILE=docker-compose.yml;docker-compose.dev.yml   (« : » au lieu de « ; » sous Linux/macOS)
+#
+# Hors development et test, dev-only-guard refuse de démarrer : ce fichier
+# utilisé par erreur sur le serveur n'ouvre aucun port.
+# =============================================================================
+
+# Réseau d'accès depuis la machine : il porte les ports publiés sur 127.0.0.1.
+# Les conteneurs n'y communiquent pas entre eux (enable_icc=false) : leurs
+# échanges restent sur les réseaux internes de docker-compose.yml.
+networks:
+  host-access:
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "false"
+
+x-dev-only: &dev-only
+  dev-only-guard:
+    condition: service_completed_successfully
+
+# Secrets de développement : valeurs PUBLIQUES (docker/dev-secrets/README.md),
+# refusées en production par les gardes. Rien à générer pour développer.
+secrets:
+  jwt_private_key:
+    file: ./docker/dev-secrets/jwt_private_key
+  catalog_service_secret:
+    file: ./docker/dev-secrets/catalog_service_secret
+  catalog_service_secret_hash:
+    file: ./docker/dev-secrets/catalog_service_secret_hash
+  order_service_secret:
+    file: ./docker/dev-secrets/order_service_secret
+  order_service_secret_hash:
+    file: ./docker/dev-secrets/order_service_secret_hash
+  postgres_password:
+    file: ./docker/dev-secrets/postgres_password
+  redis_password:
+    file: ./docker/dev-secrets/redis_password
+  grafana_admin_password:
+    file: ./docker/dev-secrets/grafana_admin_password
+  smtp_password:
+    file: ./docker/dev-secrets/smtp_password
+  gemini_api_key:
+    file: ./docker/dev-secrets/gemini_api_key
+  mfa_encryption_keys:
+    file: ./docker/dev-secrets/mfa_encryption_keys
+
+services:
+
+  # Profil « dev » de docker-compose.yml : toujours actif avec ce fichier.
+  dev-only-guard:
+    profiles: !reset []
+
+  mailpit:
+    profiles: !reset []
+    networks: [host-access]
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP
+      - "127.0.0.1:8025:8025"   # boîte de réception web
+
+  postgres:
+    networks: [host-access]
+    ports:
+      - "127.0.0.1:5432:5432"
+    depends_on: *dev-only
+
+  redis:
+    networks: [host-access]
+    ports:
+      - "127.0.0.1:6379:6379"
+    depends_on: *dev-only
+
+  rabbitmq:
+    networks: [host-access]
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672" # console d'administration
+    depends_on: *dev-only
+
+  identity-service:
+    networks: [host-access]
+    ports: ["127.0.0.1:8081:8081"]
+    environment:
+      # Clé temporaire, régénérée à chaque démarrage (développement seulement).
+      JWT_RSA_PRIVATE_KEY_PATH: ""
+    # Pas de clés publiques précédentes à monter en développement.
+    volumes: !reset []
+
+  catalog-service:
+    networks: [host-access]
+    ports: ["127.0.0.1:8082:8082"]
+    environment:
+      # Clé Gemini facultative du .env LOCAL : en développement, une variable
+      # l'emporte sur le fichier vide de docker/dev-secrets.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+
+  pricing-service:
+    networks: [host-access]
+    ports: ["127.0.0.1:8083:8083"]
+
+  inventory-service:
+    networks: [host-access]
+    ports: ["127.0.0.1:8084:8084"]
+
+  cart-service:
+    networks: [host-access]
+    ports: ["127.0.0.1:8085:8085"]
+
+  order-service:
+    networks: [host-access]
+    ports: ["127.0.0.1:8086:8086"]
+
+  quote-service:
+    networks: [host-access]
+    ports: ["127.0.0.1:8087:8087"]
+
+  billing-service:
+    networks: [host-access]
+    ports: ["127.0.0.1:8088:8088"]
+
+  prometheus:
+    networks: [host-access]
+    ports: ["127.0.0.1:9090:9090"]
+
+  # HTTP par défaut (LABECO_TLS_MODE=off) : http://localhost:8080 et :8090.
+  # HTTPS local : certificats de TEST (sh docker/tls/generate-test-certs.sh),
+  # puis dans le .env LOCAL LABECO_TLS_MODE=test,
+  # SHOP_URL=https://boutique.labeco.test:8443, CONSOLE_URL=https://console.labeco.test:8443.
+  # Jamais les certificats ni les clés de production.
+  frontend:
+    ports: !override
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8090:8090"
+      - "127.0.0.1:8443:443"
+    environment:
+      LABECO_TLS_MODE: ${LABECO_TLS_MODE:-off}
+    volumes:
+      - ${LABECO_TLS_DIR:-./secrets/tls-test}/live:/etc/labeco/tls/live:ro
+      - ${LABECO_TLS_DIR:-./secrets/tls-test}/archive:/etc/labeco/tls/archive:ro
+
+  deployment-guard:
+    environment:
+      LABECO_TLS_MODE: ${LABECO_TLS_MODE:-off}
+
+  # Pas de Let's Encrypt sur un poste de développement.
+  certbot:
+    profiles: !override ["letsencrypt"]

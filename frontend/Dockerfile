@@ -5,8 +5,10 @@
 # contient ni Node ni node_modules — une quarantaine de mégaoctets au lieu de
 # plusieurs centaines.
 #
-# Un seul nginx, deux sites : la boutique sur le port 80, la console sur le
-# port 8090 (voir nginx/default.conf.template).
+# Un seul nginx, deux sites : la boutique et la console, chacune sur son
+# sous-domaine en HTTPS (443) ; en développement, HTTP sur les ports 80 et 8090.
+# Configuration contrôlée et rendue au démarrage : nginx/bin/labeco-sites.sh,
+# certificats et procédure : docker/tls/README.md.
 # =============================================================================
 
 # --- Étape 1 : compilation ---------------------------------------------------
@@ -25,13 +27,27 @@ RUN npm run build
 # --- Étape 2 : service -------------------------------------------------------
 FROM nginx:1.27-alpine
 
-# Gabarit : au démarrage, l'image y remplace les variables ci-dessous, et
-# seulement elles — $host, $uri… sont des variables nginx à laisser intactes.
-COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
-COPY nginx/labeco-common.conf nginx/labeco-admin-api.conf /etc/nginx/snippets/
-ENV NGINX_ENVSUBST_FILTER="^(SHOP_URL|CONSOLE_URL|CONSOLE_ALLOW_FROM)$" \
-    SHOP_URL=http://localhost:8080 \
-    CONSOLE_URL=http://localhost:8090 \
+# openssl : contrôle des certificats avant chaque (re)chargement de nginx.
+RUN apk add --no-cache openssl
+
+# Pas de dossier /etc/nginx/templates : l'envsubst automatique de l'image ne
+# s'applique pas. Les gabarits sont rendus par 25-labeco-sites.sh, après
+# contrôle de chaque valeur (labeco-sites.sh) et des certificats.
+COPY nginx/templates/ /etc/nginx/labeco/templates/
+COPY nginx/bin/labeco-sites.sh nginx/bin/labeco-tls-watch.sh /etc/nginx/labeco/
+COPY nginx/bin/25-labeco-sites.sh /docker-entrypoint.d/25-labeco-sites.sh
+COPY nginx/labeco-common.conf nginx/labeco-admin-api.conf nginx/labeco-proxy.conf \
+     nginx/labeco-headers.conf nginx/labeco-http.conf nginx/labeco-tls.conf \
+     nginx/labeco-acme.conf nginx/labeco-shop.conf nginx/labeco-console.conf /etc/nginx/snippets/
+RUN chmod 755 /docker-entrypoint.d/25-labeco-sites.sh \
+ && chmod 644 /etc/nginx/labeco/*.sh /etc/nginx/snippets/*.conf /etc/nginx/labeco/templates/*
+
+# Par défaut, la configuration la plus stricte : production, donc HTTPS avec
+# des certificats valides montés dans /etc/labeco/tls (docker-compose.yml).
+# Le développement le dit explicitement (docker-compose.dev.yml).
+ENV LABECO_ENVIRONMENT=production \
+    LABECO_TLS_MODE=letsencrypt \
+    LABECO_HSTS_MAX_AGE=0 \
     CONSOLE_ALLOW_FROM=all
 
 COPY --from=build /app/dist/labeco/browser /usr/share/nginx/html
@@ -39,11 +55,13 @@ COPY --from=build /app/dist/admin/browser /usr/share/nginx/admin
 
 # Les 3 045 images VWR sont montées ici par docker-compose : elles pèsent
 # 383 Mo et n'ont rien à faire dans une image.
-RUN mkdir -p /srv/media
+# /var/www/acme : défi ACME de Let's Encrypt (volume partagé avec certbot).
+RUN mkdir -p /srv/media /var/www/acme /etc/labeco/tls
 
-EXPOSE 80 8090
+EXPOSE 80 443 8090
 
 # 127.0.0.1 et non localhost : dans le conteneur, localhost résout d'abord en
 # IPv6 (::1) alors que nginx n'écoute qu'en IPv4 — la sonde échouait.
+# Port 80 dans tous les modes : /healthz n'y répond qu'à 127.0.0.1.
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 \
   CMD wget -qO- http://127.0.0.1/healthz || exit 1

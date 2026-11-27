@@ -3,6 +3,7 @@ C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\ma
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\admin\AdminErrorHandler.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\admin\CatalogAdminRepository.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\admin\CatalogAdminService.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\admin\ProductChanges.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\api\CatalogController.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\api\dto\CatalogDtos.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\application\CatalogQueryService.java
@@ -28,5 +29,6 @@ C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\ma
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewController.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewDtos.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewErrorHandler.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewMetrics.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewRepository.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\catalog-service\src\main\java\ma\labeco\catalog\review\ReviewService.java

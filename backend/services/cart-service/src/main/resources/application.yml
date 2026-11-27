@@ -8,6 +8,11 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      # Redis exige un mot de passe (requirepass, docker-compose.yml). Par
+      # defaut celui de developpement du compose, pour lancer cart-service en
+      # natif ; hors developpement et test, lui ou tout secret faible : refus
+      # de demarrer (InfrastructureSecretsGuard, common-security).
+      password: ${REDIS_PASSWORD:dev-only-redis-password}  # gitleaks:allow
       timeout: 2s
 
 labeco:
@@ -17,9 +22,9 @@ labeco:
     guest-ttl: ${CART_GUEST_TTL:P30D}
     user-ttl: ${CART_USER_TTL:P90D}
   jwt:
-    # Le meme secret qu'identity-service : un panier de compte suit l'utilisateur
-    # d'un appareil a l'autre, d'apres son jeton.
-    secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
+    # Sessions signees RS256 par identity-service : cles publiques lues dans
+    # son JWKS. Aucune cle privee ni aucun secret ici.
+    jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
 
 management:
   # Port de gestion distinct du port de l'API (8085) et jamais publié sur

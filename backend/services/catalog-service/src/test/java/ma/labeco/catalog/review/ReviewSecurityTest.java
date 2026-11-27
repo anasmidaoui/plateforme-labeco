@@ -11,17 +11,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
-import javax.crypto.spec.SecretKeySpec;
 import ma.labeco.catalog.config.SecurityConfig;
 import ma.labeco.catalog.review.ReviewDtos.MyReview;
 import ma.labeco.catalog.review.ReviewDtos.PublicReview;
 import ma.labeco.common.core.BusinessException;
 import ma.labeco.common.security.JwtKeys;
+import ma.labeco.common.security.TokenFixtures;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
@@ -29,11 +26,9 @@ import org.springframework.boot.autoconfigure.web.client.RestClientAutoConfigura
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -42,10 +37,13 @@ import org.springframework.test.web.servlet.MockMvc;
 @Import(SecurityConfig.class)
 // HttpClientsConfig, s'il est charge par la tranche web, attend un RestClient.Builder.
 @ImportAutoConfiguration(RestClientAutoConfiguration.class)
-@TestPropertySource(properties = "labeco.jwt.secret=" + ReviewSecurityTest.SECRET)
 class ReviewSecurityTest {
 
-    static final String SECRET = "secret-de-test-catalog-service-32-oct";
+    /** Clés publiques d'identity-service : le JWKS simulé des tests, qui publie la clé de test. */
+    @DynamicPropertySource
+    static void identityKeys(DynamicPropertyRegistry registry) {
+        registry.add("labeco.jwt.jwk-set-uri", TokenFixtures::jwksUri);
+    }
 
     private static final String REVIEW = "{\"rating\":5,\"title\":\"Très pur\",\"body\":\"Aucun pic parasite.\"}";
 
@@ -55,20 +53,14 @@ class ReviewSecurityTest {
     @MockitoBean
     private ReviewService reviews;
 
+    /** Session RS256 d'identity-service (clé de test), pour l'auteur des avis. */
     private static String token(String role, Long org) {
-        Instant expiresAt = Instant.now().plus(Duration.ofHours(1));
-        JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
-                .issuer(JwtKeys.ISSUER)
-                .subject("7d1f6a52-3c1e-4c5b-9b55-0d3c2e1f0a11")
-                .issuedAt(expiresAt.minus(Duration.ofHours(8)))
-                .expiresAt(expiresAt)
-                .claim(JwtKeys.ROLE_CLAIM, role);
+        JwtClaimsSet.Builder claims = TokenFixtures.sessionClaims(role)
+                .subject("7d1f6a52-3c1e-4c5b-9b55-0d3c2e1f0a11");
         if (org != null) {
             claims.claim(JwtKeys.ORG_CLAIM, org);
         }
-        var key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return "Bearer " + JwtKeys.encoder(key).encode(JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(), claims.build())).getTokenValue();
+        return TokenFixtures.bearer(claims);
     }
 
     @Test

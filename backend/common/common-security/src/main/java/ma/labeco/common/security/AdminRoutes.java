@@ -22,6 +22,12 @@ import org.springframework.security.web.access.AccessDeniedHandler;
  * <p>Le jeton n'est lu QUE sur ces routes. Le front l'envoie sur tous ses
  * appels une fois connecte : lu partout, un jeton perime ferait echouer en 401
  * l'affichage du catalogue lui-meme.
+ *
+ * <p>Le jeton lu est une session RS256, verifiee par le bean JwtDecoder
+ * ({@link IdentityPublicKeys#sessions}) : un jeton de service y est refuse.
+ * Les routes reservees aux autres services n'en font pas partie : elles ont
+ * leur propre chaine ({@link ServiceRoutes}), qui n'accepte qu'un jeton de
+ * service, jamais une session.
  */
 public final class AdminRoutes {
 
@@ -29,28 +35,17 @@ public final class AdminRoutes {
     }
 
     /**
-     * @param adminPrefix prefixe des routes d'administration, ex. « /api/catalog/admin »
-     */
-    public static SecurityFilterChain publicApiWithAdmin(HttpSecurity http, String adminPrefix) throws Exception {
-        return publicApiWithAdmin(http, adminPrefix, null);
-    }
-
-    /**
-     * @param servicePrefix prefixe des routes appelees par les autres services
-     *     seulement (jeton de {@link ServiceTokens}), ex. « /api/inventory/internal » ;
-     *     null s'il n'y en a pas
-     */
-    public static SecurityFilterChain publicApiWithAdmin(HttpSecurity http, String adminPrefix, String servicePrefix)
-            throws Exception {
-        return publicApiWithAdmin(http, adminPrefix, servicePrefix, new String[0]);
-    }
-
-    /**
+     * @param adminPrefix     prefixe des routes d'administration, ex. « /api/catalog/admin »
      * @param accountPrefixes prefixes des routes reservees a un compte connecte,
-     *     client ou administrateur, ex. « /api/catalog/assistant »
+     *                        client ou administrateur, ex. « /api/catalog/assistant »
      */
-    public static SecurityFilterChain publicApiWithAdmin(HttpSecurity http, String adminPrefix, String servicePrefix,
+    public static SecurityFilterChain publicApiWithAdmin(HttpSecurity http, String adminPrefix,
             String... accountPrefixes) throws Exception {
+        for (String prefix : accountPrefixes) {
+            if (prefix == null || !prefix.startsWith("/")) {
+                throw new IllegalArgumentException("Prefixe de route de compte invalide : chemin attendu.");
+            }
+        }
         List<String> accounts = List.of(accountPrefixes);
         AuthenticationEntryPoint unauthenticated = (request, response, e) ->
                 problem(response, HttpStatus.UNAUTHORIZED, "AUTHENTICATION_REQUIRED",
@@ -72,10 +67,6 @@ public final class AdminRoutes {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers(adminPrefix, adminPrefix + "/**").hasRole("ADMIN");
-                    if (servicePrefix != null) {
-                        // role « service » -> ROLE_SERVICE (JwtKeys.roleAuthorities).
-                        auth.requestMatchers(servicePrefix, servicePrefix + "/**").hasRole("SERVICE");
-                    }
                     for (String account : accounts) {
                         // Une personne connectee ; un jeton de service n'y a pas sa place.
                         auth.requestMatchers(account, account + "/**").hasAnyRole("CLIENT", "ADMIN");
@@ -88,8 +79,9 @@ public final class AdminRoutes {
                 .oauth2ResourceServer(server -> server
                         .authenticationEntryPoint(unauthenticated)
                         .accessDeniedHandler(forbidden)
-                        .bearerTokenResolver(request -> isUnder(request, adminPrefix)
-                                || isUnder(request, servicePrefix) || isUnderAny(request, accounts)
+                        // Clés d'identity-service illisibles : 503, ni 401 ni 500.
+                        .withObjectPostProcessor(BearerFailures.sessions(unauthenticated))
+                        .bearerTokenResolver(request -> isUnder(request, adminPrefix) || isUnderAny(request, accounts)
                                 ? bearer.resolve(request) : null)
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(JwtKeys.authenticationConverter())));
         return http.build();

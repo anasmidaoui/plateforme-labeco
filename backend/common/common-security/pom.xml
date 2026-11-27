@@ -25,16 +25,73 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
     </dependency>
+    <!-- RestClient du client de jetons de service (ServiceTokenClient). Deja
+         present via spring-security-web : declare parce qu'utilise directement. -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-web</artifactId>
+    </dependency>
     <!-- Fourni a l'execution par le serveur embarque de chaque service. -->
     <dependency>
       <groupId>jakarta.servlet</groupId>
       <artifactId>jakarta.servlet-api</artifactId>
       <scope>provided</scope>
     </dependency>
+    <!-- Regle des donnees de demonstration appliquee a Flyway (DemoDataFlywayConfig).
+         Optionnel : seuls les services qui ont deja Flyway (identity, order) l'importent. -->
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+      <optional>true</optional>
+    </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- Vraies migrations Flyway dans les tests de DemoDataFlywayConfig, sur une base en memoire. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-jdbc</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>2.2.224</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- Vrai Tomcat embarque dans les tests de TrustedProxies : en-tetes X-Forwarded-*
+         appliques ou ignores selon l'adresse du proxy. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-tomcat</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Publie aussi les outils de test (JWKS simulé, jetons de test) pour les
+           tests des services, au lieu de les recopier dans chacun. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals>
+              <goal>test-jar</goal>
+            </goals>
+            <configuration>
+              <!-- Migrations des tests de DemoDataFlywayConfig : propres a ce module,
+                   jamais dans le classpath de test d'un service (son db/demo a lui). -->
+              <excludes>
+                <exclude>db/**</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

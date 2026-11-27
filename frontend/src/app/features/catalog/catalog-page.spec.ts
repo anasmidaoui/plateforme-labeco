@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { AuthApi, MockAuthApi } from '../../../core/api/auth-api';
+import { AuthApi } from '../../../core/api/auth-api';
+import { MockAuthApi } from '../../../core/api/auth-api.mock';
 import { CartApi, MockCartApi } from '../../../core/api/cart-api';
 import { CatalogApi, MockCatalogApi } from '../../../core/api/catalog-api';
 import { CommerceApi, MockCommerceApi } from '../../../core/api/commerce-api';

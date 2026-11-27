@@ -13,39 +13,50 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import javax.crypto.spec.SecretKeySpec;
-import ma.labeco.common.security.JwtKeys;
+import ma.labeco.common.security.FakeIdentity;
+import ma.labeco.common.security.ServiceNames;
+import ma.labeco.common.security.TokenFixtures;
 import ma.labeco.inventory.config.SecurityConfig;
-import ma.labeco.inventory.infrastructure.StockAdminRepository;
 import ma.labeco.inventory.infrastructure.StockAdminRepository.WarehouseStock;
+import ma.labeco.inventory.infrastructure.StockAdminRepository;
 import ma.labeco.inventory.infrastructure.StockRepository;
 import ma.labeco.inventory.infrastructure.SupplyRepository;
-import java.util.Map;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** La disponibilite se lit sans jeton ; seule l'administration saisit le stock. */
+/**
+ * Seule l'administration saisit le stock. La disponibilite en lot est reservee
+ * a catalog-service et a son jeton de service (InventoryServiceSecurityTest).
+ */
 @WebMvcTest({AdminStockController.class, AvailabilityController.class})
 @Import(SecurityConfig.class)
-@TestPropertySource(properties = "labeco.jwt.secret=" + AdminStockSecurityTest.SECRET)
 class AdminStockSecurityTest {
 
-    static final String SECRET = "secret-de-test-inventory-service-32o";
+    /** JWKS d'un identity-service simulé, pour les lectures faites avec un jeton de service. */
+    private static final FakeIdentity IDENTITY = TokenFixtures.jwksServer();
+
+    @DynamicPropertySource
+    static void identityJwks(DynamicPropertyRegistry registry) {
+        registry.add("labeco.jwt.jwk-set-uri", () -> IDENTITY.url() + TokenFixtures.JWKS_PATH);
+    }
+
+    @AfterAll
+    static void stopIdentity() {
+        IDENTITY.close();
+    }
 
     private static final String BODY = "{\"warehouses\":[{\"code\":\"CASA\",\"qtyOnHand\":40,\"leadTime\":\"48h\"}]}";
 
@@ -64,24 +75,22 @@ class AdminStockSecurityTest {
     @MockitoBean
     private ma.labeco.inventory.infrastructure.StockHistoryRepository history;
 
+    /** Session RS256 d'identity-service (clé de test). */
     private static String token(String role) {
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(JwtKeys.ISSUER)
-                .subject("u")
-                .issuedAt(Instant.now())
-                .expiresAt(Instant.now().plus(Duration.ofHours(1)))
-                .claim(JwtKeys.ROLE_CLAIM, role)
-                .build();
-        var key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return "Bearer " + JwtKeys.encoder(key).encode(JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
+        return TokenFixtures.bearer(TokenFixtures.sessionClaims(role));
     }
 
     @Test
-    void laDisponibiliteResteLisibleSansJeton() throws Exception {
+    void laDisponibiliteNeSeLitPlusSansJetonDeService() throws Exception {
+        // Ni anonymement, ni avec une session (même d'administrateur) : catalog-service seul.
         mvc.perform(post("/api/inventory/availability").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"variantIds\":[1]}"))
-                .andExpect(status().isOk());
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/inventory/availability").header("Authorization", token("admin"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"variantIds\":[1]}"))
+                .andExpect(status().isUnauthorized());
+        org.mockito.Mockito.verify(availability, org.mockito.Mockito.never())
+                .availability(org.mockito.ArgumentMatchers.anyList());
     }
 
     @Test
@@ -154,7 +163,11 @@ class AdminStockSecurityTest {
         when(supply.averageDelay(12L)).thenReturn(Optional.of(5));
 
         // Référence sans aucune ligne de stock : elle se commande quand même.
-        mvc.perform(post("/api/inventory/availability").contentType(MediaType.APPLICATION_JSON)
+        // Lue comme le fait catalog-service, avec son jeton de service.
+        String catalog = TokenFixtures.sign(TokenFixtures.serviceClaims(
+                ServiceNames.CATALOG, ServiceNames.INVENTORY, "inventory:read"));
+        mvc.perform(post("/api/inventory/availability").header("Authorization", "Bearer " + catalog)
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"variantIds\":[12]}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$['12'].stockStatus").value("average-delay"))
@@ -192,5 +205,21 @@ class AdminStockSecurityTest {
                         .content("{\"warehouses\":[{\"code\":\"XYZ\",\"qtyOnHand\":1}]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("UNKNOWN_WAREHOUSE"));
+    }
+
+    // --- Sessions refusées sur la saisie du stock -----------------------------------
+
+    static List<TokenFixtures.Rejected> rejectedAdminSessions() {
+        return TokenFixtures.rejectedSessions(TokenFixtures.adminClaims().build());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("rejectedAdminSessions")
+    void uneSessionAdministrateurInvalideEstRefusee401(TokenFixtures.Rejected session) throws Exception {
+        mvc.perform(put("/api/inventory/admin/stock/12").header("Authorization", "Bearer " + session.token())
+                        .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"));
+        verify(stock, never()).upsert(anyLong(), anyString(), anyInt(), anyInt(), any(), any());
     }
 }

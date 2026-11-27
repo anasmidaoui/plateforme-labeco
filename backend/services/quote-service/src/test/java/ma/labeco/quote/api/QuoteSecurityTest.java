@@ -14,36 +14,37 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
-import javax.crypto.spec.SecretKeySpec;
 import ma.labeco.common.security.Caller;
 import ma.labeco.common.security.JwtKeys;
+import ma.labeco.common.security.ServiceNames;
+import ma.labeco.common.security.TokenFixtures;
 import ma.labeco.quote.api.dto.QuoteDtos.QuoteView;
 import ma.labeco.quote.application.QuoteService;
 import ma.labeco.quote.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Demander un devis est ouvert a tous ; lire exige un compte ; traiter, l'administration. */
 @WebMvcTest(QuoteController.class)
 @Import(SecurityConfig.class)
-@TestPropertySource(properties = "labeco.jwt.secret=" + QuoteSecurityTest.SECRET)
 class QuoteSecurityTest {
 
-    static final String SECRET = "secret-de-test-quote-service-32-octets";
+    /** Clés publiques d'identity-service : le JWKS simulé des tests, qui publie la clé de test. */
+    @DynamicPropertySource
+    static void identityKeys(DynamicPropertyRegistry registry) {
+        registry.add("labeco.jwt.jwk-set-uri", TokenFixtures::jwksUri);
+    }
 
     private static final String REQUEST = """
             {"company":"Mikafarm","ice":"001536409000074","contactName":"Anas El Midaoui",
@@ -57,19 +58,13 @@ class QuoteSecurityTest {
     @MockitoBean
     private QuoteService quotes;
 
+    /** Session RS256 d'identity-service (clé de test) ; le laboratoire pour un client. */
     private static String token(String role, Long org) {
-        JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
-                .issuer(JwtKeys.ISSUER)
-                .subject("u")
-                .issuedAt(Instant.now())
-                .expiresAt(Instant.now().plus(Duration.ofHours(1)))
-                .claim(JwtKeys.ROLE_CLAIM, role);
+        JwtClaimsSet.Builder claims = TokenFixtures.sessionClaims(role);
         if (org != null) {
             claims.claim(JwtKeys.ORG_CLAIM, org);
         }
-        var key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return "Bearer " + JwtKeys.encoder(key).encode(JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(), claims.build())).getTokenValue();
+        return TokenFixtures.bearer(claims);
     }
 
     private static QuoteView quote() {
@@ -127,5 +122,31 @@ class QuoteSecurityTest {
         mvc.perform(patch("/api/quotes/1").header("Authorization", token("admin", null))
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk());
+    }
+
+    // --- Sessions refusées, jetons de service refusés ---------------------------------
+
+    static List<TokenFixtures.Rejected> rejectedSessions() {
+        return TokenFixtures.rejectedSessions(TokenFixtures.clientClaims(3L).build());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("rejectedSessions")
+    void uneSessionInvalideEstRefusee401(TokenFixtures.Rejected session) throws Exception {
+        mvc.perform(get("/api/quotes").header("Authorization", "Bearer " + session.token()))
+                .andExpect(status().isUnauthorized());
+        verify(quotes, never()).list(any());
+    }
+
+    @Test
+    void unJetonDeServiceNeLitNiNeTraiteLesDevis() throws Exception {
+        String service = TokenFixtures.bearer(TokenFixtures.serviceClaims(ServiceNames.CATALOG, ServiceNames.PRICING,
+                "pricing:read"));
+        mvc.perform(get("/api/quotes").header("Authorization", service)).andExpect(status().isUnauthorized());
+        mvc.perform(patch("/api/quotes/1").header("Authorization", service)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"envoyee\"}"))
+                .andExpect(status().isUnauthorized());
+        verify(quotes, never()).list(any());
+        verify(quotes, never()).update(anyLong(), any());
     }
 }

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: ma.labeco.common.security.Rs256JwtTest
+-------------------------------------------------------------------------------
+Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.162 s -- in ma.labeco.common.security.Rs256JwtTest

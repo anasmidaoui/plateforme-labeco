@@ -36,11 +36,14 @@
       </button>
     </form>
 
-    <button type="button" (click)="useDemo()"
-            class="w-full mt-space-md p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg text-left transition-colors">
-      <span class="block font-label-md text-label-md text-on-surface font-semibold">Administrateur de démonstration</span>
-      <span class="block font-code-sm text-code-sm text-outline">admin&#64;labeco.ma · mot de passe : labeco</span>
-    </button>
+    <!-- Compilation de développement seulement : demo-account.ts vaut null en production. -->
+    @if (demo; as account) {
+      <button type="button" (click)="useDemo()" data-testid="demo-account"
+              class="w-full mt-space-md p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg text-left transition-colors">
+        <span class="block font-label-md text-label-md text-on-surface font-semibold">Administrateur de démonstration</span>
+        <span class="block font-code-sm text-code-sm text-outline">{{ account.email }} · mot de passe : {{ account.password }}</span>
+      </button>
+    }
 
     <div class="mt-space-lg pt-space-md border-t border-surface-container-high flex flex-wrap justify-between gap-space-sm font-body-sm text-body-sm">
       <a [href]="shopUrl + '/mot-de-passe-oublie'" class="text-primary hover:underline">Mot de passe oublié ?</a>

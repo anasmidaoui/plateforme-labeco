@@ -4,3 +4,11 @@
 docker-compose*.yml
 **/README.md
 **/.git/
+
+# Secrets : jamais dans une image, même par erreur.
+**/.env
+**/.env.*
+**/secrets/
+**/dev-secrets/
+**/*.pem
+**/*.key

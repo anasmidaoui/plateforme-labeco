@@ -1,0 +1,30 @@
+# =============================================================================
+# LabEco — attente des certificats Let's Encrypt (LABECO_TLS_MODE=letsencrypt)
+#
+# Certificat absent ou inutilisable (premier déploiement, renouvellement
+# échoué depuis trop longtemps) : nginx ne sert QUE le défi ACME, pour que
+# certbot puisse l'obtenir, et 503 partout ailleurs. Rien n'est servi en HTTP
+# en clair : ni les sites, ni l'API. Dès que les certificats sont valides, la
+# surveillance (bin/labeco-tls-watch.sh) passe en HTTPS et recharge nginx.
+# La sonde répond 503 : le conteneur reste « unhealthy » tant que dure l'attente.
+# =============================================================================
+include /etc/nginx/snippets/labeco-http.conf;
+
+server {
+    listen 80 default_server;
+    server_name _;
+    include /etc/nginx/snippets/labeco-acme.conf;
+
+    location = /healthz {
+        allow 127.0.0.1;
+        deny all;
+        access_log off;
+        default_type text/plain;
+        return 503 "certificats HTTPS en attente\n";
+    }
+
+    location / {
+        default_type text/plain;
+        return 503 "LabEco : certificats HTTPS en cours d'obtention.\n";
+    }
+}

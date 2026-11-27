@@ -57,7 +57,7 @@ class CartServiceTest {
     void setUp() {
         store = new InMemoryCartStore();
         service = new CartService(store, Clock.fixed(Instant.parse("2026-10-09T08:00:00Z"), ZoneOffset.UTC));
-        user = CartOwner.user(Jwt.withTokenValue("t").header("alg", "HS256").subject("user-42").build());
+        user = CartOwner.user(Jwt.withTokenValue("t").header("alg", "RS256").subject("user-42").build());
         guest = CartOwner.guest(GUEST_ID);
     }
 

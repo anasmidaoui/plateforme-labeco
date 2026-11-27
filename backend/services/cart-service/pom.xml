@@ -54,6 +54,14 @@
       <artifactId>spring-security-test</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- identity-service simulé et jetons de test partagés (test-jar de common-security). -->
+    <dependency>
+      <groupId>ma.labeco</groupId>
+      <artifactId>common-security</artifactId>
+      <version>${project.version}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>

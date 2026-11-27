@@ -4,7 +4,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Router, provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { AuthApi, MockAuthApi } from '../api/auth-api';
+import { AuthApi } from '../api/auth-api';
+import { MockAuthApi } from '../api/auth-api.mock';
 import { AuthService } from '../services/auth-service';
 import { authInterceptor } from './auth-interceptor';
 

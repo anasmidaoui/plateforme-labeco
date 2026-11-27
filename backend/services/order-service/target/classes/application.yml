@@ -18,9 +18,11 @@ spring:
       hibernate.jdbc.time_zone: UTC
   flyway:
     enabled: true
-    # db/demo charge les commandes de demonstration ; FLYWAY_LOCATIONS permet
-    # de s'en passer (classpath:db/migration seul) sur une vraie base.
-    locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/demo}
+    # Schema seulement. Les commandes de demonstration (db/demo) sont ajoutees
+    # en developpement et en test seulement, par DemoDataFlywayConfig
+    # (common-security) : ailleurs, db/demo dans FLYWAY_LOCATIONS ou
+    # LABECO_DEMO_DATA=true bloquent le demarrage.
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
     baseline-on-migrate: true
     # Les donnees de demonstration sont en V1000 : une base qui les a deja recues
     # doit encore accepter les migrations ajoutees ensuite (V2, V3…), sinon
@@ -28,21 +30,54 @@ spring:
     out-of-order: true
 
 labeco:
+  # Donnees de demonstration (db/demo) : vide = chargees en developpement et en
+  # test, jamais ailleurs ; false = jamais ; true hors developpement et test =
+  # refus de demarrer.
+  demo-data: ${LABECO_DEMO_DATA:}
   services:
     # Prix de reference des lignes d'une commande (POST /api/catalog/variants/prices).
     catalog-url: ${CATALOG_URL:http://localhost:8082}
     # Stock reserve a la commande, retire a l'expedition, rendu a l'annulation.
     inventory-url: ${INVENTORY_URL:http://localhost:8084}
+    # Delivre le jeton de service presente a inventory-service.
+    identity-url: ${IDENTITY_URL:http://localhost:8081}
+  # Jetons de service : pour le stock des commandes, order-service presente a
+  # inventory-service un jeton RS256 demande a identity-service (POST
+  # /oauth2/token sur identity-url), avec son propre secret. Il n'en signe
+  # aucun lui-meme.
+  service-tokens:
+    client-id: ${spring.application.name}
+    # Fourni par l'environnement, jamais ecrit ici. Vide : secret de
+    # developpement, accepte seulement si LABECO_ENVIRONMENT vaut development
+    # ou test ; ailleurs, le service refuse de demarrer.
+    client-secret: ${ORDER_SERVICE_SECRET:}
+    renew-before: 60s
+    connect-timeout: 2s
+    read-timeout: 4s
   jwt:
-    # Le meme secret qu'identity-service, qui signe les jetons : un secret
-    # different et plus aucune commande n'est accessible.
-    secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
+    # Sessions signees RS256 par identity-service : cles publiques lues dans
+    # son JWKS. Aucune cle privee ni aucun secret ici.
+    jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
 
 management:
+  # Port de gestion distinct du port de l'API (8086) et jamais publié sur
+  # l'hôte : Prometheus lit /actuator/prometheus dans le réseau Docker, le
+  # HEALTHCHECK du Dockerfile y lit /actuator/health. Rien n'est visible
+  # depuis la boutique (nginx ne relaie que /api).
+  server:
+    port: ${MANAGEMENT_PORT:9086}
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      # Chaque mesure porte le nom du service : les tableaux Grafana filtrent dessus.
+      application: ${spring.application.name}
+    distribution:
+      # Paliers de temps de réponse : 95e centile et requêtes lentes dans Grafana.
+      slo:
+        "[http.server.requests]": 50ms,100ms,250ms,500ms,1s,2s,5s
   endpoint:
     health:
       probes:

@@ -4,7 +4,7 @@
       "type": "http",
       "url": "https://stitch.googleapis.com/mcp",
       "headers": {
-        "X-Goog-Api-Key": "AQ.Ab8RN6IHUZyoWZK-FkbXsxkViXlkPISFlOXLMO-HRmLHZP1gQA"
+        "X-Goog-Api-Key": "${STITCH_API_KEY}"
       }
     }
   }

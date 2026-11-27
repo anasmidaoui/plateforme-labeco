@@ -15,8 +15,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import ma.labeco.catalog.application.port.IdentityPort;
 import ma.labeco.catalog.application.port.IdentityPort.LabProfile;
+import ma.labeco.catalog.application.port.IdentityPort;
 import ma.labeco.catalog.application.port.OrderPort;
 import ma.labeco.catalog.review.ReviewDtos.MyReview;
 import ma.labeco.catalog.review.ReviewDtos.OwnReview;
@@ -54,7 +54,7 @@ class ReviewServiceTest {
 
     private static Jwt token(String role, Long organizationId) {
         Jwt.Builder jwt = Jwt.withTokenValue("jeton-du-client")
-                .header("alg", "HS256")
+                .header("alg", "RS256")
                 .subject(AUTHOR.toString())
                 .issuedAt(Instant.now())
                 .expiresAt(Instant.now().plusSeconds(3600))

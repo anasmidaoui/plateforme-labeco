@@ -3,7 +3,8 @@ import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@a
 import { provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { AuthApi, MockAuthApi } from '../api/auth-api';
+import { AuthApi } from '../api/auth-api';
+import { MockAuthApi } from '../api/auth-api.mock';
 import { AuthSpace } from '../models/user';
 import { AUTH_SPACE, AuthService } from '../services/auth-service';
 import { adminGuard } from './admin-guard';

@@ -1,0 +1,50 @@
+# =============================================================================
+# Gitleaks — détection des secrets du dépôt LabEco, en local et en CI
+# (.github/workflows/secret-scan.yml). Version figée : 8.30.1.
+#
+#   gitleaks git --config .gitleaks.toml --redact=100 .   historique
+#   gitleaks dir --config .gitleaks.toml --redact=100 .   fichiers
+#
+# Règles par défaut de Gitleaks, plus celles du projet ci-dessous. AUCUNE
+# exclusion globale par chemin : un faux positif s'autorise ligne par ligne,
+# par un commentaire « gitleaks:allow » sur la ligne même (valeur de test
+# fictive, en-tête PEM dans un message), relu en revue de code.
+# =============================================================================
+title = "LabEco"
+
+[extend]
+useDefault = true
+
+# Clés d'API Google au format « AQ. » (Stitch, clés Google Cloud récentes) :
+# la règle par défaut gcp-api-key ne reconnaît que le format « AIza… ».
+[[rules]]
+id = "google-aq-api-key"
+description = "Cle d'API Google au format AQ."
+regex = '''\bAQ\.[0-9A-Za-z_-]{40,}'''
+keywords = ["aq."]
+
+# En-tête d'API Google écrit en dur (configuration MCP, clients HTTP).
+# Une référence à une variable (${STITCH_API_KEY}) ne correspond pas.
+[[rules]]
+id = "google-api-key-header"
+description = "En-tete X-Goog-Api-Key avec une valeur en dur"
+regex = '''(?i)x-goog-api-key["']?[ \t]*[:=][ \t]*["']?([A-Za-z0-9_.\-]{20,})'''
+secretGroup = 1
+keywords = ["x-goog-api-key"]
+
+# Mot de passe d'infrastructure LabEco écrit en dur (.env, compose, scripts).
+# « VAR_FILE: /run/secrets/… » et « ${VAR:-…} » ne correspondent pas.
+[[rules]]
+id = "labeco-infrastructure-password"
+description = "Mot de passe d'infrastructure LabEco ecrit en dur"
+regex = '''(?:POSTGRES|REDIS|RABBITMQ|GRAFANA_ADMIN|MAIL|SMTP|DB)_PASSWORD[ \t]*[:=][ \t]*["']?([^\s"'$#{}]{8,})'''
+secretGroup = 1
+keywords = ["_password"]
+
+# Secret OAuth2 d'un service écrit en dur.
+[[rules]]
+id = "labeco-service-secret"
+description = "Secret OAuth2 de service LabEco ecrit en dur"
+regex = '''(?:CATALOG|ORDER)_SERVICE_SECRET[ \t]*[:=][ \t]*["']?([^\s"'$#{}]{8,})'''
+secretGroup = 1
+keywords = ["_service_secret"]

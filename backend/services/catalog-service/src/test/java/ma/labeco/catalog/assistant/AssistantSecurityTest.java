@@ -9,14 +9,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import javax.crypto.spec.SecretKeySpec;
 import ma.labeco.catalog.assistant.AssistantService.Answer;
 import ma.labeco.catalog.config.SecurityConfig;
-import ma.labeco.common.security.JwtKeys;
+import ma.labeco.common.security.ServiceNames;
+import ma.labeco.common.security.TokenFixtures;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
@@ -24,11 +23,8 @@ import org.springframework.boot.autoconfigure.web.client.RestClientAutoConfigura
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -37,10 +33,13 @@ import org.springframework.test.web.servlet.MockMvc;
 @Import(SecurityConfig.class)
 // HttpClientsConfig, s'il est charge par la tranche web, attend un RestClient.Builder.
 @ImportAutoConfiguration(RestClientAutoConfiguration.class)
-@TestPropertySource(properties = "labeco.jwt.secret=" + AssistantSecurityTest.SECRET)
 class AssistantSecurityTest {
 
-    static final String SECRET = "secret-de-test-catalog-service-32-oct";
+    /** Clés publiques d'identity-service : le JWKS simulé des tests, qui publie la clé de test. */
+    @DynamicPropertySource
+    static void identityKeys(DynamicPropertyRegistry registry) {
+        registry.add("labeco.jwt.jwk-set-uri", TokenFixtures::jwksUri);
+    }
 
     private static final String QUESTION = "{\"question\":\"Avez-vous de l'acétonitrile ?\",\"history\":[]}";
 
@@ -50,17 +49,11 @@ class AssistantSecurityTest {
     @MockitoBean
     private AssistantService assistant;
 
+    /** Session RS256 d'identity-service (clé de test). */
     private static String token(String role, Instant expiresAt) {
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(JwtKeys.ISSUER)
-                .subject("u")
+        return TokenFixtures.bearer(TokenFixtures.sessionClaims(role)
                 .issuedAt(expiresAt.minus(Duration.ofHours(8)))
-                .expiresAt(expiresAt)
-                .claim(JwtKeys.ROLE_CLAIM, role)
-                .build();
-        var key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return "Bearer " + JwtKeys.encoder(key).encode(JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
+                .expiresAt(expiresAt));
     }
 
     private static String valid(String role) {
@@ -88,10 +81,15 @@ class AssistantSecurityTest {
 
     @Test
     void unJetonDeServiceNOuvrePasLAssistant() throws Exception {
-        mvc.perform(post("/api/catalog/assistant").header("Authorization", valid("service"))
-                        .contentType(MediaType.APPLICATION_JSON).content(QUESTION))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+        // Signé RS256 par identity-service, mais pas une session : refusé dès l'authentification (401).
+        String service = TokenFixtures.bearer(TokenFixtures.serviceClaims(ServiceNames.CATALOG,
+                ServiceNames.PRICING, "pricing:read"));
+        for (String token : new String[] {service, valid("service")}) {
+            mvc.perform(post("/api/catalog/assistant").header("Authorization", token)
+                            .contentType(MediaType.APPLICATION_JSON).content(QUESTION))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"));
+        }
         verify(assistant, never()).ask(anyString(), any());
     }
 

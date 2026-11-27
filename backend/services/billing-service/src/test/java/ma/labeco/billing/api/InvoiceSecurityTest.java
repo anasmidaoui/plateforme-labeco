@@ -12,35 +12,36 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.UUID;
-import javax.crypto.spec.SecretKeySpec;
+import java.util.List;
 import ma.labeco.billing.application.InvoiceService;
 import ma.labeco.billing.config.SecurityConfig;
 import ma.labeco.common.security.Caller;
 import ma.labeco.common.security.JwtKeys;
+import ma.labeco.common.security.ServiceNames;
+import ma.labeco.common.security.TokenFixtures;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Regles d'acces aux factures, avec de vrais jetons signes. */
 @WebMvcTest(InvoiceController.class)
 @Import(SecurityConfig.class)
-@TestPropertySource(properties = "labeco.jwt.secret=" + InvoiceSecurityTest.SECRET)
 class InvoiceSecurityTest {
 
-    static final String SECRET = "secret-de-test-billing-service-32-oct";
+    /** Clés publiques d'identity-service : le JWKS simulé des tests, qui publie la clé de test. */
+    @DynamicPropertySource
+    static void identityKeys(DynamicPropertyRegistry registry) {
+        registry.add("labeco.jwt.jwk-set-uri", TokenFixtures::jwksUri);
+    }
 
     @Autowired
     private MockMvc mvc;
@@ -48,19 +49,13 @@ class InvoiceSecurityTest {
     @MockitoBean
     private InvoiceService invoices;
 
+    /** Session RS256 d'identity-service (clé de test) ; le laboratoire pour un client. */
     private static String token(String role, Long org) {
-        JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
-                .issuer(JwtKeys.ISSUER)
-                .subject(UUID.randomUUID().toString())
-                .issuedAt(Instant.now())
-                .expiresAt(Instant.now().plus(Duration.ofHours(1)))
-                .claim(JwtKeys.ROLE_CLAIM, role);
+        JwtClaimsSet.Builder claims = TokenFixtures.sessionClaims(role);
         if (org != null) {
             claims.claim(JwtKeys.ORG_CLAIM, org);
         }
-        var key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return "Bearer " + JwtKeys.encoder(key).encode(JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(), claims.build())).getTokenValue();
+        return TokenFixtures.bearer(claims);
     }
 
     @Test
@@ -107,5 +102,31 @@ class InvoiceSecurityTest {
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk());
         verify(invoices).close(3L, "payee", "VIR-1188");
+    }
+
+    // --- Sessions refusées, jetons de service refusés ---------------------------------
+
+    static List<TokenFixtures.Rejected> rejectedSessions() {
+        return TokenFixtures.rejectedSessions(TokenFixtures.adminClaims().build());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("rejectedSessions")
+    void uneSessionInvalideEstRefusee401(TokenFixtures.Rejected session) throws Exception {
+        mvc.perform(post("/api/invoices").header("Authorization", "Bearer " + session.token()).contentType(MediaType.APPLICATION_JSON).content("{\"orderId\":7}"))
+                .andExpect(status().isUnauthorized());
+        verify(invoices, never()).issue(anyLong(), anyString());
+    }
+
+    @Test
+    void unJetonDeServiceNOuvreNiLesFacturesNiLeurEmission() throws Exception {
+        String service = TokenFixtures.bearer(TokenFixtures.serviceClaims(ServiceNames.ORDER, ServiceNames.INVENTORY,
+                "inventory:reserve"));
+        mvc.perform(get("/api/invoices").header("Authorization", service)).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/invoices").header("Authorization", service)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"orderId\":7}"))
+                .andExpect(status().isUnauthorized());
+        verify(invoices, never()).list(any());
+        verify(invoices, never()).issue(anyLong(), anyString());
     }
 }

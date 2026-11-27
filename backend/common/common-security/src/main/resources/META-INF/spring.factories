@@ -1,0 +1,8 @@
+# Secrets lus dans des fichiers (X_FILE -> X, secrets Docker de /run/secrets/),
+# puis secrets d'infrastructure controles au demarrage de chaque service, hors
+# developpement et test : voir SecretFiles et InfrastructureSecretsGuard.
+# En-tetes X-Forwarded-* crus seulement s'ils viennent de nginx (TrustedProxies).
+org.springframework.boot.env.EnvironmentPostProcessor=\
+ma.labeco.common.security.SecretFiles,\
+ma.labeco.common.security.InfrastructureSecretsGuard,\
+ma.labeco.common.security.TrustedProxies

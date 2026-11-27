@@ -10,7 +10,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Aucune nouvelle fuite de secret : sinon, pas de déploiement.
+  secret-scan:
+    uses: ./.github/workflows/secret-scan.yml
+
   deploy:
+    needs: secret-scan
     runs-on: [self-hosted, labeco]
     timeout-minutes: 60
     defaults:
@@ -39,8 +44,12 @@ jobs:
       - name: Attendre que tous les services soient healthy
         run: |
           for i in $(seq 1 36); do
-            STATUS=$(docker compose --profile full --profile monitoring ps -a --format '{{.Name}} {{.State}} {{.Health}}')
-            if ! echo "$STATUS" | grep -qE 'starting|unhealthy|exited|restarting|created'; then
+            STATUS=$(docker compose --profile full --profile monitoring ps -a --format '{{.Name}} {{.State}} {{.Health}} {{.ExitCode}}')
+            # Gardes de déploiement (et certbot hors Let's Encrypt) : conteneurs
+            # ponctuels, normalement arrêtés avec le code 0. Tout autre arrêt,
+            # démarrage en cours ou sonde en échec fait attendre, puis échouer.
+            PENDING=$(echo "$STATUS" | awk '$2 == "created" || $2 == "restarting" || $3 == "starting" || $3 == "unhealthy" || ($2 == "exited" && $NF != 0)')
+            if [ -z "$PENDING" ]; then
               echo "$STATUS"
               echo "Tous les services sont en marche."
               exit 0

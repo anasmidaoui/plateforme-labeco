@@ -1,5 +1,9 @@
 package ma.labeco.inventory.api;
 
+import static ma.labeco.common.security.ServiceNames.INVENTORY;
+import static ma.labeco.common.security.ServiceNames.ORDER;
+import static ma.labeco.common.security.TokenFixtures.serviceClaims;
+import static ma.labeco.common.security.TokenFixtures.sign;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -11,41 +15,43 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
-import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
-import javax.crypto.spec.SecretKeySpec;
-import ma.labeco.common.security.JwtKeys;
-import ma.labeco.common.security.ServiceTokens;
+import ma.labeco.common.security.FakeIdentity;
+import ma.labeco.common.security.TokenFixtures;
 import ma.labeco.inventory.application.ReservationService;
 import ma.labeco.inventory.config.SecurityConfig;
 import ma.labeco.inventory.domain.InsufficientStock;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Seul order-service, avec son jeton de service, réserve ou libère du stock. */
+/**
+ * Seul order-service, avec son jeton de service RS256 (inventory:reserve,
+ * délivré par identity-service), réserve ou libère du stock.
+ */
 @WebMvcTest(ReservationController.class)
 @Import(SecurityConfig.class)
-@TestPropertySource(properties = "labeco.jwt.secret=" + ReservationSecurityTest.SECRET)
 class ReservationSecurityTest {
 
-    static final String SECRET = "secret-de-test-inventory-reservations";
-
+    private static final FakeIdentity IDENTITY = TokenFixtures.jwksServer();
     private static final String BASE = "/api/inventory/internal/orders/500/reservation";
     private static final String LINES = "{\"lines\":[{\"variantId\":11,\"quantity\":2}]}";
-    private static final SecretKeySpec KEY =
-            new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+
+    @DynamicPropertySource
+    static void identityJwks(DynamicPropertyRegistry registry) {
+        registry.add("labeco.jwt.jwk-set-uri", () -> IDENTITY.url() + TokenFixtures.JWKS_PATH);
+    }
+
+    @AfterAll
+    static void stopIdentity() {
+        IDENTITY.close();
+    }
 
     @Autowired
     private MockMvc mvc;
@@ -53,31 +59,26 @@ class ReservationSecurityTest {
     @MockitoBean
     private ReservationService reservations;
 
+    /** Session RS256 d'une personne (clé de test d'identity-service). */
     private static String session(String role) {
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(JwtKeys.ISSUER)
-                .subject("u")
-                .issuedAt(Instant.now())
-                .expiresAt(Instant.now().plus(Duration.ofHours(1)))
-                .claim(JwtKeys.ROLE_CLAIM, role)
-                .build();
-        return "Bearer " + JwtKeys.encoder(KEY).encode(JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
+        return TokenFixtures.bearer(TokenFixtures.sessionClaims(role));
     }
 
+    /** Le jeton qu'identity-service délivre à order-service. */
     private static String service() {
-        return "Bearer " + new ServiceTokens(KEY, "order-service", Clock.systemUTC()).issue();
+        return "Bearer " + sign(serviceClaims(ORDER, INVENTORY, "inventory:reserve"));
     }
 
     @Test
     void niUnClientNiUnAdministrateurNeReserventDirectement() throws Exception {
         mvc.perform(put(BASE).contentType(MediaType.APPLICATION_JSON).content(LINES))
                 .andExpect(status().isUnauthorized());
+        // Une session, même signée RS256 par identity-service, n'est pas un jeton de service : sur cette route, elle est invalide (401).
         mvc.perform(put(BASE).header("Authorization", session("client"))
                         .contentType(MediaType.APPLICATION_JSON).content(LINES))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
         mvc.perform(delete(BASE).header("Authorization", session("admin")))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
         verify(reservations, never()).reserve(anyLong(), anyList());
         verify(reservations, never()).release(anyLong());
     }

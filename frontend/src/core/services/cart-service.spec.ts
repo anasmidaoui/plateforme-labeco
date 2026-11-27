@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Observable, throwError } from 'rxjs';
 
-import { AuthApi, MockAuthApi } from '../api/auth-api';
+import { AuthApi } from '../api/auth-api';
+import { MockAuthApi } from '../api/auth-api.mock';
 import { CartApi, MockCartApi, ServerCart } from '../api/cart-api';
 import { CatalogApi, MockCatalogApi } from '../api/catalog-api';
 import { Product } from '../models/catalog';

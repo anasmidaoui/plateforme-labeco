@@ -1,41 +1,4 @@
 import { Order, Quote } from '../models/commerce';
-import { User } from '../models/user';
-
-/** Comptes de démonstration : un client B2B et un administrateur. */
-export const DEMO_USERS: (User & { password: string })[] = [
-  {
-    id: 'u001',
-    firstName: 'Salma',
-    lastName: 'El Amrani',
-    email: 'client@labeco.ma',
-    password: 'labeco',
-    role: 'client',
-    company: 'Laboratoire Al Madina Analyses',
-    ice: '001842697000054',
-    laboratoryType: "Laboratoire d'analyses médicales",
-    city: 'Casablanca',
-    phone: '+212 6 61 24 88 10',
-    creditLimit: 250000,
-    creditUsed: 86400,
-    accountManager: 'Yassine Benali',
-  },
-  {
-    id: 'u002',
-    firstName: 'Yassine',
-    lastName: 'Benali',
-    email: 'admin@labeco.ma',
-    password: 'labeco',
-    role: 'admin',
-    company: 'LabEco Maroc S.A.R.L.',
-    ice: '000112233000078',
-    laboratoryType: 'Hub Opérations Casablanca',
-    city: 'Casablanca',
-    phone: '+212 5 37 00 11 22',
-    creditLimit: 0,
-    creditUsed: 0,
-    accountManager: '—',
-  },
-];
 
 export const ORDERS: Order[] = [
   {

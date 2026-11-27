@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Observable, firstValueFrom, of, throwError } from 'rxjs';
 
-import { AuthApi, MockAuthApi } from '../api/auth-api';
+import { AuthApi } from '../api/auth-api';
+import { MockAuthApi } from '../api/auth-api.mock';
 import { FavoritesApi } from '../api/favorites-api';
 import { Product } from '../models/catalog';
 import { AuthService } from './auth-service';

@@ -1,5 +1,7 @@
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\test\java\ma\labeco\inventory\api\AdminStockSecurityTest.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\test\java\ma\labeco\inventory\api\AdminWarehouseSecurityTest.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\test\java\ma\labeco\inventory\api\InternalRoutesSecurityTest.java
+C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\test\java\ma\labeco\inventory\api\InventoryServiceSecurityTest.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\test\java\ma\labeco\inventory\api\ReservationSecurityTest.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\test\java\ma\labeco\inventory\application\ReservationServiceTest.java
 C:\Users\anasm\Desktop\work\testeangular\backend\services\inventory-service\src\test\java\ma\labeco\inventory\domain\AvailabilityStatusTest.java

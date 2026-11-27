@@ -1,0 +1,172 @@
+# =============================================================================
+# LabEco — environnement de VALIDATION isolé (tests d'intégration JWT RS256)
+#
+# Surcharge de docker-compose.yml, à n'utiliser qu'avec un nom de projet
+# distinct et son propre fichier d'environnement :
+#
+#   docker compose -p labeco-validation --env-file secrets/validation.env \
+#     -f docker-compose.yml -f docker-compose.validation.yml --profile full up -d
+#
+# Isolation vis-à-vis de l'environnement « labeco » existant :
+#   - projet labeco-validation : réseau propre et volume PostgreSQL propre
+#     (labeco-validation_postgres-data, base neuve où toutes les migrations
+#     Flyway se jouent depuis zéro) ; le volume labeco_postgres-data n'est
+#     jamais monté ;
+#   - conteneurs labeco-val-* : aucun conflit de nom avec labeco-* ;
+#   - ports décalés de +10 000 et publiés sur 127.0.0.1 seulement ;
+#   - clé RSA de test dans secrets/validation/identity (dossier ignoré par
+#     git), montée dans le seul identity-service ; secrets des services dans
+#     secrets/validation.env. Jamais ceux d'un déploiement ;
+#   - HTTPS avec des certificats de TEST (LABECO_TLS_MODE=test) de
+#     secrets/validation/tls (docker/tls/generate-test-certs.sh), port 18443 :
+#     https://boutique.labeco.test:18443 et https://console.labeco.test:18443 ;
+#   - plage de backend-network distincte (LABECO_BACKEND_SUBNET et
+#     LABECO_PROXY_IP de secrets/validation.env), pour coexister avec « labeco ».
+#
+# Réseaux : ceux de docker-compose.yml (internes), plus validation-host qui
+# porte les ports de test sur 127.0.0.1 ; les conteneurs n'y communiquent pas
+# entre eux (enable_icc=false). Mailpit est démarré (environnement development).
+#
+# Arrêt sans rien perdre : docker compose -p labeco-validation ... stop
+# =============================================================================
+
+networks:
+  validation-host:
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "false"
+
+# Secrets de test (secrets/validation, ignoré par git), jamais ceux d'un déploiement.
+secrets:
+  jwt_private_key:
+    file: ./secrets/validation/identity/jwt-private.pem
+  catalog_service_secret:
+    file: ./secrets/validation/catalog_service_secret
+  catalog_service_secret_hash:
+    file: ./secrets/validation/catalog_service_secret_hash
+  order_service_secret:
+    file: ./secrets/validation/order_service_secret
+  order_service_secret_hash:
+    file: ./secrets/validation/order_service_secret_hash
+  postgres_password:
+    file: ./secrets/validation/postgres_password
+  redis_password:
+    file: ./secrets/validation/redis_password
+  grafana_admin_password:
+    file: ./secrets/validation/grafana_admin_password
+  smtp_password:
+    file: ./secrets/validation/smtp_password
+  gemini_api_key:
+    file: ./secrets/validation/gemini_api_key
+  mfa_encryption_keys:
+    file: ./secrets/validation/mfa_encryption_keys
+
+services:
+
+  deployment-guard:
+    container_name: labeco-val-deployment-guard
+    environment:
+      LABECO_TLS_MODE: ${LABECO_TLS_MODE:-test}
+
+  monitoring-guard:
+    container_name: labeco-val-monitoring-guard
+
+  # Profil « dev » de docker-compose.yml : actif dans la pile de validation.
+  dev-only-guard:
+    container_name: labeco-val-dev-only-guard
+    profiles: !reset []
+
+  postgres:
+    container_name: labeco-val-postgres
+    networks: [validation-host]
+    ports: !override
+      - "127.0.0.1:15432:5432"
+
+  redis:
+    container_name: labeco-val-redis
+    ports: !reset []
+
+  rabbitmq:
+    container_name: labeco-val-rabbitmq
+    ports: !reset []
+
+  mailpit:
+    container_name: labeco-val-mailpit
+    profiles: !reset []
+    networks: [validation-host]
+    ports: !override
+      - "127.0.0.1:18025:8025"
+
+  identity-service:
+    container_name: labeco-val-identity
+    networks: [validation-host]
+    ports: !override
+      - "127.0.0.1:18081:8081"
+    # Clé de test : secret jwt_private_key ci-dessus. Pas de clé précédente.
+    volumes: !reset []
+
+  catalog-service:
+    container_name: labeco-val-catalog
+    networks: [validation-host]
+    ports: !override
+      - "127.0.0.1:18082:8082"
+
+  pricing-service:
+    container_name: labeco-val-pricing
+    networks: [validation-host]
+    ports: !override
+      - "127.0.0.1:18083:8083"
+
+  inventory-service:
+    container_name: labeco-val-inventory
+    networks: [validation-host]
+    ports: !override
+      - "127.0.0.1:18084:8084"
+
+  cart-service:
+    container_name: labeco-val-cart
+    networks: [validation-host]
+    ports: !override
+      - "127.0.0.1:18085:8085"
+
+  order-service:
+    container_name: labeco-val-order
+    networks: [validation-host]
+    ports: !override
+      - "127.0.0.1:18086:8086"
+
+  quote-service:
+    container_name: labeco-val-quote
+    networks: [validation-host]
+    ports: !override
+      - "127.0.0.1:18087:8087"
+
+  billing-service:
+    container_name: labeco-val-billing
+    networks: [validation-host]
+    ports: !override
+      - "127.0.0.1:18088:8088"
+
+  frontend:
+    container_name: labeco-val-frontend
+    ports: !override
+      - "127.0.0.1:18080:80"
+      - "127.0.0.1:18090:8090"
+      - "127.0.0.1:18443:443"
+    environment:
+      LABECO_TLS_MODE: ${LABECO_TLS_MODE:-test}
+    volumes:
+      - ./secrets/validation/tls/live:/etc/labeco/tls/live:ro
+      - ./secrets/validation/tls/archive:/etc/labeco/tls/archive:ro
+
+  # Pas de Let's Encrypt dans la pile de validation.
+  certbot:
+    container_name: labeco-val-certbot
+    profiles: !override ["letsencrypt"]
+
+  prometheus:
+    container_name: labeco-val-prometheus
+
+  grafana:
+    container_name: labeco-val-grafana
+    ports: !override
+      - "127.0.0.1:13001:3000"

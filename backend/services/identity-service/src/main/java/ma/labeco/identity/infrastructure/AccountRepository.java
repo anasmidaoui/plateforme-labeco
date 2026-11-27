@@ -82,6 +82,13 @@ public class AccountRepository {
                 .optional();
     }
 
+    public Optional<Account> findById(long id) {
+        return db.sql(ACCOUNT_COLUMNS + "WHERE u.id = :id")
+                .param("id", id)
+                .query(AccountRepository::account)
+                .optional();
+    }
+
     public Optional<Account> findByPublicId(UUID publicId) {
         return db.sql(ACCOUNT_COLUMNS + "WHERE u.public_id = :id")
                 .param("id", publicId)
@@ -134,6 +141,26 @@ public class AccountRepository {
     }
 
     /** Le premier inscrit d'un laboratoire en est le proprietaire. */
+    /**
+     * Compte d'administration, sans laboratoire. Ouvert seulement par
+     * l'amorçage du premier administrateur (AdminBootstrap), jamais par l'API.
+     *
+     * @return identifiant public du compte créé
+     */
+    public UUID createAdmin(String email, String passwordHash, String firstName, String lastName) {
+        return db.sql("""
+                        INSERT INTO app_user (email, password_hash, first_name, last_name, job_title, role)
+                        VALUES (:email, :hash, :first, :last, 'Administrateur', 'admin'::user_role)
+                        RETURNING public_id
+                        """)
+                .param("email", email)
+                .param("hash", passwordHash)
+                .param("first", firstName)
+                .param("last", lastName)
+                .query(UUID.class)
+                .single();
+    }
+
     public void createOwner(NewUser user) {
         db.sql("""
                         INSERT INTO app_user (email, password_hash, first_name, last_name, phone,
@@ -161,6 +188,49 @@ public class AccountRepository {
                 .param("until", lockedUntil == null ? null : OffsetDateTime.ofInstant(lockedUntil, ZoneOffset.UTC))
                 .param("id", userId)
                 .update();
+    }
+
+    /**
+     * Mot de passe correct d'un administrateur : le compteur d'echecs du mot
+     * de passe repart de zero, mais la connexion n'est pas encore faite (MFA).
+     */
+    public void clearFailedLogins(long userId) {
+        db.sql("UPDATE app_user SET failed_attempts = 0, locked_until = NULL, updated_at = now() WHERE id = :id")
+                .param("id", userId)
+                .update();
+    }
+
+    public Optional<Instant> lastLoginAt(long userId) {
+        return db.sql("SELECT last_login_at FROM app_user WHERE id = :id")
+                .param("id", userId)
+                .query((rs, row) -> {
+                    OffsetDateTime at = rs.getObject("last_login_at", OffsetDateTime.class);
+                    return at == null ? null : at.toInstant();
+                })
+                .optional();
+    }
+
+    /** Administrateurs, avec l'etat de leur MFA (sans aucun secret). */
+    public record AdminSummary(UUID publicId, String email, String firstName, String lastName, boolean active,
+                               Instant mfaActivatedAt, Instant lastLoginAt) {
+    }
+
+    public java.util.List<AdminSummary> admins() {
+        return db.sql("""
+                        SELECT u.public_id, u.email::text AS email, u.first_name, u.last_name, u.is_active,
+                               m.activated_at, u.last_login_at
+                        FROM app_user u LEFT JOIN user_mfa m ON m.user_id = u.id
+                        WHERE u.role = 'admin'
+                        ORDER BY u.last_name, u.first_name
+                        """)
+                .query((rs, row) -> {
+                    OffsetDateTime activated = rs.getObject("activated_at", OffsetDateTime.class);
+                    OffsetDateTime login = rs.getObject("last_login_at", OffsetDateTime.class);
+                    return new AdminSummary(rs.getObject("public_id", UUID.class), rs.getString("email"),
+                            rs.getString("first_name"), rs.getString("last_name"), rs.getBoolean("is_active"),
+                            activated == null ? null : activated.toInstant(), login == null ? null : login.toInstant());
+                })
+                .list();
     }
 
     public void recordSuccessfulLogin(long userId) {

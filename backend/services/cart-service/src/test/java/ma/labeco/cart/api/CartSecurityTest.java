@@ -11,37 +11,39 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import javax.crypto.spec.SecretKeySpec;
 import ma.labeco.cart.application.CartOwner;
 import ma.labeco.cart.application.CartService;
 import ma.labeco.cart.config.SecurityConfig;
 import ma.labeco.cart.domain.Cart;
 import ma.labeco.cart.domain.CartLine;
-import ma.labeco.common.security.JwtKeys;
+import ma.labeco.common.security.ServiceNames;
+import ma.labeco.common.security.TokenFixtures;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Acces au panier avec de vrais jetons signes : la chaine Spring Security entiere est traversee. */
 @WebMvcTest(CartController.class)
 @Import(SecurityConfig.class)
-@TestPropertySource(properties = "labeco.jwt.secret=" + CartSecurityTest.SECRET)
 class CartSecurityTest {
 
-    static final String SECRET = "secret-de-test-cart-service-32-octets!";
+    /** Clés publiques d'identity-service : le JWKS simulé des tests, qui publie la clé de test. */
+    @DynamicPropertySource
+    static void identityKeys(DynamicPropertyRegistry registry) {
+        registry.add("labeco.jwt.jwk-set-uri", TokenFixtures::jwksUri);
+    }
+
     private static final String GUEST_ID = "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b";
     private static final Cart ONE_LINE = new Cart(List.of(new CartLine("112-4193", 2)), Instant.EPOCH);
 
@@ -51,22 +53,16 @@ class CartSecurityTest {
     @MockitoBean
     private CartService carts;
 
-    private static String token(String secret, Instant expiresAt) {
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(JwtKeys.ISSUER)
+    /** Session RS256 d'un client (clé de test d'identity-service), pour le compte « user-42 ». */
+    private static String token(Instant expiresAt) {
+        return TokenFixtures.bearer(TokenFixtures.clientClaims(1L)
                 .subject("user-42")
                 .issuedAt(expiresAt.minus(Duration.ofHours(8)))
-                .expiresAt(expiresAt)
-                .claim(JwtKeys.ROLE_CLAIM, "client")
-                .claim(JwtKeys.ORG_CLAIM, 1L)
-                .build();
-        var key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return "Bearer " + JwtKeys.encoder(key).encode(JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
+                .expiresAt(expiresAt));
     }
 
     private static String client() {
-        return token(SECRET, Instant.now().plus(Duration.ofHours(1)));
+        return token(Instant.now().plus(Duration.ofHours(1)));
     }
 
     @Test
@@ -115,10 +111,36 @@ class CartSecurityTest {
 
     @Test
     void unJetonExpireNeRetombePasSilencieusementSurLePanierInvite() throws Exception {
-        String expired = token(SECRET, Instant.now().minus(Duration.ofMinutes(1)));
+        String expired = token(Instant.now().minus(Duration.ofMinutes(1)));
 
         mvc.perform(get("/api/cart").header("Authorization", expired).header(CartOwner.CART_ID_HEADER, GUEST_ID))
                 .andExpect(status().isUnauthorized());
+        verify(carts, never()).get(any());
+    }
+
+    // --- Sessions refusées, jetons de service refusés ---------------------------------
+
+    static List<TokenFixtures.Rejected> rejectedSessions() {
+        return TokenFixtures.rejectedSessions(TokenFixtures.clientClaims(1L).build());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("rejectedSessions")
+    void uneSessionInvalideEstRefusee401(TokenFixtures.Rejected session) throws Exception {
+        mvc.perform(post("/api/cart/merge").header("Authorization", "Bearer " + session.token()).header(CartOwner.CART_ID_HEADER, GUEST_ID))
+                .andExpect(status().isUnauthorized());
+        verify(carts, never()).mergeGuest(any(), any());
+    }
+
+    @Test
+    void unJetonDeServiceNOuvreNiLaFusionNiLePanierDUnCompte() throws Exception {
+        String service = TokenFixtures.bearer(TokenFixtures.serviceClaims(ServiceNames.ORDER, ServiceNames.INVENTORY,
+                "inventory:reserve"));
+        mvc.perform(post("/api/cart/merge").header("Authorization", service).header(CartOwner.CART_ID_HEADER, GUEST_ID))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/cart").header("Authorization", service).header(CartOwner.CART_ID_HEADER, GUEST_ID))
+                .andExpect(status().isUnauthorized());
+        verify(carts, never()).mergeGuest(any(), any());
         verify(carts, never()).get(any());
     }
 }

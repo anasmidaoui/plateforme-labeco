@@ -1,6 +1,6 @@
-ma\labeco\inventory\domain\AvailabilityStatusTest.class
-ma\labeco\inventory\api\ReservationSecurityTest.class
-ma\labeco\inventory\api\AdminWarehouseSecurityTest.class
-ma\labeco\inventory\api\AdminStockSecurityTest.class
 ma\labeco\inventory\application\ReservationServiceTest.class
 ma\labeco\inventory\domain\StockAllocationTest.class
+ma\labeco\inventory\domain\AvailabilityStatusTest.class
+ma\labeco\inventory\api\InternalRoutesSecurityTest$1.class
+ma\labeco\inventory\api\AdminWarehouseSecurityTest.class
+ma\labeco\inventory\api\AdminStockSecurityTest.class

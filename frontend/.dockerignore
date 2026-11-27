@@ -4,3 +4,10 @@ dist/
 *.log
 .vscode/
 README.md
+
+# Secrets : jamais dans une image, même par erreur.
+**/.env
+**/.env.*
+**/secrets/
+**/*.pem
+**/*.key

@@ -1,2 +1,19 @@
-.env
 exports/
+
+# --- Secrets : jamais versionnés ---------------------------------------------
+# Fichiers d'environnement locaux : seul le modèle .env.example est versionné.
+.env
+.env.*
+!.env.example
+# Clés et secrets montés dans les conteneurs (secrets/production, secrets/validation…),
+# à la RACINE du dépôt seulement : docker/secrets (scripts et guide) est versionné,
+# comme docker/dev-secrets (valeurs publiques de développement).
+/secrets/
+# Clés et magasins de certificats, où qu'ils soient.
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+# Configuration MCP locale contenant des clés (.mcp.json, versionné, n'en contient pas).
+.mcp.local.json

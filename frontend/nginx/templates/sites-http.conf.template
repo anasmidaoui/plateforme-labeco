@@ -1,0 +1,52 @@
+# =============================================================================
+# LabEco — mode HTTP (LABECO_TLS_MODE=off), DÉVELOPPEMENT ET TEST SEULEMENT
+#
+#   port 80   : la boutique (clients)
+#   port 8090 : la console (personnel LabEco)
+#
+# Rendu au démarrage par bin/labeco-sites.sh (envsubst des seules variables
+# ${...} validées) : refusé hors development et test, où HTTPS est obligatoire.
+# Deux origines distinctes : le navigateur isole leurs sessions, le jeton d'un
+# administrateur n'est jamais stocké par la boutique.
+# =============================================================================
+include /etc/nginx/snippets/labeco-http.conf;
+
+map $host $labeco_shop_url    { default "${SHOP_ORIGIN}"; }
+map $host $labeco_console_url { default "${CONSOLE_ORIGIN}"; }
+# Jamais de HSTS en HTTP (et le navigateur l'ignorerait).
+map $host $labeco_hsts        { default ""; }
+
+# --- Boutique ------------------------------------------------------------------
+server {
+    listen 80 default_server;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    include /etc/nginx/snippets/labeco-headers.conf;
+
+    # Sonde du HEALTHCHECK de l'image, depuis le conteneur seulement.
+    location = /healthz {
+        allow 127.0.0.1;
+        deny all;
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    include /etc/nginx/snippets/labeco-shop.conf;
+}
+
+# --- Console d'administration --------------------------------------------------
+server {
+    listen 8090 default_server;
+    server_name _;
+    root /usr/share/nginx/admin;
+    index index.html;
+    include /etc/nginx/snippets/labeco-headers.conf;
+
+    # Accès restreint : CONSOLE_ALLOW_FROM (« all », ou des adresses et plages).
+    ${CONSOLE_ACCESS}
+    deny all;
+
+    include /etc/nginx/snippets/labeco-console.conf;
+}

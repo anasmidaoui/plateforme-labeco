@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { SITES } from '../../core/data/sites';
 import { AuthService } from '../../core/services/auth-service';
+import { DEMO_ACCOUNT, DemoAccount } from './demo-account';
 
 /**
  * Connexion à la console. identity-service n'y ouvre de session qu'aux
@@ -21,6 +22,8 @@ export class AdminLoginPage {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly shopUrl = SITES.boutique;
+  /** Compte de démonstration : compilation de développement seulement, null en production. */
+  protected readonly demo: DemoAccount | null = DEMO_ACCOUNT;
   protected readonly error = signal('');
   protected readonly loading = signal(false);
 
@@ -64,8 +67,10 @@ export class AdminLoginPage {
     });
   }
 
-  /** Compte administrateur de démonstration. */
+  /** Préremplit le compte de démonstration ; sans effet là où il n'existe pas (production). */
   protected useDemo(): void {
-    this.form.patchValue({ email: 'admin@labeco.ma', password: 'labeco' });
+    if (this.demo) {
+      this.form.patchValue({ email: this.demo.email, password: this.demo.password });
+    }
   }
 }

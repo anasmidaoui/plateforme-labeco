@@ -21,11 +21,22 @@ labeco/
 C'est le mode par défaut, et celui à utiliser au quotidien.
 
 ```bash
-docker compose up -d        # PostgreSQL, Redis, RabbitMQ, Mailpit
+# Une fois pour toutes, dans le .env LOCAL (jamais celui du serveur) :
+#   LABECO_ENVIRONMENT=development
+#   COMPOSE_FILE=docker-compose.yml;docker-compose.dev.yml   (« : » sous Linux/macOS)
+docker compose up -d        # PostgreSQL, Redis, RabbitMQ, Mailpit, sur 127.0.0.1
 
 cd frontend && npm start              # boutique : http://localhost:4200
 cd frontend && npm run start:admin    # console  : http://localhost:4201
 ```
+
+`docker-compose.yml` seul est la configuration de **production** : rien n'y est
+publié sauf nginx. `docker-compose.dev.yml` publie sur 127.0.0.1 les ports dont
+le développement natif a besoin (5432, 6379, 5672, 15672, 1025, 8025, 8081 à
+8088, 9090) et démarre Mailpit ; il refuse de démarrer hors `development` et
+`test`. Redis exige un mot de passe même en développement :
+`dev-only-redis-password` par défaut, côté conteneur comme côté cart-service
+lancé en natif.
 
 **Deux sites.** La boutique (clients) et la console d'administration (personnel
 LabEco) sont deux applications Angular servies à deux adresses : le navigateur
@@ -57,20 +68,37 @@ ce qui est pénible à installer.
 docker compose --profile full up -d
 ```
 
+Adresses ci-dessous : poste de développement (`docker-compose.dev.yml`, HTTP,
+127.0.0.1). En production, nginx sert les deux sites **en HTTPS** sur leurs
+sous-domaines (`SHOP_URL`, `CONSOLE_URL`), le port 80 ne fait que rediriger ;
+HTTPS local avec des certificats de test : [`docker/tls/README.md`](docker/tls/README.md).
+
 | Adresse | Contenu |
 |---|---|
 | http://localhost:8080 | La boutique (clients), servie par nginx |
 | http://localhost:8090 | La console d'administration (personnel LabEco), servie par le même nginx |
 | http://localhost:8080/api/… | API relayée par nginx : `/api/auth` et `/api/contact` vers identity (et `/api/identity/admin` par la console), `/api/cart` vers cart, `/api/orders` vers order, `/api/quotes` vers quote, `/api/invoices` vers billing, `/api/pricing/admin` et `/api/inventory/admin` vers pricing et inventory, le reste vers catalog |
 | http://localhost:8080/vwr/images/… | Les 3 045 images VWR |
-| 8081 – 8088 | Les huit services, exposés directement |
-| http://localhost:15672 | Console RabbitMQ (`labeco` / `labeco`) |
-| http://localhost:8025 | Mailpit : les e-mails envoyés par le site (« mot de passe oublié », messages de la page Contact), capturés sans partir |
-| http://localhost:3001 | Grafana (profil `monitoring`, voir « Supervision ») |
+| 127.0.0.1:8081 – 8088 | Les huit services, **avec docker-compose.dev.yml seulement** ; en production, joignables par nginx uniquement |
+| http://localhost:15672 | Console RabbitMQ, avec docker-compose.dev.yml seulement (`RABBITMQ_USER` / `RABBITMQ_PASSWORD`) |
+| http://localhost:8025 | Mailpit, avec docker-compose.dev.yml seulement : les e-mails envoyés par le site (« mot de passe oublié », messages de la page Contact), capturés sans partir |
+| http://localhost:3001 | Grafana (profil `monitoring`, voir « Supervision »), sur 127.0.0.1 ou `GRAFANA_BIND` |
 
 Le profil sert à démontrer, tester l'intégration ou déployer. Les services sans
 clé `profiles` — les trois briques d'infrastructure — démarrent dans les deux
 modes.
+
+**Réseaux.** Chaque conteneur ne rejoint que les réseaux Docker dont il a
+besoin, internes sauf deux : `frontend-network` (ports de nginx) et
+`egress-network` (sortie SMTP et Gemini, sans échanges entre ses membres).
+PostgreSQL ne voit que les 7 services qui ont une base, Redis que cart-service,
+Prometheus que les ports de gestion ; RabbitMQ, inutilisé, n'a aucun client.
+Schéma et règles : fin de `docker-compose.yml`. Vérification :
+`tools/check-compose-isolation.py` (configuration) et
+`docker/tests/verify-network.sh` (pile démarrée). Hors `development` et
+`test`, `docker/deployment-guard.sh` et `InfrastructureSecretsGuard`
+refusent les mots de passe d'infrastructure absents, connus de tous ou de
+développement.
 
 ## Ce que fait le conteneur du front
 
@@ -88,6 +116,14 @@ nginx y fait trois choses au-delà de servir les fichiers :
 3. **Images VWR** — `donnees_vwr/images` est monté en lecture seule et servi sur
    `/vwr/`. Ces 383 Mo sont montés et non embarqués : une image Docker n'a pas
    à les transporter.
+4. **HTTPS** — nginx termine TLS (1.2 et 1.3 seulement), redirige HTTP vers
+   HTTPS et relaie l'API en HTTP sur les réseaux internes. Il écrit lui-même
+   les en-têtes `X-Forwarded-*`, que les services ne croient que de son adresse
+   (`LABECO_TRUSTED_PROXIES`). Au démarrage, `nginx/bin/labeco-sites.sh` contrôle
+   la configuration et les certificats ; hors development et test, il refuse de
+   démarrer en HTTP, avec un certificat de test, invalide ou expiré. Les
+   certificats Let's Encrypt sont renouvelés par le service `certbot`, et nginx
+   se recharge seul. Voir [`docker/tls/README.md`](docker/tls/README.md).
 
 ## Images produites
 
@@ -303,7 +339,7 @@ console.
 | Endpoint | Rôle |
 |---|---|
 | `POST /api/auth/register` | Inscription d'un laboratoire : organisation (en validation), adresse, propriétaire |
-| `POST /api/auth/login` | Connexion ; renvoie un JWT HS256 valable 8 h (`JWT_TTL`) |
+| `POST /api/auth/login` | Connexion ; renvoie un JWT RS256 valable 8 h (`JWT_TTL`), 2 h pour la console (`JWT_ADMIN_TTL`) |
 | `GET /api/auth/me` | Profil du porteur du jeton (relu chaque minute par le front : un compte supprimé ou désactivé y perd sa session) |
 | `GET/POST /api/auth/me/sites`, `PUT/DELETE /api/auth/me/sites/{id}`, `PUT /api/auth/me/sites/{id}/main` | Sites de livraison du laboratoire connecté ; le site principal ne se supprime pas |
 | `GET /api/auth/me/favorites`, `PUT/DELETE /api/auth/me/favorites/{productId}` | Favoris du client connecté, par identifiant de carte produit |
@@ -326,15 +362,32 @@ console.
   `MAIL_PORT`, `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` vers un vrai
   serveur SMTP, et `FRONT_URL` pour l'adresse du site dans les liens.
 - Les comptes de démonstration (`client@labeco.ma`, `admin@labeco.ma`, mot de
-  passe `labeco`) sont créés par `db/demo`, hachés par `pgcrypto`.
-- **`JWT_SECRET` (32 octets minimum) est à fournir en production**, le même
-  pour tous les services (une seule définition dans `docker-compose.yml`).
-  Sans lui, un secret de développement est utilisé et les services le
-  signalent au démarrage — ou refusent de démarrer en production, voir
-  « Mise en production ».
-- Le format du jeton (clé, émetteur, claims `role` et `org`) est défini une
-  seule fois, dans `common-security` (`JwtKeys`) : qui signe et qui vérifie ne
-  peuvent pas diverger.
+  passe `labeco`) sont créés par `db/demo`, hachés par `pgcrypto`, **en
+  développement et en test seulement** (`DemoDataFlywayConfig`, common-security).
+  Ailleurs ils ne sont jamais créés, et `LABECO_DEMO_DATA=true` ou `db/demo`
+  dans `FLYWAY_LOCATIONS` bloquent le démarrage. La console ne propose le compte
+  de démonstration que dans sa compilation de développement (`ng serve admin`).
+- **Premier administrateur** d'une base de production : `BOOTSTRAP_ADMIN_EMAIL`
+  (une adresse, aucun mot de passe) ; un lien pour choisir le mot de passe y est
+  envoyé. Procédure, et désactivation des comptes de démonstration d'une base
+  existante : [`ops/README.md`](backend/services/identity-service/ops/README.md).
+- **Tous les jetons sont signés en RS256 par identity-service**, avec une clé
+  privée RSA qu'il est seul à détenir (secret Docker `jwt_private_key`, monté
+  dans son seul conteneur, voir `docker/secrets/README.md`). Les sept autres services
+  vérifient avec la clé publique, lue dans le JWKS
+  (`GET /.well-known/jwks.json`, variable `JWT_JWKS_URI`) : aucun secret partagé,
+  et aucun service autre qu'identity ne peut fabriquer un jeton. Sans clé, une
+  clé temporaire sert en développement (les sessions sont alors perdues à
+  chaque redémarrage d'identity-service) ; en production, identity-service
+  refuse de démarrer.
+- **Deux catégories de jetons, jamais interchangeables**, bien que signées par
+  la même clé : la session d'une personne (audience `labeco-api`, rôle `client`
+  ou `admin`) et le jeton de service (audience = le service appelé, rôle
+  `service`, permissions dans `scope`). Une session est refusée sur les routes
+  réservées aux services, un jeton de service sur les routes des personnes.
+- Le format des jetons (algorithme, émetteur, audiences, claims `role` et `org`)
+  est défini une seule fois, dans `common-security` (`JwtKeys`,
+  `IdentityPublicKeys`) : qui signe et qui vérifie ne peuvent pas diverger.
 
 `order-service` expose `GET /api/orders`, `POST /api/orders` et
 `PATCH /api/orders/{id}/status`. Les totaux sont recalculés côté serveur
@@ -491,11 +544,14 @@ l'expédier, comme pour « Sur commande ».
   commande parte d'un seul dépôt autant que possible.
 - **Appels internes** : order-service appelle `PUT/DELETE
   /api/inventory/internal/orders/{id}/reservation` et `POST
-  …/{id}/shipment` avec un jeton de service (`ServiceTokens`, rôle `service`,
-  valable une minute) qu'identity-service ne donne à aucun compte. nginx ne
-  relaie pas ces routes. Chaque appel est rejouable sans réserver ni retirer
-  deux fois.
-- Si inventory-service ne répond pas, la commande, l'expédition ou l'annulation
+  …/{id}/shipment` avec un jeton de service RS256 qu'identity-service lui
+  délivre (`POST /oauth2/token`, secret `ORDER_SERVICE_SECRET`, permission
+  `inventory:reserve`, valable cinq minutes) ; inventory-service le vérifie
+  avec la clé publique d'identity-service (JWKS). order-service n'en signe
+  aucun lui-même. nginx ne relaie pas ces routes. Chaque appel est rejouable
+  sans réserver ni retirer deux fois.
+- Si inventory-service ne répond pas, ou si identity-service ne peut pas
+  délivrer le jeton de service, la commande, l'expédition ou l'annulation
   est refusée (503, `INVENTORY_UNAVAILABLE`) plutôt que d'être enregistrée sans
   toucher au stock. Une commande refusée après la réservation rend aussitôt ce
   qui avait été réservé.
@@ -539,8 +595,8 @@ docker compose --profile full --profile monitoring up -d   # le déploiement fai
 
 | Adresse | Contenu |
 |---|---|
-| http://localhost:3001 (serveur : `http://<adresse Tailscale>:3001`) | **Grafana**, utilisateur `admin`, mot de passe `GRAFANA_ADMIN_PASSWORD` |
-| http://localhost:9090 | Prometheus brut, depuis la machine seulement (sur le serveur : `ssh -L 9090:localhost:9090`) |
+| http://localhost:3001 (serveur : tunnel `ssh -L 3001:127.0.0.1:3001`, ou `http://<adresse Tailscale>:3001` avec `GRAFANA_BIND`) | **Grafana**, utilisateur `GRAFANA_ADMIN_USER`, mot de passe `GRAFANA_ADMIN_PASSWORD` (refusé s'il vaut `admin` en production) |
+| http://localhost:9090 | Prometheus brut, avec docker-compose.dev.yml seulement ; en production, ses requêtes se font dans Grafana (Explorer) |
 
 - **Mesures** : chaque service publie `/actuator/prometheus` sur un **port de
   gestion** (port de l'API + 1000 : 9081 à 9088), jamais publié sur l'hôte.
@@ -648,27 +704,41 @@ frontend/src/
 
 ### Mise en production
 
-1. **Configuration** : copier `.env.example` en `.env` (à côté de
-   `docker-compose.yml`) et le remplir : `JWT_SECRET` (`openssl rand -base64 48`),
-   serveur SMTP (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`,
+1. **Secrets** : `sh docker/secrets/generate-secrets.sh /etc/labeco/secrets`
+   crée les fichiers secrets (clé RSA d'identity-service, secrets des services
+   et leurs hachages, mots de passe PostgreSQL, Redis, Grafana), puis
+   `check-secrets.sh` les contrôle ; aucun secret dans le `.env`. Rotations et
+   révocations : [`docker/secrets/README.md`](docker/secrets/README.md).
+   **Configuration** : copier `.env.example` en `.env` (à côté de
+   `docker-compose.yml`) et le remplir : `LABECO_SECRETS_DIR`,
+   serveur SMTP (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, mot de passe dans le fichier `smtp_password`,
    `MAIL_SMTP_AUTH`, `MAIL_STARTTLS`, `MAIL_FROM`), `CONTACT_TO`, et les adresses
    publiques des deux sites, en https : `SHOP_URL` (aussi utilisée pour les liens
    envoyés par e-mail) et `CONSOLE_URL`. Restreindre la console avec
    `CONSOLE_ALLOW_FROM`.
-2. **`LABECO_ENVIRONMENT=production`** : les services **refusent de démarrer**
-   tant qu'il reste le secret JWT de développement, Mailpit ou localhost comme
+2. **HTTPS** : deux sous-domaines dans le DNS (enregistrements A/AAAA vers le
+   serveur), ports 80 et 443 ouverts, `LABECO_TLS_MODE=letsencrypt` et
+   `LABECO_TLS_DIR=/etc/labeco/tls` dans le `.env`, puis
+   `sh docker/tls/obtain-certificates.sh` (essai à blanc, puis `--production`)
+   et `check-certs.sh --online`. HSTS (`LABECO_HSTS_MAX_AGE`) seulement une
+   fois le HTTPS validé, par paliers. Procédure complète :
+   [`docker/tls/README.md`](docker/tls/README.md).
+3. **`LABECO_ENVIRONMENT=production`** : les services **refusent de démarrer**
+   tant qu'il reste une clé RSA temporaire, un secret de service de développement, Mailpit ou localhost comme
    serveur SMTP, ou une `FRONT_URL` qui n'est pas une adresse publique en https.
    Le message au démarrage dit laquelle.
-3. **Identité de l'entreprise** : remplir chaque `[à compléter]` de
+4. **Identité de l'entreprise** : remplir chaque `[à compléter]` de
    `frontend/src/core/data/company.ts` — RC, ICE, IF, patente, CNSS,
    capital, siège, RIB, hébergeur, directeur de la publication, adresses des
    dépôts. Ces valeurs s'impriment sur les factures (mentions obligatoires) et
    les mentions légales ; tant qu'elles manquent, la facture le signale à l'écran.
-4. **Textes juridiques** : CGV, mentions légales et politique de confidentialité
+5. **Textes juridiques** : CGV, mentions légales et politique de confidentialité
    décrivent le fonctionnement réel du site mais restent des projets, à faire
    valider par un juriste (politique de retour, juridiction, déclaration CNDP).
-5. Retirer les données de démonstration : `FLYWAY_LOCATIONS=classpath:db/migration`
-   pour identity-service et order-service.
+6. Données de démonstration : rien à configurer, `LABECO_ENVIRONMENT=production`
+   ne les charge jamais (identity-service, order-service). Sur une base qui les a
+   déjà reçues : créer le vrai administrateur puis désactiver les comptes de
+   démonstration, voir [`ops/README.md`](backend/services/identity-service/ops/README.md).
 
 ### Devis — quote-service
 

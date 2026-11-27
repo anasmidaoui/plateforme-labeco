@@ -2,11 +2,9 @@ package ma.labeco.identity.config;
 
 import java.time.Clock;
 import java.util.Set;
-import ma.labeco.common.security.DeploymentGuard;
+import ma.labeco.common.security.IdentityPublicKeys;
 import ma.labeco.common.security.JwtKeys;
 import ma.labeco.common.security.JwtProperties;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,12 +23,14 @@ import org.springframework.security.web.SecurityFilterChain;
 /**
  * API sans etat : aucune session serveur, chaque appel porte son jeton Bearer.
  * Pas de cookie, donc pas de CSRF a craindre.
+ *
+ * <p>identity-service signe tous les jetons de LabEco avec sa cle privee RSA
+ * ({@link IdentitySigningKey}) et verifie les sessions de ses propres routes
+ * avec ses cles publiques, celles de son JWKS, sans passer par le reseau.
  */
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, SigningKeyProperties.class})
 public class SecurityConfig {
-
-    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
     /**
      * Ce qu'on peut faire sans etre connecte : s'inscrire, se connecter, changer
@@ -41,6 +41,11 @@ public class SecurityConfig {
             "/api/auth/login",
             "/api/auth/password-reset",
             "/api/auth/password-reset/confirm",
+            // Deuxieme etape d'une connexion d'administrateur : l'etape MFA (jeton
+            // opaque, a usage unique) tient lieu de preuve, pas une session.
+            "/api/auth/mfa/verify",
+            "/api/auth/mfa/enrollment",
+            "/api/auth/mfa/enrollment/confirm",
             "/api/contact");
 
     @Bean
@@ -60,8 +65,11 @@ public class SecurityConfig {
                         .permitAll()
                         // Messages recus par le service client : l'administration seulement.
                         .requestMatchers("/api/contact/messages", "/api/contact/messages/**").hasRole("ADMIN")
-                        // Comptes clients (desactiver, supprimer) : l'administration seulement.
+                        // Comptes clients (desactiver, supprimer) et administrateurs : l'administration seulement.
                         .requestMatchers("/api/identity/admin", "/api/identity/admin/**").hasRole("ADMIN")
+                        // Gestion du MFA (etat, codes, appareil) : une session d'administrateur,
+                        // donc deja avec MFA (JwtKeys.adminMfaValidator).
+                        .requestMatchers("/api/auth/mfa", "/api/auth/mfa/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(server -> server
                         // Un jeton perime reste souvent dans le navigateur : sur les routes
@@ -79,16 +87,29 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Cle privee RSA d'identity-service : le fichier JWT_RSA_PRIVATE_KEY_PATH ;
+     * sans lui, une cle temporaire en developpement et en test, un refus de
+     * demarrer ailleurs.
+     */
     @Bean
-    JwtEncoder jwtEncoder(JwtProperties properties, Environment environment) {
-        // Avertit en developpement, bloque le demarrage en production.
-        DeploymentGuard.requireRealJwtSecret(environment, properties, log);
-        return JwtKeys.encoder(properties.key());
+    IdentitySigningKey identitySigningKey(SigningKeyProperties properties, Environment environment) {
+        return IdentitySigningKey.load(properties, environment);
     }
 
+    /** Le seul encodeur JWT du service : RS256, la cle d'identity-service (sessions, TokenService). */
     @Bean
-    JwtDecoder jwtDecoder(JwtProperties properties) {
-        return JwtKeys.decoder(properties.key());
+    JwtEncoder jwtEncoder(IdentitySigningKey signingKey) {
+        return signingKey.encoder();
+    }
+
+    /**
+     * Sessions RS256 seulement, verifiees avec les cles publiees (courante et
+     * precedentes d'une rotation) ; un jeton de service y est refuse.
+     */
+    @Bean
+    JwtDecoder jwtDecoder(IdentitySigningKey signingKey) {
+        return IdentityPublicKeys.of(signingKey.publicKeys()).sessions();
     }
 
     @Bean

@@ -14,38 +14,41 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-import javax.crypto.spec.SecretKeySpec;
 import ma.labeco.common.core.BusinessException;
 import ma.labeco.common.security.JwtKeys;
+import ma.labeco.common.security.ServiceNames;
+import ma.labeco.common.security.TokenFixtures;
 import ma.labeco.identity.api.dto.ClientDtos.ClientDeletion;
 import ma.labeco.identity.api.dto.ClientDtos.ClientView;
 import ma.labeco.identity.application.ClientAdminService;
 import ma.labeco.identity.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Lister, desactiver et supprimer des comptes clients : l'administration seulement. */
+/**
+ * Lister, desactiver et supprimer des comptes clients : l'administration
+ * seulement. Sessions RS256 signees par la cle de test d'identity-service.
+ */
 @WebMvcTest(ClientAdminController.class)
 @Import(SecurityConfig.class)
-@TestPropertySource(properties = "labeco.jwt.secret=" + ClientAdminSecurityTest.SECRET)
 class ClientAdminSecurityTest {
 
-    static final String SECRET = "secret-de-test-identity-clients-32-oc";
+    /** identity-service signe et verifie avec la cle de test des fixtures, pas une cle temporaire. */
+    @DynamicPropertySource
+    static void signingKey(DynamicPropertyRegistry registry) {
+        registry.add("labeco.jwt.rsa.private-key-path", TokenFixtures::identityPrivateKeyFile);
+    }
 
     private static final String BASE = "/api/identity/admin/clients";
     private static final UUID SALMA = UUID.fromString("7a1c5e0e-2b8f-4c61-9d0a-3f5b2c8e1d47");
@@ -57,17 +60,7 @@ class ClientAdminSecurityTest {
     private ClientAdminService clients;
 
     private static String token(String role) {
-        Instant expiresAt = Instant.now().plus(Duration.ofHours(1));
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(JwtKeys.ISSUER)
-                .subject("u")
-                .issuedAt(expiresAt.minus(Duration.ofHours(8)))
-                .expiresAt(expiresAt)
-                .claim(JwtKeys.ROLE_CLAIM, role)
-                .build();
-        var key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return "Bearer " + JwtKeys.encoder(key).encode(JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
+        return TokenFixtures.bearer(TokenFixtures.sessionClaims(role));
     }
 
     private static ClientView salma(boolean active) {
@@ -157,5 +150,31 @@ class ClientAdminSecurityTest {
         mvc.perform(delete(BASE + "/" + SALMA).header("Authorization", token("admin")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("CLIENT_NOT_FOUND"));
+    }
+
+    // --- Jetons refuses sur l'administration -------------------------------------------
+
+    @Test
+    void unJetonDeServiceNOuvrePasLAdministration() throws Exception {
+        String pricing = TokenFixtures.sign(TokenFixtures.serviceClaims(ServiceNames.CATALOG, ServiceNames.PRICING,
+                "pricing:read"));
+        String forTheApi = TokenFixtures.sign(TokenFixtures.serviceClaims(ServiceNames.CATALOG,
+                JwtKeys.SESSION_AUDIENCE, "pricing:read"));
+
+        mvc.perform(get(BASE).header("Authorization", "Bearer " + pricing)).andExpect(status().isUnauthorized());
+        mvc.perform(get(BASE).header("Authorization", "Bearer " + forTheApi)).andExpect(status().isUnauthorized());
+        verify(clients, never()).list();
+    }
+
+    static List<TokenFixtures.Rejected> rejectedAdminSessions() {
+        return TokenFixtures.rejectedSessions(TokenFixtures.adminClaims().build());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("rejectedAdminSessions")
+    void uneSessionAdministrateurInvalideEstRefusee401(TokenFixtures.Rejected session) throws Exception {
+        mvc.perform(get(BASE).header("Authorization", "Bearer " + session.token()))
+                .andExpect(status().isUnauthorized());
+        verify(clients, never()).list();
     }
 }

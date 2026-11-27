@@ -9,12 +9,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import javax.crypto.spec.SecretKeySpec;
-import ma.labeco.common.security.JwtKeys;
+import ma.labeco.common.security.TokenFixtures;
 import ma.labeco.identity.api.dto.ContactDtos.ContactReceipt;
 import ma.labeco.identity.application.ContactService;
 import ma.labeco.identity.config.SecurityConfig;
@@ -23,21 +21,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Ecrire au service client est ouvert a tous ; lire les messages, a l'administration. */
 @WebMvcTest(ContactController.class)
 @Import(SecurityConfig.class)
-@TestPropertySource(properties = "labeco.jwt.secret=" + ContactSecurityTest.SECRET)
 class ContactSecurityTest {
 
-    static final String SECRET = "secret-de-test-identity-contact-32-oc";
+    /** identity-service signe et verifie avec la cle de test des fixtures, pas une cle temporaire. */
+    @DynamicPropertySource
+    static void signingKey(DynamicPropertyRegistry registry) {
+        registry.add("labeco.jwt.rsa.private-key-path", TokenFixtures::identityPrivateKeyFile);
+    }
 
     private static final String MESSAGE = """
             {"subject":"sav","name":"Salma El Amrani","email":"salma@almadina.ma",
@@ -51,16 +49,9 @@ class ContactSecurityTest {
     private ContactService contact;
 
     private static String token(String role, Instant expiresAt) {
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(JwtKeys.ISSUER)
-                .subject("u")
+        return TokenFixtures.bearer(TokenFixtures.sessionClaims(role)
                 .issuedAt(expiresAt.minus(Duration.ofHours(8)))
-                .expiresAt(expiresAt)
-                .claim(JwtKeys.ROLE_CLAIM, role)
-                .build();
-        var key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return "Bearer " + JwtKeys.encoder(key).encode(JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
+                .expiresAt(expiresAt));
     }
 
     @Test

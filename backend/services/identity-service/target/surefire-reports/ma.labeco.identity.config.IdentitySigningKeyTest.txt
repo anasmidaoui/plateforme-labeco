@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: ma.labeco.identity.config.IdentitySigningKeyTest
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.529 s -- in ma.labeco.identity.config.IdentitySigningKeyTest

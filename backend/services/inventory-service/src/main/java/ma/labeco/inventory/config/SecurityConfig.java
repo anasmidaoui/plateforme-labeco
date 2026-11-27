@@ -1,43 +1,60 @@
 package ma.labeco.inventory.config;
 
 import ma.labeco.common.security.AdminRoutes;
-import ma.labeco.common.security.DeploymentGuard;
-import ma.labeco.common.security.JwtKeys;
-import ma.labeco.common.security.JwtProperties;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import ma.labeco.common.security.IdentityPublicKeys;
+import ma.labeco.common.security.JwksVerificationConfig;
+import ma.labeco.common.security.ServicePermission;
+import ma.labeco.common.security.ServiceRoutes;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
+import org.springframework.context.annotation.Import;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Les disponibilites restent publiques : catalog-service les demande en lot
- * sans jeton. Leur saisie (/api/inventory/admin) exige un jeton administrateur
- * emis par identity-service ; les reservations des commandes
- * (/api/inventory/internal), le jeton de service d'order-service.
+ * Deux chaînes, chacune sa catégorie de jeton, imposée par la route ; tous les
+ * jetons sont signés RS256 par identity-service et vérifiés avec les clés
+ * publiques de son JWKS ({@link JwksVerificationConfig}) :
+ * <ul>
+ *   <li>routes des services, jeton de service seulement :
+ *       <ul>
+ *         <li>POST /api/inventory/availability et /availability/warehouses :
+ *             catalog-service, permission inventory:read ;</li>
+ *         <li>/api/inventory/internal/** (réservation, libération, expédition
+ *             d'une commande) : order-service, permission inventory:reserve ;</li>
+ *       </ul></li>
+ *   <li>tout le reste, inchangé : la saisie (/api/inventory/admin) exige une
+ *       session administrateur.</li>
+ * </ul>
  */
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@Import(JwksVerificationConfig.class)
 public class SecurityConfig {
 
-    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
-
     static final String ADMIN_PREFIX = "/api/inventory/admin";
-    /** Non relayé par nginx : /api/ y part vers catalog-service. */
-    static final String INTERNAL_PREFIX = "/api/inventory/internal";
 
+    /**
+     * Routes des services, d'après la matrice ServicePermission. Les routes
+     * internes, non relayées par nginx, sont réservées en bloc : un endpoint
+     * ajouté plus tard sous /internal est protégé d'office.
+     */
+    static final ServiceRoutes.Route[] SERVICE_ROUTES = {
+        new ServiceRoutes.Route("/api/inventory/availability", ServicePermission.INVENTORY_READ),
+        new ServiceRoutes.Route("/api/inventory/availability/warehouses", ServicePermission.INVENTORY_READ),
+        new ServiceRoutes.Route("/api/inventory/internal/**", ServicePermission.INVENTORY_RESERVE)
+    };
+
+    /** Routes des services, avant la chaîne générale : seul un jeton de service y est lu. */
     @Bean
-    SecurityFilterChain api(HttpSecurity http) throws Exception {
-        return AdminRoutes.publicApiWithAdmin(http, ADMIN_PREFIX, INTERNAL_PREFIX);
+    @Order(1)
+    SecurityFilterChain serviceApi(HttpSecurity http, IdentityPublicKeys identityPublicKeys) throws Exception {
+        return ServiceRoutes.securityFilterChain(http, identityPublicKeys, SERVICE_ROUTES);
     }
 
+    /** Sessions RS256 seulement (bean JwtDecoder de JwksVerificationConfig). */
     @Bean
-    JwtDecoder jwtDecoder(JwtProperties properties, Environment environment) {
-        DeploymentGuard.requireRealJwtSecret(environment, properties, log);
-        return JwtKeys.decoder(properties.key());
+    SecurityFilterChain api(HttpSecurity http) throws Exception {
+        return AdminRoutes.publicApiWithAdmin(http, ADMIN_PREFIX);
     }
 }

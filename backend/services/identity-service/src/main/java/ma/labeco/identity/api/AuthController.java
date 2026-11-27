@@ -7,6 +7,7 @@ import ma.labeco.identity.api.dto.AuthDtos.PasswordResetRequest;
 import ma.labeco.identity.api.dto.AuthDtos.RegisterRequest;
 import ma.labeco.identity.api.dto.AuthDtos.SessionView;
 import ma.labeco.identity.api.dto.AuthDtos.UserView;
+import ma.labeco.identity.api.dto.MfaDtos.LoginResponse;
 import ma.labeco.identity.application.AuthService;
 import ma.labeco.identity.domain.LoginSpace;
 import org.springframework.http.HttpStatus;
@@ -36,8 +37,12 @@ public class AuthController {
         return auth.register(request);
     }
 
+    /**
+     * Un client recoit sa session ; un administrateur, une etape MFA sans
+     * session (champ mfa), a terminer par /api/auth/mfa/verify ou /enrollment.
+     */
     @PostMapping("/login")
-    public SessionView login(@Valid @RequestBody LoginRequest request) {
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         return auth.login(request.email(), request.password(), LoginSpace.of(request.space()));
     }
 

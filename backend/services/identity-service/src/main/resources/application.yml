@@ -18,9 +18,11 @@ spring:
       hibernate.jdbc.time_zone: UTC
   flyway:
     enabled: true
-    # db/demo cree les deux comptes affiches sur l'ecran de connexion ;
-    # FLYWAY_LOCATIONS=classpath:db/migration s'en passe sur une vraie base.
-    locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/demo}
+    # Schema seulement. Les comptes de demonstration (db/demo, mot de passe
+    # public) sont ajoutes en developpement et en test seulement, par
+    # DemoDataFlywayConfig (common-security) : ailleurs, db/demo dans
+    # FLYWAY_LOCATIONS ou LABECO_DEMO_DATA=true bloquent le demarrage.
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
     baseline-on-migrate: true
     # Les donnees de demonstration sont en V1000 : une base qui les a deja recues
     # doit encore accepter les migrations ajoutees ensuite (V2, V3…), sinon
@@ -29,9 +31,12 @@ spring:
   mail:
     # Mailpit en developpement (docker-compose) : capture les e-mails sans les
     # envoyer, consultables sur http://localhost:8025. En production, un vrai
-    # serveur SMTP ; identifiants par SPRING_MAIL_USERNAME / SPRING_MAIL_PASSWORD.
+    # serveur SMTP : utilisateur par MAIL_USERNAME, mot de passe dans un fichier
+    # (MAIL_PASSWORD_FILE, secret Docker smtp_password), jamais en variable.
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
     default-encoding: UTF-8
     properties:
       "[mail.smtp.connectiontimeout]": 3000
@@ -39,22 +44,73 @@ spring:
       "[mail.smtp.writetimeout]": 5000
 
 labeco:
+  # Donnees de demonstration (db/demo) : vide = chargees en developpement et en
+  # test, jamais ailleurs ; false = jamais ; true hors developpement et test =
+  # refus de demarrer.
+  demo-data: ${LABECO_DEMO_DATA:}
+  # Premier administrateur d'une base de production (AdminBootstrap) : une
+  # ADRESSE, pas de mot de passe. Si aucun compte ne l'a, le compte est cree et
+  # un lien pour choisir le mot de passe y est envoye. A retirer apres usage.
+  bootstrap-admin:
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    first-name: ${BOOTSTRAP_ADMIN_FIRST_NAME:Administrateur}
+    last-name: ${BOOTSTRAP_ADMIN_LAST_NAME:LabEco}
   # Adresse du site, pour construire le lien de reinitialisation envoye par e-mail.
   front-url: ${FRONT_URL:http://localhost:4200}
+  # Authentification multifacteur (TOTP) des administrateurs : OBLIGATOIRE, sans
+  # interrupteur, dans tous les environnements. Seuls les reglages ci-dessous.
+  mfa:
+    # Nom affiche par l'application d'authentification.
+    issuer: ${MFA_ISSUER:LabEco Console}
+    # Cles AES-256 qui chiffrent les secrets TOTP en base : « v2:BASE64,v1:BASE64 »,
+    # la premiere chiffre, toutes dechiffrent (rotation). Un FICHIER monte en
+    # lecture seule (secret Docker mfa_encryption_keys, MFA_ENCRYPTION_KEYS_FILE),
+    # dans identity-service seul ; independantes des cles RSA des jetons. Vide :
+    # cle de developpement publique, toleree en development et en test seulement.
+    encryption-keys: ${MFA_ENCRYPTION_KEYS:}
+    # Etape « code » apres le mot de passe, etape de premiere configuration,
+    # secret scanne mais pas encore confirme, essais par etape.
+    challenge-ttl: 5m
+    enrollment-ttl: 10m
+    pending-ttl: 15m
+    challenge-attempts: 5
   mail:
     from: ${MAIL_FROM:LabEco Maroc <no-reply@labeco.ma>}
   contact:
     # Boite du service client, destinataire des messages de la page Contact.
     to: ${CONTACT_TO:service-client@labeco.ma}
   jwt:
-    # A fournir en production (32 octets minimum) : avec ce secret de
-    # developpement, n'importe qui peut forger un jeton. Le service le signale
-    # au demarrage.
-    secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
     # Meme duree que l'ancienne session simulee du front.
     ttl: ${JWT_TTL:8h}
     # Session de la console d'administration, volontairement plus courte.
     admin-ttl: ${JWT_ADMIN_TTL:2h}
+    # Cle RSA d'identity-service : elle signe TOUS les jetons en RS256, sessions
+    # des personnes et jetons de service. Les autres services n'en recoivent
+    # que la partie publique (GET /.well-known/jwks.json).
+    rsa:
+      # Cle privee RSA (PEM PKCS#8, 2048 bits au moins) : un fichier monte en
+      # lecture seule (secret Docker), jamais dans git ni dans ce fichier. Vide :
+      # cle temporaire, toleree seulement si LABECO_ENVIRONMENT vaut development
+      # ou test ; ailleurs, le service refuse de demarrer. Une cle temporaire
+      # change a chaque redemarrage : les sessions d'avant sont alors refusees.
+      private-key-path: ${JWT_RSA_PRIVATE_KEY_PATH:}
+      # Rotation : cles publiques precedentes (fichiers PEM separes par des
+      # virgules), publiees le temps que les jetons qu'elles ont signes
+      # expirent, soit au moins la plus longue session (JWT_TTL).
+      previous-public-key-paths: ${JWT_RSA_PREVIOUS_PUBLIC_KEY_PATHS:}
+  # Jetons de service : delivres aux autres microservices par POST /oauth2/token,
+  # signes par la cle ci-dessus mais distincts des sessions : audience d'un
+  # service, role service, permissions.
+  service-tokens:
+    # Duree de vie d'un jeton de service (30 s a 15 min).
+    ttl: ${SERVICE_TOKEN_TTL:5m}
+    # Services autorises a demander un jeton : hachage bcrypt de leur secret,
+    # jamais le secret lui-meme. Vide : en developpement et en test, le secret
+    # de developpement du service (dev-only-<service>-secret) est accepte ;
+    # ailleurs, le service ne peut pas obtenir de jeton.
+    clients:
+      "[catalog-service]": ${CATALOG_SERVICE_SECRET_HASH:}
+      "[order-service]": ${ORDER_SERVICE_SECRET_HASH:}
 
 management:
   # Port de gestion distinct du port de l'API (8081) et jamais publié sur

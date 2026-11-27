@@ -13,6 +13,30 @@
   <name>identity-service</name>
   <description>Comptes laboratoires, utilisateurs, authentification</description>
 
+  <properties>
+    <!-- Mots de passe a usage unique (MFA des administrateurs) : TOTP RFC 6238 / HOTP RFC 4226,
+         Java pur, aucune dependance. -->
+    <java-otp.version>0.4.0</java-otp.version>
+    <!-- QR code de configuration du TOTP, genere cote serveur : le front n'embarque rien de plus. -->
+    <zxing.version>3.5.3</zxing.version>
+    <!-- Vrai PostgreSQL dans les tests du MFA (consommation atomique, chiffrement en base). -->
+    <embedded-postgres.version>2.1.0</embedded-postgres.version>
+    <embedded-postgres-binaries.version>16.4.0</embedded-postgres-binaries.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- PostgreSQL 16 dans les tests, comme en production (postgres:16-alpine). -->
+      <dependency>
+        <groupId>io.zonky.test.postgres</groupId>
+        <artifactId>embedded-postgres-binaries-bom</artifactId>
+        <version>${embedded-postgres-binaries.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
   <dependencies>
     <dependency>
       <groupId>ma.labeco</groupId>
@@ -63,8 +87,32 @@
       <scope>runtime</scope>
     </dependency>
     <dependency>
+      <groupId>com.eatthepath</groupId>
+      <artifactId>java-otp</artifactId>
+      <version>${java-otp.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.google.zxing</groupId>
+      <artifactId>core</artifactId>
+      <version>${zxing.version}</version>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- identity-service simulé et jetons de test partagés (test-jar de common-security). -->
+    <dependency>
+      <groupId>ma.labeco</groupId>
+      <artifactId>common-security</artifactId>
+      <version>${project.version}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.zonky.test</groupId>
+      <artifactId>embedded-postgres</artifactId>
+      <version>${embedded-postgres.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>

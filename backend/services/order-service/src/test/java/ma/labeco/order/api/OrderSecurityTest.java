@@ -12,27 +12,27 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
-import javax.crypto.spec.SecretKeySpec;
 import ma.labeco.common.core.BusinessException;
 import ma.labeco.common.security.Caller;
 import ma.labeco.common.security.JwtKeys;
+import ma.labeco.common.security.ServiceNames;
+import ma.labeco.common.security.TokenFixtures;
 import ma.labeco.order.application.OrderService;
 import ma.labeco.order.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -42,10 +42,13 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @WebMvcTest(OrderController.class)
 @Import(SecurityConfig.class)
-@TestPropertySource(properties = "labeco.jwt.secret=" + OrderSecurityTest.SECRET)
 class OrderSecurityTest {
 
-    static final String SECRET = "secret-de-test-order-service-32-octets";
+    /** Clés publiques d'identity-service : le JWKS simulé des tests, qui publie la clé de test. */
+    @DynamicPropertySource
+    static void identityKeys(DynamicPropertyRegistry registry) {
+        registry.add("labeco.jwt.jwk-set-uri", TokenFixtures::jwksUri);
+    }
 
     @Autowired
     private MockMvc mvc;
@@ -53,27 +56,23 @@ class OrderSecurityTest {
     @MockitoBean
     private OrderService orders;
 
-    private static String token(String secret, String role, Long org, Instant expiresAt) {
-        JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
-                .issuer(JwtKeys.ISSUER)
-                .subject(UUID.randomUUID().toString())
+    /** Session RS256 signée par cette clé : celle d'identity-service, ou celle d'un faussaire. */
+    private static String token(KeyPair keys, String role, Long org, Instant expiresAt) {
+        JwtClaimsSet.Builder claims = TokenFixtures.sessionClaims(role)
                 .issuedAt(expiresAt.minus(Duration.ofHours(8)))
-                .expiresAt(expiresAt)
-                .claim(JwtKeys.ROLE_CLAIM, role);
+                .expiresAt(expiresAt);
         if (org != null) {
             claims.claim(JwtKeys.ORG_CLAIM, org);
         }
-        var key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return "Bearer " + JwtKeys.encoder(key).encode(JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(), claims.build())).getTokenValue();
+        return "Bearer " + TokenFixtures.sign(keys, claims);
     }
 
     private static String client(long org) {
-        return token(SECRET, "client", org, Instant.now().plus(Duration.ofHours(1)));
+        return token(TokenFixtures.IDENTITY_KEYS, "client", org, Instant.now().plus(Duration.ofHours(1)));
     }
 
     private static String admin() {
-        return token(SECRET, "admin", null, Instant.now().plus(Duration.ofHours(1)));
+        return token(TokenFixtures.IDENTITY_KEYS, "admin", null, Instant.now().plus(Duration.ofHours(1)));
     }
 
     @Test
@@ -86,9 +85,9 @@ class OrderSecurityTest {
 
     @Test
     void unJetonForgeOuExpireEstRefuse() throws Exception {
-        String forged = token("une-autre-cle-de-trente-deux-octets-xx", "admin", null,
+        String forged = token(TokenFixtures.generate(), "admin", null,
                 Instant.now().plus(Duration.ofHours(1)));
-        String expired = token(SECRET, "client", 1L, Instant.now().minus(Duration.ofMinutes(1)));
+        String expired = token(TokenFixtures.IDENTITY_KEYS, "client", 1L, Instant.now().minus(Duration.ofMinutes(1)));
 
         mvc.perform(get("/api/orders").header("Authorization", forged)).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/orders").header("Authorization", expired)).andExpect(status().isUnauthorized());
@@ -168,7 +167,7 @@ class OrderSecurityTest {
 
     @Test
     void unJetonClientSansLaboratoireDemandeDeSeReconnecter() throws Exception {
-        String outdated = token(SECRET, "client", null, Instant.now().plus(Duration.ofHours(1)));
+        String outdated = token(TokenFixtures.IDENTITY_KEYS, "client", null, Instant.now().plus(Duration.ofHours(1)));
 
         mvc.perform(get("/api/orders").header("Authorization", outdated))
                 .andExpect(status().isUnauthorized())
@@ -188,5 +187,29 @@ class OrderSecurityTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.events[0].actor").value("client@labo.ma"))
                 .andExpect(jsonPath("$.events[0].toLabel").value("En attente de validation"));
+    }
+
+    // --- Sessions refusées, jetons de service refusés ---------------------------------
+
+    static List<TokenFixtures.Rejected> rejectedSessions() {
+        return TokenFixtures.rejectedSessions(TokenFixtures.clientClaims(7L).build());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("rejectedSessions")
+    void uneSessionInvalideEstRefusee401(TokenFixtures.Rejected session) throws Exception {
+        mvc.perform(get("/api/orders").header("Authorization", "Bearer " + session.token()))
+                .andExpect(status().isUnauthorized());
+        verify(orders, never()).list(any());
+    }
+
+    @Test
+    void unJetonDeServiceNOuvreNiLesRoutesDesClientsNiCellesDeLAdministration() throws Exception {
+        String service = TokenFixtures.bearer(TokenFixtures.serviceClaims(ServiceNames.ORDER, ServiceNames.INVENTORY,
+                "inventory:reserve"));
+        mvc.perform(get("/api/orders").header("Authorization", service)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/orders/5/billing").header("Authorization", service)).andExpect(status().isUnauthorized());
+        verify(orders, never()).list(any());
+        verify(orders, never()).billingData(anyLong());
     }
 }

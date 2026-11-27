@@ -8,86 +8,216 @@
 #                                           mvn spring-boot:run comme avant
 #
 #   docker compose --profile full up -d   tout conteneurisé
-#                                         → front sur http://localhost:8080
+#                                         → boutique et console en HTTPS sur
+#                                           leurs sous-domaines (SHOP_URL,
+#                                           CONSOLE_URL) ; HTTP local avec
+#                                           docker-compose.dev.yml
 #
 # Un service sans clé « profiles » démarre toujours : les trois briques
 # d'infrastructure sont donc communes aux deux modes.
+#
+# Ce fichier seul est la configuration de PRODUCTION : seul nginx (80 pour la
+# redirection et Let's Encrypt, 443 pour HTTPS) est publié, et Grafana sur
+# 127.0.0.1 (ou GRAFANA_BIND). Bases, Redis,
+# RabbitMQ et microservices ne sont joignables que par les réseaux Docker
+# internes (voir « networks » en fin de fichier). Sur un poste de
+# développement, docker-compose.dev.yml publie en plus les ports sur
+# 127.0.0.1 et démarre Mailpit :
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 # =============================================================================
 
 # Nom de projet explicite : sans lui, Docker le déduit du dossier et le volume
 # changerait de nom au moindre renommage — donc perte des données.
 name: labeco
 
-# Signature des jetons de session : identity-service signe, tous les autres
-# services vérifient — le même secret partout, d'où une seule définition.
-# Repris de l'environnement de l'hôte (ou du fichier .env, voir .env.example) ;
-# à défaut, secret de développement, que les services signalent au démarrage
-# et refusent si LABECO_ENVIRONMENT=production.
-x-jwt-secret: &jwt-secret ${JWT_SECRET:-dev-only-labeco-jwt-secret-change-me-in-production}
+# Jetons (JWT) : identity-service signe TOUS les jetons en RS256 — sessions des
+# personnes et jetons de service — avec sa clé privée, montée dans son seul
+# conteneur. Les services qui vérifient ne reçoivent que l'adresse de son JWKS
+# (clés publiques), lu par le réseau Docker : aucun secret partagé, aucune clé
+# privée hors d'identity-service.
+x-jwks-uri: &jwks-uri http://identity-service:8081/.well-known/jwks.json
 
 # « production » : les services refusent de démarrer avec une configuration
-# de développement (secret JWT, Mailpit, liens vers localhost).
-x-environment: &labeco-environment ${LABECO_ENVIRONMENT:-development}
+# de développement (clé RSA temporaire, secrets de développement des services,
+# Mailpit, liens vers localhost).
+# Sans valeur dans .env : production, le choix sûr pour un déploiement. Pour un
+# poste de développement, LABECO_ENVIRONMENT=development dans le .env local.
+x-environment: &labeco-environment ${LABECO_ENVIRONMENT:-production}
+
+# Adresse FIXE de nginx sur backend-network (voir « networks ») : les services
+# ne croient les en-têtes X-Forwarded-* (HTTPS, adresse du visiteur) que d'elle
+# (LABECO_TRUSTED_PROXIES, TrustedProxies de common-security). Un autre
+# conteneur du réseau interne ne peut pas se déclarer « en HTTPS ».
+x-proxy-ip: &proxy-ip ${LABECO_PROXY_IP:-10.231.240.10}
 
 x-service-base: &service-base
   profiles: ["full"]
   restart: unless-stopped
+  # Secrets : fichiers en lecture seule dans /run/secrets/, jamais en variable
+  # (voir « secrets » en fin de fichier). Un service qui en lit d'autres
+  # redonne sa liste complète.
+  secrets:
+    - postgres_password
   environment: &service-env
     DB_USER: labeco
-    DB_PASSWORD: labeco
-    JWT_SECRET: *jwt-secret
+    # Même mot de passe que le conteneur postgres, lu dans le fichier monté
+    # (SecretFiles, common-security). « labeco » n'est accepté qu'en
+    # développement et en test (InfrastructureSecretsGuard, deployment-guard).
+    DB_PASSWORD_FILE: /run/secrets/postgres_password
     LABECO_ENVIRONMENT: *labeco-environment
+    LABECO_TRUSTED_PROXIES: *proxy-ip
+    # Données de démonstration (db/demo d'identity et d'order) : vide = chargées
+    # en développement et en test seulement ; true en production = refus de démarrer.
+    LABECO_DEMO_DATA: ${LABECO_DEMO_DATA:-}
   depends_on:
     postgres:
       condition: service_healthy
 
+# Garde de déploiement des conteneurs d'infrastructure (docker/deployment-guard.sh) :
+# conteneur ponctuel, sans réseau, qui doit réussir avant ceux qu'il protège.
+# Image déjà utilisée par le projet (redis) : rien de plus à télécharger.
+x-guard: &guard
+  image: redis:7-alpine
+  restart: "no"
+  network_mode: none
+  read_only: true
+  entrypoint: ["/bin/sh", "/guard/deployment-guard.sh"]
+  volumes:
+    - ./docker/deployment-guard.sh:/guard/deployment-guard.sh:ro
+
 services:
+
+  # --- Gardes de déploiement --------------------------------------------------
+  # Hors development et test, refusent les mots de passe absents, connus de
+  # tous ou de développement, et les outils réservés au développement. Ils
+  # lisent les mêmes fichiers secrets que les conteneurs qu'ils protègent, sans
+  # réseau, et n'en écrivent jamais la valeur.
+  deployment-guard:
+    <<: *guard
+    container_name: labeco-deployment-guard
+    command: ["infra", "public"]
+    secrets:
+      - postgres_password
+      - redis_password
+      # Comparés pour garantir un secret propre à chaque service.
+      - catalog_service_secret
+      - order_service_secret
+      - catalog_service_secret_hash
+      - order_service_secret_hash
+    environment:
+      LABECO_ENVIRONMENT: *labeco-environment
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      CATALOG_SERVICE_SECRET_FILE: /run/secrets/catalog_service_secret
+      ORDER_SERVICE_SECRET_FILE: /run/secrets/order_service_secret
+      CATALOG_SERVICE_SECRET_HASH_FILE: /run/secrets/catalog_service_secret_hash
+      ORDER_SERVICE_SECRET_HASH_FILE: /run/secrets/order_service_secret_hash
+      # RabbitMQ (inutilisé) : identifiants encore en variables, voir le service.
+      RABBITMQ_USER: ${RABBITMQ_USER:-labeco}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-labeco}
+      # HTTPS : mêmes valeurs que nginx (frontend), contrôlées avant tout démarrage.
+      LABECO_TLS_MODE: ${LABECO_TLS_MODE:-letsencrypt}
+      SHOP_URL: ${SHOP_URL:-http://localhost:8080}
+      CONSOLE_URL: ${CONSOLE_URL:-http://localhost:8090}
+
+  monitoring-guard:
+    <<: *guard
+    profiles: ["monitoring"]
+    container_name: labeco-monitoring-guard
+    command: ["monitoring"]
+    secrets:
+      - grafana_admin_password
+    environment:
+      LABECO_ENVIRONMENT: *labeco-environment
+      GRAFANA_ADMIN_PASSWORD_FILE: /run/secrets/grafana_admin_password
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+
+  # Outils de développement (Mailpit, ports de docker-compose.dev.yml) : refusés
+  # hors development et test, même si le profil « dev » est activé par erreur.
+  dev-only-guard:
+    <<: *guard
+    profiles: ["dev"]
+    container_name: labeco-dev-only-guard
+    command: ["dev-only"]
+    environment:
+      LABECO_ENVIRONMENT: *labeco-environment
 
   # --- Infrastructure : toujours démarrée ------------------------------------
   # restart : sans lui, un redémarrage de Docker Desktop (ou une mise en veille)
   # laissait ces trois conteneurs arrêtés alors que les services, eux,
   # repartaient — et tout le site répondait 502.
+  # Aucun port publié : joignables seulement par leur réseau interne.
   postgres:
     image: postgres:16-alpine
     container_name: labeco-postgres
     restart: unless-stopped
+    secrets:
+      - postgres_password
     environment:
       POSTGRES_USER: labeco
-      POSTGRES_PASSWORD: labeco
+      # Lu dans le fichier secret par l'image officielle (convention _FILE).
+      # Pris en compte à la création du volume seulement : sur une base
+      # existante, changer le mot de passe par ALTER ROLE (docker/secrets/README.md).
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
       POSTGRES_DB: postgres
-    ports:
-      - "5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./docker/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    networks:
+      - database-network
+    depends_on:
+      deployment-guard:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U labeco"]
       interval: 5s
       timeout: 5s
       retries: 10
 
+  # Authentification exigée (requirepass). Le mot de passe, lu dans le fichier
+  # secret, est écrit dans la configuration du conteneur : ni variable
+  # d'environnement, ni ligne de commande (où « ps » le montrerait).
+  # L'entrypoint officiel lance ensuite Redis sous son utilisateur non privilégié.
   redis:
     image: redis:7-alpine
     container_name: labeco-redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
+    secrets:
+      - redis_password
+    command:
+      - sh
+      - -c
+      - printf 'requirepass "%s"\n' "$$(cat /run/secrets/redis_password)" > /tmp/redis.conf && exec docker-entrypoint.sh redis-server /tmp/redis.conf
+    networks:
+      - cache-network
+    depends_on:
+      deployment-guard:
+        condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(cat /run/secrets/redis_password)\" redis-cli ping | grep -q PONG"]
       interval: 5s
       timeout: 3s
       retries: 10
 
+  # Aucun service ne s'en sert aujourd'hui (ni dépendance AMQP ni configuration) :
+  # broker isolé sur son propre réseau, sans client. Un service qui l'adoptera
+  # rejoindra messaging-network ; InfrastructureSecretsGuard contrôlera alors ses
+  # identifiants. Console d'administration (15672) jamais publiée.
+  # Seul secret encore en variable d'environnement : l'image ne lit pas de
+  # fichier pour ses identifiants, et le broker n'a aucun client. À passer en
+  # fichier (conf.d) le jour où un service l'utilisera — ou à retirer.
   rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: labeco-rabbitmq
     restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: labeco
-      RABBITMQ_DEFAULT_PASS: labeco
-    ports:
-      - "5672:5672"
-      - "15672:15672"   # console d'administration
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-labeco}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-labeco}
+    networks:
+      - messaging-network
+    depends_on:
+      deployment-guard:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
@@ -95,15 +225,23 @@ services:
       retries: 10
 
   # Serveur SMTP de développement : capture les e-mails (liens « mot de passe
-  # oublié ») sans rien envoyer, et les affiche sur http://localhost:8025.
-  # En production, MAIL_HOST pointe vers un vrai serveur SMTP.
+  # oublié ») sans rien envoyer. Profil « dev » seulement, jamais en production
+  # (dev-only-guard) : sa boîte web montrerait les liens de réinitialisation à
+  # quiconque la joint. En production, MAIL_HOST pointe vers un vrai serveur
+  # SMTP. Ports (127.0.0.1:1025, :8025) : docker-compose.dev.yml.
   mailpit:
     image: axllent/mailpit:latest
+    profiles: ["dev"]
     container_name: labeco-mailpit
     restart: unless-stopped
-    ports:
-      - "1025:1025"   # SMTP
-      - "8025:8025"   # boîte de réception web
+    # Deux réseaux distincts : identity et Grafana y joignent Mailpit sans se
+    # joindre l'un l'autre.
+    networks:
+      - mail-network        # identity
+      - alert-mail-network  # Grafana
+    depends_on:
+      dev-only-guard:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "/mailpit", "readyz"]
       interval: 10s
@@ -118,6 +256,16 @@ services:
       context: ./backend
       dockerfile: services/identity-service/Dockerfile
     container_name: labeco-identity
+    # Seul conteneur à détenir la clé privée RSA ; les hachages (jamais les
+    # secrets) des services appelants ; le mot de passe SMTP ; les clés AES qui
+    # chiffrent les secrets TOTP du MFA des administrateurs.
+    secrets:
+      - postgres_password
+      - jwt_private_key
+      - catalog_service_secret_hash
+      - order_service_secret_hash
+      - smtp_password
+      - mfa_encryption_keys
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/labeco_identity
@@ -125,8 +273,9 @@ services:
       # par défaut, le vrai serveur SMTP en production (voir .env.example).
       MAIL_HOST: ${MAIL_HOST:-mailpit}
       MAIL_PORT: ${MAIL_PORT:-1025}
-      SPRING_MAIL_USERNAME: ${MAIL_USERNAME:-}
-      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      # Vide si le serveur SMTP ne demande pas d'authentification.
+      MAIL_PASSWORD_FILE: /run/secrets/smtp_password
       SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
       SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: ${MAIL_STARTTLS:-false}
       MAIL_FROM: ${MAIL_FROM:-LabEco Maroc <no-reply@labeco.ma>}
@@ -135,8 +284,50 @@ services:
       FRONT_URL: ${SHOP_URL:-http://localhost:8080}
       # Session de la console, plus courte que celle de la boutique (8 h).
       JWT_ADMIN_TTL: ${JWT_ADMIN_TTL:-2h}
-    ports:
-      - "8081:8081"
+      # Clé privée RSA : elle signe tous les jetons (RS256), sessions des
+      # personnes et jetons de service délivrés par /oauth2/token. Secret
+      # jwt_private_key, monté dans ce seul conteneur ; chemin fixe, ignoré dans
+      # le .env. Une clé temporaire n'est tolérée qu'en développement
+      # (docker-compose.dev.yml vide ce chemin).
+      JWT_RSA_PRIVATE_KEY_PATH: /run/secrets/jwt_private_key
+      # Rotation : clés publiques précédentes (fichiers PEM de
+      # <LABECO_SECRETS_DIR>/jwt-previous, montés ci-dessous, séparés par des
+      # virgules), encore publiées dans le JWKS le temps que les jetons qu'elles
+      # ont signés expirent. Ex. /run/labeco/jwt-previous/jwt-public-2026-11-25.pem
+      JWT_RSA_PREVIOUS_PUBLIC_KEY_PATHS: ${JWT_RSA_PREVIOUS_PUBLIC_KEY_PATHS:-}
+      # Hachages bcrypt des secrets des services appelants, jamais les secrets
+      # eux-mêmes ; deux par fichier pendant une rotation. Fichiers vides :
+      # secrets de développement, refusés avec LABECO_ENVIRONMENT=production.
+      CATALOG_SERVICE_SECRET_HASH_FILE: /run/secrets/catalog_service_secret_hash
+      ORDER_SERVICE_SECRET_HASH_FILE: /run/secrets/order_service_secret_hash
+      # MFA (TOTP) des administrateurs : clés AES-256-GCM versionnées
+      # (« v2:…,v1:… », la première chiffre), indépendantes de la clé RSA. Secret
+      # mfa_encryption_keys, monté dans ce seul conteneur. Absent ou de
+      # développement : refus de démarrer en production. Rotation :
+      # docker/secrets/rotate-mfa-key.sh.
+      MFA_ENCRYPTION_KEYS_FILE: /run/secrets/mfa_encryption_keys
+      # Premier administrateur d'une base de production : une adresse, jamais un
+      # mot de passe. Un lien pour choisir le mot de passe y est envoyé au
+      # démarrage si aucun compte ne l'a. À retirer du .env après usage.
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_FIRST_NAME: ${BOOTSTRAP_ADMIN_FIRST_NAME:-}
+      BOOTSTRAP_ADMIN_LAST_NAME: ${BOOTSTRAP_ADMIN_LAST_NAME:-}
+    volumes:
+      # Clés PUBLIQUES précédentes d'une rotation (rien de secret), lecture seule.
+      - type: bind
+        source: ${LABECO_SECRETS_DIR:-./secrets/production}/jwt-previous
+        target: /run/labeco/jwt-previous
+        read_only: true
+        bind:
+          create_host_path: true
+    # Aucun port publié : /oauth2/token et le JWKS ne sont joignables que par
+    # backend-network (nginx ne relaie ni l'un ni l'autre).
+    networks:
+      - backend-network     # nginx ; JWKS et /oauth2/token pour les autres services
+      - database-network    # labeco_identity
+      - metrics-network     # Prometheus lit son port de gestion
+      - egress-network      # vrai serveur SMTP en production
+      - mail-network        # Mailpit en développement
 
   catalog-service:
     <<: *service-base
@@ -144,9 +335,16 @@ services:
       context: ./backend
       dockerfile: services/catalog-service/Dockerfile
     container_name: labeco-catalog
+    secrets:
+      - postgres_password
+      - catalog_service_secret
+      - gemini_api_key
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/labeco_catalog
+      # Clés publiques des jetons (sessions et jetons de service), lues dans le
+      # JWKS d'identity-service. Aucune clé privée ni aucun secret ici.
+      JWT_JWKS_URI: *jwks-uri
       # Noms de services Compose : la résolution DNS interne fait le reste.
       PRICING_URL: http://pricing-service:8083
       INVENTORY_URL: http://inventory-service:8084
@@ -154,16 +352,26 @@ services:
       # et l'avis est signé de son type et de sa ville (profil du compte).
       ORDER_URL: http://order-service:8086
       IDENTITY_URL: http://identity-service:8081
-      # Assistant IA : reprise de l'environnement de l'hôte. Vide = désactivé,
-      # le front garde alors ses réponses locales.
-      # Clé Gemini (aistudio.google.com) et modèle, à mettre dans .env sur le serveur.
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Assistant IA : clé Gemini (aistudio.google.com) dans le secret
+      # gemini_api_key. Fichier vide = désactivé, le front garde alors ses
+      # réponses locales. Le modèle n'est pas un secret.
+      GEMINI_API_KEY_FILE: /run/secrets/gemini_api_key
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
-    ports:
-      - "8082:8082"
+      # Secret de catalog-service auprès d'identity-service : il obtient ainsi ses
+      # jetons de service pour pricing et inventory. Secret de développement
+      # (dev-only-…) refusé avec LABECO_ENVIRONMENT=production.
+      CATALOG_SERVICE_SECRET_FILE: /run/secrets/catalog_service_secret
+    networks:
+      - backend-network     # nginx ; pricing, inventory, order, identity
+      - database-network    # labeco_catalog
+      - metrics-network
+      - egress-network      # API Gemini de l'assistant
     depends_on:
       postgres:
         condition: service_healthy
+      # Délivre les jetons de service présentés à pricing et inventory.
+      identity-service:
+        condition: service_started
       pricing-service:
         condition: service_started
       inventory-service:
@@ -178,8 +386,13 @@ services:
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/labeco_pricing
-    ports:
-      - "8083:8083"
+      # Clés publiques des jetons (sessions et jetons de service), lues dans le
+      # JWKS d'identity-service. Aucune clé privée ni aucun secret ici.
+      JWT_JWKS_URI: *jwks-uri
+    networks:
+      - backend-network     # nginx (console), catalog, JWKS
+      - database-network
+      - metrics-network
 
   inventory-service:
     <<: *service-base
@@ -190,8 +403,13 @@ services:
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/labeco_inventory
-    ports:
-      - "8084:8084"
+      # Clés publiques des jetons (sessions et jetons de service), lues dans le
+      # JWKS d'identity-service. Aucune clé privée ni aucun secret ici.
+      JWT_JWKS_URI: *jwks-uri
+    networks:
+      - backend-network     # nginx (console), catalog, order, JWKS
+      - database-network
+      - metrics-network
 
   cart-service:
     <<: *service-base
@@ -199,15 +417,24 @@ services:
       context: ./backend
       dockerfile: services/cart-service/Dockerfile
     container_name: labeco-cart
+    # Pas de base : le seul secret de cart est celui de Redis.
+    secrets:
+      - redis_password
     environment:
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      # Le panier d'un compte suit l'utilisateur d'après son jeton.
-      JWT_SECRET: *jwt-secret
+      # Même mot de passe que le conteneur redis (requirepass), lu dans le fichier.
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      # Le panier d'un compte suit l'utilisateur d'après sa session, vérifiée
+      # avec les clés publiques du JWKS d'identity-service.
+      JWT_JWKS_URI: *jwks-uri
       LABECO_ENVIRONMENT: *labeco-environment
-    ports:
-      - "8085:8085"
-    # Seul service sans PostgreSQL : son état vit dans Redis.
+      LABECO_TRUSTED_PROXIES: *proxy-ip
+    # Seul service sans PostgreSQL : son état vit dans Redis. Ni base ni Internet.
+    networks:
+      - backend-network     # nginx, JWKS
+      - cache-network       # Redis, partagé avec lui seul
+      - metrics-network
     depends_on:
       redis:
         condition: service_healthy
@@ -218,15 +445,35 @@ services:
       context: ./backend
       dockerfile: services/order-service/Dockerfile
     container_name: labeco-order
+    secrets:
+      - postgres_password
+      - order_service_secret
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/labeco_order
+      # Clés publiques des jetons (sessions et jetons de service), lues dans le
+      # JWKS d'identity-service. Aucune clé privée ni aucun secret ici.
+      JWT_JWKS_URI: *jwks-uri
       # Prix de référence revérifiés à chaque commande.
       CATALOG_URL: http://catalog-service:8082
       # Stock réservé à la commande, retiré à l'expédition, rendu à l'annulation.
       INVENTORY_URL: http://inventory-service:8084
-    ports:
-      - "8086:8086"
+      # Délivre le jeton de service (RS256) présenté à inventory-service :
+      # order-service n'en signe aucun lui-même.
+      IDENTITY_URL: http://identity-service:8081
+      # Secret d'order-service auprès d'identity-service, distinct de celui de
+      # catalog-service (deployment-guard le vérifie). Secret de développement
+      # refusé avec LABECO_ENVIRONMENT=production.
+      ORDER_SERVICE_SECRET_FILE: /run/secrets/order_service_secret
+    networks:
+      - backend-network     # nginx ; catalog, inventory, identity ; billing l'appelle
+      - database-network
+      - metrics-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      identity-service:
+        condition: service_started
 
   quote-service:
     <<: *service-base
@@ -237,8 +484,13 @@ services:
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/labeco_quote
-    ports:
-      - "8087:8087"
+      # Clés publiques des jetons (sessions et jetons de service), lues dans le
+      # JWKS d'identity-service. Aucune clé privée ni aucun secret ici.
+      JWT_JWKS_URI: *jwks-uri
+    networks:
+      - backend-network     # nginx, JWKS
+      - database-network
+      - metrics-network
 
   billing-service:
     <<: *service-base
@@ -249,10 +501,15 @@ services:
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/labeco_billing
+      # Clés publiques des jetons (sessions et jetons de service), lues dans le
+      # JWKS d'identity-service. Aucune clé privée ni aucun secret ici.
+      JWT_JWKS_URI: *jwks-uri
       # Commande à facturer, lue avec le jeton de l'administrateur.
       ORDER_URL: http://order-service:8086
-    ports:
-      - "8088:8088"
+    networks:
+      - backend-network     # nginx ; order ; JWKS
+      - database-network
+      - metrics-network
 
   # --- Front : nginx sert le build et relaie /api ----------------------------
   frontend:
@@ -262,21 +519,50 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: labeco-frontend
-    # Deux sites, deux origines : la boutique et la console d'administration.
-    # Le navigateur isole leurs sessions ; la console peut être fermée au public.
+    # Deux sites, deux origines : la boutique et la console d'administration,
+    # chacune sur son sous-domaine, en HTTPS. Le navigateur isole leurs sessions.
+    # Seul conteneur publié pour le public : toute requête externe passe par nginx,
+    # qui termine TLS et relaie en HTTP sur les réseaux internes.
+    #   80  : redirection vers HTTPS et défi ACME de Let's Encrypt, rien d'autre ;
+    #   443 : HTTPS (TLS 1.2 et 1.3), les deux sites selon le nom demandé (SNI).
+    # Let's Encrypt (HTTP-01) exige le port 80 de l'hôte : LABECO_HTTP_PORT ne
+    # change que pour un essai local.
     ports:
-      - "8080:80"     # boutique
-      - "8090:8090"   # console d'administration
+      - "${LABECO_HTTP_PORT:-80}:80"
+      - "${LABECO_HTTPS_PORT:-443}:443"
+    networks:
+      frontend-network: {}  # ports publiés ; aucun autre conteneur
+      backend-network:      # relais /api vers les 8 services
+        # Adresse fixe : la seule dont les services croient les en-têtes X-Forwarded-*.
+        ipv4_address: *proxy-ip
     environment:
-      # Adresses publiques des deux sites, transmises aux applications par /env.js.
+      LABECO_ENVIRONMENT: *labeco-environment
+      # HTTPS : letsencrypt (certbot ci-dessous) ou provided (certificats déposés).
+      # Hors development et test, nginx refuse de démarrer en HTTP, avec des
+      # certificats de test, invalides, expirés ou d'une autorité non publique
+      # (frontend/nginx/bin/labeco-sites.sh, docker/tls/README.md).
+      LABECO_TLS_MODE: ${LABECO_TLS_MODE:-letsencrypt}
+      # Adresses publiques des deux sites (https://, deux sous-domaines), transmises
+      # aux applications par /env.js et utilisées pour la redirection HTTP -> HTTPS.
       SHOP_URL: ${SHOP_URL:-http://localhost:8080}
       CONSOLE_URL: ${CONSOLE_URL:-http://localhost:8090}
-      # Qui peut ouvrir la console : « all », ou une plage (réseau des bureaux).
+      # Qui peut ouvrir la console : « all », ou des adresses et plages (bureaux, VPN).
       CONSOLE_ALLOW_FROM: ${CONSOLE_ALLOW_FROM:-all}
+      # HSTS : 0 (désactivé) tant que le HTTPS n'est pas validé, puis par paliers
+      # (300, 86400, 31536000) : docker/tls/README.md.
+      LABECO_HSTS_MAX_AGE: ${LABECO_HSTS_MAX_AGE:-0}
+      LABECO_HSTS_INCLUDE_SUBDOMAINS: ${LABECO_HSTS_INCLUDE_SUBDOMAINS:-false}
     volumes:
       # Les 3 045 images VWR (383 Mo) sont montées en lecture seule plutôt
       # qu'embarquées : servies sur /vwr/images/<famille>.jpg.
       - ./donnees_vwr/images:/srv/media/images:ro
+      # Certificats et clés privées TLS : EN LECTURE SEULE, depuis l'hôte, jamais
+      # dans l'image ni dans git. live/ (liens) et archive/ (fichiers) de certbot,
+      # rien d'autre : ni la clé du compte ACME, ni les réglages de renouvellement.
+      - ${LABECO_TLS_DIR:-./secrets/tls}/live:/etc/labeco/tls/live:ro
+      - ${LABECO_TLS_DIR:-./secrets/tls}/archive:/etc/labeco/tls/archive:ro
+      # Défi ACME déposé par certbot, servi sur /.well-known/acme-challenge/.
+      - acme-webroot:/var/www/acme:ro
     depends_on:
       catalog-service:
         condition: service_started
@@ -292,6 +578,54 @@ services:
         condition: service_started
       quote-service:
         condition: service_started
+
+  # --- Certificats Let's Encrypt : renouvellement automatique ------------------
+  # Premier certificat : docker/tls/obtain-certificates.sh (jamais automatique).
+  # Ensuite, toutes les 12 heures, « certbot renew » renouvelle chaque certificat
+  # à 30 jours de sa fin (ou plus tôt si Let's Encrypt le demande, ARI), par le
+  # défi HTTP-01 : fichier déposé dans acme-webroot, servi par nginx sur le port 80.
+  # nginx voit les nouveaux fichiers et se recharge seul (labeco-tls-watch.sh) :
+  # ni socket Docker, ni redémarrage.
+  # Hors LABECO_TLS_MODE=letsencrypt, le conteneur s'arrête aussitôt (code 0).
+  certbot:
+    profiles: ["full"]
+    image: certbot/certbot:v5.10.0
+    container_name: labeco-certbot
+    # on-failure : relancé si la boucle tombe, pas s'il s'arrête normalement (mode
+    # sans Let's Encrypt).
+    restart: on-failure
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ "$${LABECO_TLS_MODE}" != letsencrypt ]; then
+          echo "certbot : LABECO_TLS_MODE=$${LABECO_TLS_MODE}, aucun renouvellement Let's Encrypt."
+          exit 0
+        fi
+        trap 'exit 0' TERM INT
+        while :; do
+          certbot renew --webroot -w /var/www/acme --non-interactive
+          sleep 12h & wait $$!
+        done
+    environment:
+      LABECO_TLS_MODE: ${LABECO_TLS_MODE:-letsencrypt}
+    volumes:
+      # Dossier certbot complet (comptes ACME, certificats, réglages), en écriture :
+      # certbot est le seul à y écrire. nginx n'en reçoit que live/ et archive/.
+      - ${LABECO_TLS_DIR:-./secrets/tls}:/etc/letsencrypt
+      - acme-webroot:/var/www/acme
+    # Sortie vers Let's Encrypt seulement : aucun réseau interne, aucun service joint.
+    networks:
+      - egress-network
+    read_only: true
+    tmpfs:
+      - /var/lib/letsencrypt
+      - /var/log/letsencrypt
+      - /tmp
+    cap_drop: [ALL]
+    # Écrire et protéger (chmod, chown) ses fichiers dans le dossier de l'hôte.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    security_opt:
+      - no-new-privileges:true
 
   # --- Supervision : profil « monitoring » -----------------------------------
   #   docker compose --profile full --profile monitoring up -d
@@ -311,21 +645,28 @@ services:
     volumes:
       - ./docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
-    # Interface brute, pour déboguer une requête : depuis le serveur seulement
-    # (ssh -L 9090:localhost:9090). Grafana, lui, la joint par le réseau Docker.
-    ports:
-      - "127.0.0.1:9090:9090"
+    # Aucun port publié : les requêtes se font dans Grafana (Explorer), qui la
+    # joint par monitoring-network. Interface brute en développement :
+    # docker-compose.dev.yml la publie sur 127.0.0.1:9090.
+    networks:
+      - metrics-network     # lit les ports de gestion (908x) des 8 services
+      - monitoring-network  # lue par Grafana
 
   grafana:
     profiles: ["monitoring"]
     image: grafana/grafana:12.1.0
     container_name: labeco-grafana
     restart: unless-stopped
+    secrets:
+      - grafana_admin_password
+      - smtp_password
     environment:
-      GF_SECURITY_ADMIN_USER: admin
-      # À définir dans .env sur le serveur ; « admin » par défaut, que Grafana
-      # demande de changer à la première connexion.
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      # Lu dans le secret (convention « __FILE » de Grafana). « admin » n'est
+      # accepté qu'en développement et en test (monitoring-guard). Pris en compte
+      # à la création du volume grafana-data seulement : sur un volume existant,
+      # « grafana cli admin reset-admin-password » (docker/secrets/README.md).
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_USERS_DEFAULT_LANGUAGE: fr-FR
@@ -338,7 +679,7 @@ services:
       GF_SMTP_ENABLED: "true"
       GF_SMTP_HOST: ${MAIL_HOST:-mailpit}:${MAIL_PORT:-1025}
       GF_SMTP_USER: ${MAIL_USERNAME:-}
-      GF_SMTP_PASSWORD: ${MAIL_PASSWORD:-}
+      GF_SMTP_PASSWORD__FILE: /run/secrets/smtp_password
       GF_SMTP_FROM_ADDRESS: ${ALERT_FROM:-no-reply@labeco.ma}
       GF_SMTP_FROM_NAME: Supervision LabEco
       # Destinataire des alertes, repris par provisioning/alerting/labeco.yml.
@@ -347,14 +688,118 @@ services:
       - grafana-data:/var/lib/grafana
       - ./docker/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./docker/monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
-    # Comme la boutique (8080) : joint par Tailscale, mot de passe exigé.
+    # Accès d'administration seulement : 127.0.0.1 par défaut (tunnel SSH :
+    # ssh -L 3001:127.0.0.1:3001 serveur), ou l'adresse Tailscale du serveur
+    # dans GRAFANA_BIND (100.x.y.z) pour le joindre par le réseau privé.
+    # Jamais sur toutes les interfaces. Mot de passe exigé.
     ports:
-      - "3001:3000"
+      - "${GRAFANA_BIND:-127.0.0.1}:3001:3000"
+    networks:
+      - monitoring-network  # Prometheus
+      - egress-network      # port d'administration ; SMTP des alertes en production
+      - alert-mail-network  # Mailpit en développement (sans identity)
     depends_on:
+      monitoring-guard:
+        condition: service_completed_successfully
       prometheus:
         condition: service_started
+
+# =============================================================================
+# Réseaux : moindre privilège, d'après les dépendances réelles du code.
+#
+# « internal » : aucune sortie vers Internet et aucun port publiable ; un
+# conteneur n'y joint que les membres du même réseau. Deux réseaux seulement
+# sont externes : celui de nginx (ses ports publiés) et egress-network (sortie
+# SMTP, Gemini, port d'administration Grafana), où les conteneurs ne peuvent
+# pas se parler entre eux (enable_icc=false).
+#
+#   frontend-network   nginx seul                          ports 8080, 8090
+#   backend-network    nginx + 8 services                  /api, JWKS, appels entre services
+#   database-network   PostgreSQL + 7 services             tous sauf cart
+#   cache-network      Redis + cart                        paniers
+#   messaging-network  RabbitMQ seul                       aucun client aujourd'hui
+#   metrics-network    Prometheus + 8 services             ports de gestion 908x
+#   monitoring-network Prometheus + Grafana
+#   mail-network       Mailpit + identity                  développement
+#   alert-mail-network Mailpit + Grafana                   développement (alertes)
+#   egress-network     identity, catalog, Grafana          sortie Internet
+#
+# Les appels entre services restent soumis aux jetons de service (RS256,
+# matrice ServicePermission) : le réseau ne fait que réduire qui peut essayer.
+# =============================================================================
+networks:
+  frontend-network: {}
+  backend-network:
+    internal: true
+    # Plage fixe : nginx y a une adresse fixe (LABECO_PROXY_IP), seule source
+    # crue des en-têtes X-Forwarded-*. À changer si elle chevauche un réseau du
+    # serveur ; la pile de validation en prend une autre (docker-compose.validation.yml).
+    ipam:
+      config:
+        - subnet: ${LABECO_BACKEND_SUBNET:-10.231.240.0/24}
+  database-network:
+    internal: true
+  cache-network:
+    internal: true
+  messaging-network:
+    internal: true
+  metrics-network:
+    internal: true
+  monitoring-network:
+    internal: true
+  mail-network:
+    internal: true
+  alert-mail-network:
+    internal: true
+  egress-network:
+    driver_opts:
+      # Sortie vers Internet seulement : identity, catalog et Grafana n'y
+      # communiquent pas entre eux.
+      com.docker.network.bridge.enable_icc: "false"
+
+# =============================================================================
+# Secrets : un fichier par secret, monté EN LECTURE SEULE dans
+# /run/secrets/<nom> des seuls conteneurs qui le déclarent (voir chacun).
+# Jamais dans une image (hors des contextes de build), jamais dans git.
+#
+# Dossier : LABECO_SECRETS_DIR, par défaut ./secrets/production (ignoré par
+# git). Sur le serveur, de préférence hors du dépôt : /etc/labeco/secrets.
+# Création, droits, rotation : docker/secrets/README.md
+#   sh docker/secrets/generate-secrets.sh /etc/labeco/secrets
+# Développement : docker-compose.dev.yml pointe vers docker/dev-secrets
+# (valeurs publiques, refusées en production). Validation : secrets/validation.
+#
+# Docker Compose (hors Swarm) monte ces fichiers par simple bind mount : ils
+# gardent les droits de l'hôte, d'où des fichiers lisibles (644) dans un
+# dossier fermé (700). Limites face à un coffre (Vault) : README ci-dessus.
+# =============================================================================
+secrets:
+  jwt_private_key:
+    file: ${LABECO_SECRETS_DIR:-./secrets/production}/jwt_private_key
+  catalog_service_secret:
+    file: ${LABECO_SECRETS_DIR:-./secrets/production}/catalog_service_secret
+  catalog_service_secret_hash:
+    file: ${LABECO_SECRETS_DIR:-./secrets/production}/catalog_service_secret_hash
+  order_service_secret:
+    file: ${LABECO_SECRETS_DIR:-./secrets/production}/order_service_secret
+  order_service_secret_hash:
+    file: ${LABECO_SECRETS_DIR:-./secrets/production}/order_service_secret_hash
+  postgres_password:
+    file: ${LABECO_SECRETS_DIR:-./secrets/production}/postgres_password
+  redis_password:
+    file: ${LABECO_SECRETS_DIR:-./secrets/production}/redis_password
+  grafana_admin_password:
+    file: ${LABECO_SECRETS_DIR:-./secrets/production}/grafana_admin_password
+  smtp_password:
+    file: ${LABECO_SECRETS_DIR:-./secrets/production}/smtp_password
+  gemini_api_key:
+    file: ${LABECO_SECRETS_DIR:-./secrets/production}/gemini_api_key
+  mfa_encryption_keys:
+    file: ${LABECO_SECRETS_DIR:-./secrets/production}/mfa_encryption_keys
 
 volumes:
   postgres-data:
   prometheus-data:
   grafana-data:
+  # Défi ACME (HTTP-01) : écrit par certbot, lu par nginx. Rien de secret.
+  acme-webroot:

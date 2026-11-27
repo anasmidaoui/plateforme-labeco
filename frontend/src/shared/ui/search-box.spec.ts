@@ -3,7 +3,8 @@ import { Router, provideRouter } from '@angular/router';
 import { Observable, of } from 'rxjs';
 
 import { AssistantApi, OfflineAssistantApi } from '../../core/api/assistant-api';
-import { AuthApi, MockAuthApi } from '../../core/api/auth-api';
+import { AuthApi } from '../../core/api/auth-api';
+import { MockAuthApi } from '../../core/api/auth-api.mock';
 import { CatalogApi, MockCatalogApi } from '../../core/api/catalog-api';
 import { SearchApi, SearchPage, SearchSuggestion } from '../../core/api/search-api';
 import { SearchBox } from './search-box';

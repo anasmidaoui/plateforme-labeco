@@ -11,9 +11,15 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.crypto.RSASSAVerifier;
+import com.nimbusds.jwt.SignedJWT;
 import java.math.BigDecimal;
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -23,8 +29,13 @@ import java.util.UUID;
 import ma.labeco.common.core.BusinessException;
 import ma.labeco.identity.api.dto.AuthDtos.RegisterRequest;
 import ma.labeco.identity.api.dto.AuthDtos.SessionView;
+import ma.labeco.identity.api.dto.MfaDtos.LoginResponse;
+import ma.labeco.identity.api.dto.MfaDtos.MfaStep;
+import ma.labeco.identity.mfa.MfaService;
 import ma.labeco.common.security.JwtKeys;
 import ma.labeco.common.security.JwtProperties;
+import ma.labeco.common.security.RsaKeys;
+import ma.labeco.common.security.TokenFixtures;
 import ma.labeco.identity.domain.LoginLock;
 import ma.labeco.identity.domain.LoginSpace;
 import ma.labeco.identity.domain.ResetTokens;
@@ -44,17 +55,23 @@ class AuthServiceTest {
     private final String hash = passwords.encode("bon-mot-de-passe");
     private AccountRepository accounts;
     private ResetMailer mailer;
+    private MfaService mfa;
     private AuthService auth;
 
     @BeforeEach
     void setUp() {
         accounts = mock(AccountRepository.class);
         mailer = mock(ResetMailer.class);
-        JwtProperties jwt = new JwtProperties("test-secret-de-trente-deux-octets-au-moins", Duration.ofHours(8));
+        JwtProperties jwt = new JwtProperties(Duration.ofHours(8), null);
         Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
-        TokenService tokens = new TokenService(JwtKeys.encoder(jwt.key()), jwt, clock);
+        // Clé RSA de test d'identity-service : les sessions sont signées en RS256.
+        TokenService tokens = new TokenService(
+                JwtKeys.encoder(RsaKeys.signingKey((RSAPrivateKey) TokenFixtures.IDENTITY_KEYS.getPrivate())),
+                jwt, clock);
         // Runnable::run : l'e-mail « de fond » part tout de suite, le test peut le verifier.
-        auth = new AuthService(accounts, passwords, tokens, clock, mailer, Runnable::run, "http://localhost:8080/");
+        mfa = mock(MfaService.class);
+        auth = new AuthService(accounts, passwords, tokens, clock, mailer, Runnable::run, "http://localhost:8080/",
+                mfa);
     }
 
     private Account account(int failedAttempts, Instant lockedUntil, boolean active) {
@@ -90,6 +107,25 @@ class AuthServiceTest {
         assertThat(session.user().company()).isEqualTo("Laboratoire Al Madina Analyses");
         assertThat(session.user().accountManager()).isEqualTo("En cours d'attribution");
         verify(accounts).recordSuccessfulLogin(42L);
+    }
+
+    @Test
+    void laConnexionDelivreUneSessionRs256SigneeParIdentityAvecLesClaimsDuCompte() throws Exception {
+        Account salma = account(0, null, true);
+        when(accounts.findByEmail("salma@almadina.ma")).thenReturn(Optional.of(salma));
+
+        SignedJWT session = SignedJWT.parse(auth.login("salma@almadina.ma", "bon-mot-de-passe").token());
+
+        assertThat(session.getHeader().getAlgorithm()).isEqualTo(JWSAlgorithm.RS256);
+        assertThat(session.getHeader().getKeyID())
+                .isEqualTo(RsaKeys.verificationKey((RSAPublicKey) TokenFixtures.IDENTITY_KEYS.getPublic()).getKeyID());
+        // Signature vérifiable avec la seule clé publique.
+        assertThat(session.verify(new RSASSAVerifier((RSAPublicKey) TokenFixtures.IDENTITY_KEYS.getPublic())))
+                .isTrue();
+        assertThat(session.getJWTClaimsSet().getSubject()).isEqualTo(salma.publicId().toString());
+        assertThat(session.getJWTClaimsSet().getStringClaim(JwtKeys.ROLE_CLAIM)).isEqualTo("client");
+        assertThat(session.getJWTClaimsSet().getLongClaim(JwtKeys.ORG_CLAIM)).isEqualTo(1L);
+        assertThat(session.getJWTClaimsSet().getAudience()).containsExactly(JwtKeys.SESSION_AUDIENCE);
     }
 
     @Test
@@ -158,12 +194,33 @@ class AuthServiceTest {
     }
 
     @Test
-    void laSessionDeLaConsoleEstPlusCourte() {
-        when(accounts.findByEmail("admin@labeco.ma")).thenReturn(Optional.of(admin()));
+    void unAdministrateurNeRecoitAucunJetonApresLeSeulMotDePasse() {
+        Account admin = admin();
+        when(accounts.findByEmail("admin@labeco.ma")).thenReturn(Optional.of(admin));
+        LoginResponse step = LoginResponse.secondFactor(new MfaStep("etape-opaque", "verify", 1L));
+        when(mfa.beginSecondFactor(admin)).thenReturn(step);
 
-        SessionView session = auth.login("admin@labeco.ma", "bon-mot-de-passe", LoginSpace.CONSOLE);
+        LoginResponse response = auth.login("admin@labeco.ma", "bon-mot-de-passe", LoginSpace.CONSOLE);
 
-        assertThat(session.expiresAt()).isEqualTo(NOW.plus(Duration.ofHours(2)).toEpochMilli());
+        // Ni jeton, ni profil : seulement l'étape MFA.
+        assertThat(response.token()).isNull();
+        assertThat(response.user()).isNull();
+        assertThat(response.mfa().action()).isEqualTo("verify");
+        assertThatThrownBy(response::toSession).isInstanceOf(IllegalStateException.class);
+        // Le compteur d'échecs du mot de passe repart de zéro, mais la connexion n'est pas enregistrée.
+        verify(accounts).clearFailedLogins(7L);
+        verify(accounts, never()).recordSuccessfulLogin(anyLong());
+    }
+
+    @Test
+    void unAdministrateurDesactiveNObtientPasDEtapeMfa() {
+        Account disabled = new Account(7L, UUID.randomUUID(), "admin@labeco.ma", hash, "Yassine", "Benali",
+                null, null, "admin", null, false, 0, null, null, null, null, null, null, null, null, null);
+        when(accounts.findByEmail("admin@labeco.ma")).thenReturn(Optional.of(disabled));
+
+        assertThat(codeOf(() -> auth.login("admin@labeco.ma", "bon-mot-de-passe", LoginSpace.CONSOLE)))
+                .isEqualTo("ACCOUNT_DISABLED");
+        verify(mfa, never()).beginSecondFactor(any());
     }
 
     @Test
@@ -229,6 +286,9 @@ class AuthServiceTest {
         verify(accounts).changePassword(eq(42L), newHash.capture());
         assertThat(passwords.matches("nouveau-mot-de-passe", newHash.getValue())).isTrue();
         verify(accounts).consumeResetTokens(42L);
+        // Le MFA n'est ni désactivé ni touché : seules les étapes de connexion en cours sont closes.
+        verify(mfa).invalidateChallenges(eq(42L), anyString(), any());
+        verifyNoMoreInteractions(mfa);
     }
 
     @Test

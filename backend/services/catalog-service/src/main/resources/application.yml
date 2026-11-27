@@ -52,15 +52,27 @@ logging:
 
 labeco:
   jwt:
-    # Le meme secret qu'identity-service. Jeton administrateur : /api/catalog/admin ;
-    # compte connecte : l'assistant et /api/catalog/my-reviews. Le reste est public.
-    secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
+    # Sessions signees RS256 par identity-service : cles publiques lues dans
+    # son JWKS. Aucune cle privee ni aucun secret ici.
+    jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
   services:
     pricing-url: ${PRICING_URL:http://localhost:8083}
     inventory-url: ${INVENTORY_URL:http://localhost:8084}
     # Avis : livraison vérifiée dans order-service, signature lue dans identity-service.
     order-url: ${ORDER_URL:http://localhost:8086}
     identity-url: ${IDENTITY_URL:http://localhost:8081}
+  # Jetons de service : pour appeler pricing-service et inventory-service, le
+  # catalogue presente un jeton RS256 demande a identity-service (POST
+  # /oauth2/token sur identity-url), avec son propre secret.
+  service-tokens:
+    client-id: ${spring.application.name}
+    # Fourni par l'environnement, jamais ecrit ici. Vide : secret de
+    # developpement, accepte seulement si LABECO_ENVIRONMENT vaut development
+    # ou test ; ailleurs, le service refuse de demarrer.
+    client-secret: ${CATALOG_SERVICE_SECRET:}
+    renew-before: 60s
+    connect-timeout: 2s
+    read-timeout: 4s
   # Copie locale des prix et du stock, pour filtrer et trier en SQL.
   offers:
     initial-delay: ${OFFERS_INITIAL_DELAY:PT5S}

@@ -23,9 +23,11 @@ spring:
 
 labeco:
   jwt:
-    # Le meme secret qu'identity-service : seules les routes /api/pricing/admin
-    # (saisie des tarifs par la console) exigent un jeton administrateur.
-    secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
+    # Tous les jetons (sessions de la console, jeton de service de
+    # catalog-service sur POST /api/pricing/prices) sont signes RS256 par
+    # identity-service : leurs cles publiques sont lues dans son JWKS. Aucune
+    # cle privee ni aucun secret ici.
+    jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
 
 management:
   # Port de gestion distinct du port de l'API (8083) et jamais publié sur

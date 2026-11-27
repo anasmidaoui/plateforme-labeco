@@ -21,8 +21,12 @@ public class ApiErrorHandler {
     public ProblemDetail business(BusinessException e) {
         HttpStatus status = switch (e.getCode()) {
             case "EMAIL_TAKEN", "ICE_TAKEN" -> HttpStatus.CONFLICT;
-            case "INVALID_CREDENTIALS", "SESSION_EXPIRED" -> HttpStatus.UNAUTHORIZED;
-            case "ACCOUNT_LOCKED" -> HttpStatus.LOCKED;
+            case "INVALID_CREDENTIALS", "SESSION_EXPIRED", "MFA_INVALID", "MFA_CHALLENGE_INVALID",
+                 "REAUTH_FAILED" -> HttpStatus.UNAUTHORIZED;
+            case "ACCOUNT_LOCKED", "MFA_LOCKED" -> HttpStatus.LOCKED;
+            case "SELF_RESET_FORBIDDEN" -> HttpStatus.FORBIDDEN;
+            case "ADMIN_NOT_FOUND" -> HttpStatus.NOT_FOUND;
+            case "MFA_SETUP_EXPIRED", "MFA_NOT_PENDING" -> HttpStatus.CONFLICT;
             case "ACCOUNT_DISABLED", "WRONG_SPACE", "CLIENT_ONLY" -> HttpStatus.FORBIDDEN;
             case "TOO_MANY_MESSAGES" -> HttpStatus.TOO_MANY_REQUESTS;
             case "MESSAGE_NOT_FOUND", "CLIENT_NOT_FOUND", "SITE_NOT_FOUND" -> HttpStatus.NOT_FOUND;

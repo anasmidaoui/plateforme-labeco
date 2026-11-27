@@ -9,7 +9,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 class CartOwnerTest {
 
-    private static final Jwt JWT = Jwt.withTokenValue("t").header("alg", "HS256").subject("user-42").build();
+    private static final Jwt JWT = Jwt.withTokenValue("t").header("alg", "RS256").subject("user-42").build();
 
     @Test
     void connecteLePanierDuCompteLEmporteSurLIdentifiantInvite() {

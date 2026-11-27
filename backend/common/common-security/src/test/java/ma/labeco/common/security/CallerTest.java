@@ -10,7 +10,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 class CallerTest {
 
     private static Jwt.Builder jwt(String role) {
-        return Jwt.withTokenValue("jeton").header("alg", "HS256").subject("u").claim(JwtKeys.ROLE_CLAIM, role);
+        return Jwt.withTokenValue("jeton").header("alg", "RS256").subject("u").claim(JwtKeys.ROLE_CLAIM, role);
     }
 
     @Test

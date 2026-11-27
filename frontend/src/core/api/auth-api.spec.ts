@@ -45,7 +45,7 @@ describe('HttpAuthApi', () => {
     const done = firstValueFrom(api.confirmPasswordReset('jeton-du-mail', 'nouveau-mdp-2026'));
 
     const request = http.expectOne('/api/auth/password-reset/confirm');
-    expect(request.request.body).toEqual({ token: 'jeton-du-mail', password: 'nouveau-mdp-2026' });
+    expect(request.request.body).toEqual({ token: 'jeton-du-mail', password: 'nouveau-mdp-2026' });  // gitleaks:allow
     request.flush(null, { status: 204, statusText: 'No Content' });
 
     await expect(done).resolves.toBeNull();

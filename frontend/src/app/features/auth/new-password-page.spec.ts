@@ -3,7 +3,8 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 
-import { AuthApi, MockAuthApi } from '../../../core/api/auth-api';
+import { AuthApi } from '../../../core/api/auth-api';
+import { MockAuthApi } from '../../../core/api/auth-api.mock';
 import { NewPasswordPage } from './new-password-page';
 
 describe('NewPasswordPage', () => {
@@ -40,8 +41,8 @@ describe('NewPasswordPage', () => {
 
   it('n’envoie rien si les deux saisies diffèrent', async () => {
     const harness = await open('/mot-de-passe/nouveau?jeton=abc');
-    type(harness, 'newPassword', 'motdepasse-2026');
-    type(harness, 'confirmPassword', 'motdepasse-2025');
+    type(harness, 'newPassword', 'motdepasse-2026');  // gitleaks:allow
+    type(harness, 'confirmPassword', 'motdepasse-2025');  // gitleaks:allow
 
     submit(harness);
 
@@ -51,8 +52,8 @@ describe('NewPasswordPage', () => {
 
   it('envoie le jeton du lien et confirme le changement', async () => {
     const harness = await open('/mot-de-passe/nouveau?jeton=abc');
-    type(harness, 'newPassword', 'motdepasse-2026');
-    type(harness, 'confirmPassword', 'motdepasse-2026');
+    type(harness, 'newPassword', 'motdepasse-2026');  // gitleaks:allow
+    type(harness, 'confirmPassword', 'motdepasse-2026');  // gitleaks:allow
 
     submit(harness);
 

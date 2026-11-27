@@ -6,22 +6,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import ma.labeco.common.core.BusinessException;
-import ma.labeco.common.security.ServiceTokens;
 import ma.labeco.order.application.port.InventoryPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 /**
  * Appelle inventory-service avec un jeton de service : ses routes de
- * réservation ne sont ouvertes ni aux clients ni à l'administration.
+ * réservation ne sont ouvertes ni aux clients ni à l'administration. Le jeton
+ * (RS256, délivré par identity-service) est ajouté par l'intercepteur du
+ * client inventoryClient ; cet adaptateur n'en sait rien.
  *
  * <p>Comme pour les tarifs, une commande échoue si le stock n'a pas pu être
- * vérifié : on n'enregistre pas une commande qu'on ne sait pas servir.
+ * vérifié : on n'enregistre pas une commande qu'on ne sait pas servir. Un jeton
+ * impossible à obtenir (identity-service injoignable) échoue de la même façon.
  */
 @Component
 public class InventoryHttpAdapter implements InventoryPort {
@@ -30,18 +31,15 @@ public class InventoryHttpAdapter implements InventoryPort {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final RestClient client;
-    private final ServiceTokens tokens;
 
-    public InventoryHttpAdapter(@Qualifier("inventoryClient") RestClient client, ServiceTokens tokens) {
+    public InventoryHttpAdapter(@Qualifier("inventoryClient") RestClient client) {
         this.client = client;
-        this.tokens = tokens;
     }
 
     @Override
     public void reserve(long orderId, List<StockLine> lines) {
         call("réserver le stock de", orderId, http -> http.put()
                 .uri("/api/inventory/internal/orders/{id}/reservation", orderId)
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.issue())
                 .body(Map.of("lines", lines))
                 .retrieve()
                 .toBodilessEntity());
@@ -51,7 +49,6 @@ public class InventoryHttpAdapter implements InventoryPort {
     public void release(long orderId) {
         call("libérer le stock de", orderId, http -> http.delete()
                 .uri("/api/inventory/internal/orders/{id}/reservation", orderId)
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.issue())
                 .retrieve()
                 .toBodilessEntity());
     }
@@ -60,7 +57,6 @@ public class InventoryHttpAdapter implements InventoryPort {
     public void ship(long orderId, List<StockLine> lines) {
         call("retirer du stock", orderId, http -> http.post()
                 .uri("/api/inventory/internal/orders/{id}/shipment", orderId)
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.issue())
                 .body(Map.of("lines", lines))
                 .retrieve()
                 .toBodilessEntity());

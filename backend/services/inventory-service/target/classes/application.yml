@@ -23,15 +23,31 @@ spring:
 
 labeco:
   jwt:
-    # Le meme secret qu'identity-service : seules les routes /api/inventory/admin
-    # (saisie des stocks par la console) exigent un jeton administrateur.
-    secret: ${JWT_SECRET:dev-only-labeco-jwt-secret-change-me-in-production}
+    # Tous les jetons sont signes RS256 par identity-service : sessions de la
+    # console, et jetons de service de catalog-service (/availability...) et
+    # d'order-service (/internal/**). Leurs cles publiques sont lues dans le
+    # JWKS d'identity-service ; aucune cle privee ni aucun secret ici.
+    jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
 
 management:
+  # Port de gestion distinct du port de l'API (8084) et jamais publié sur
+  # l'hôte : Prometheus lit /actuator/prometheus dans le réseau Docker, le
+  # HEALTHCHECK du Dockerfile y lit /actuator/health. Rien n'est visible
+  # depuis la boutique (nginx ne relaie que /api).
+  server:
+    port: ${MANAGEMENT_PORT:9084}
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      # Chaque mesure porte le nom du service : les tableaux Grafana filtrent dessus.
+      application: ${spring.application.name}
+    distribution:
+      # Paliers de temps de réponse : 95e centile et requêtes lentes dans Grafana.
+      slo:
+        "[http.server.requests]": 50ms,100ms,250ms,500ms,1s,2s,5s
   endpoint:
     health:
       probes:

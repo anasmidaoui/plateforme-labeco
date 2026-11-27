@@ -117,53 +117,207 @@
   <!-- Graphique + alertes -->
   <section class="grid grid-cols-1 xl:grid-cols-3 gap-space-md">
     <div id="statistiques" class="xl:col-span-2 bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md scroll-mt-20">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-sm">
         <div>
           <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Évolution du CA et mix produits (12 mois)</h2>
           <p class="font-body-sm text-body-sm text-on-surface-variant">
-            Commandes non annulées, par mois de commande@if (!chartEmpty()) { · mois le plus fort : {{ peak() | dh: 'entier' }} DH HT }
+            Commandes non annulées, par mois de commande · montants en DH HT
           </p>
         </div>
-        <div class="flex items-center gap-space-md font-body-sm text-body-sm">
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-primary"></span> Consommables &amp; réactifs</span>
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-tertiary-container"></span> Équipements &amp; mobilier</span>
+        <div class="inline-flex self-start shrink-0 rounded-lg bg-surface-container-low p-0.5 font-label-md text-label-md" role="group" aria-label="Affichage du chiffre d'affaires">
+          <button type="button" (click)="chartView.set('chart')" [attr.aria-pressed]="chartView() === 'chart'"
+                  class="px-2.5 py-1 rounded-md transition-colors"
+                  [class]="chartView() === 'chart' ? 'bg-surface-container-lowest text-on-surface shadow-sm' : 'text-on-surface-variant hover:text-on-surface'">
+            Graphique
+          </button>
+          <button type="button" (click)="chartView.set('table')" [attr.aria-pressed]="chartView() === 'table'"
+                  class="px-2.5 py-1 rounded-md transition-colors"
+                  [class]="chartView() === 'table' ? 'bg-surface-container-lowest text-on-surface shadow-sm' : 'text-on-surface-variant hover:text-on-surface'">
+            Tableau
+          </button>
         </div>
       </div>
 
-      <div class="relative">
-        <svg viewBox="0 0 720 240" class="w-full h-56" role="img" aria-label="Évolution du chiffre d'affaires sur douze mois">
-          <defs>
-            <linearGradient id="gradTotal" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#007786" stop-opacity="0.45"></stop>
-              <stop offset="100%" stop-color="#007786" stop-opacity="0.05"></stop>
-            </linearGradient>
-            <linearGradient id="gradConsumables" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#005596" stop-opacity="0.65"></stop>
-              <stop offset="100%" stop-color="#005596" stop-opacity="0.08"></stop>
-            </linearGradient>
-          </defs>
-          @for (line of [0, 55, 110, 165, 220]; track line) {
-            <line [attr.x1]="0" [attr.y1]="line" [attr.x2]="720" [attr.y2]="line" stroke="#dde9ff" stroke-width="1"></line>
-          }
-          @if (!chartEmpty()) {
-            <path [attr.d]="totalPath()" fill="url(#gradTotal)" stroke="#007786" stroke-width="2"></path>
-            <path [attr.d]="consumablesPath()" fill="url(#gradConsumables)" stroke="#005596" stroke-width="2"></path>
-            @for (point of series(); track point.key; let i = $index) {
-              <circle [attr.cx]="x(i)" [attr.cy]="y(total(point))" r="3" fill="#007786">
-                <title>{{ point.label }} : {{ total(point) | dh: 'entier' }} DH HT · {{ point.orders }} commande(s)</title>
-              </circle>
+      <!-- Mix des 12 mois : la légende porte le nom et la part de chaque famille -->
+      <div class="mt-space-md">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-space-md gap-y-1 font-body-sm text-body-sm text-on-surface-variant">
+          <span>
+            Total 12 mois
+            <strong class="font-semibold text-on-surface">{{ mix().total | dh: 'entier' }} DH HT</strong>
+            · {{ mix().orders }} commande(s)
+          </span>
+          <ul class="flex flex-wrap items-center gap-x-space-md gap-y-1">
+            <li class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-sm" [style.background]="colors.consumables"></span>
+              Consommables &amp; réactifs
+              <strong class="font-semibold text-on-surface">{{ mix().shares.consumables }}</strong>
+            </li>
+            <li class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-sm" [style.background]="colors.equipment"></span>
+              Équipements &amp; mobilier
+              <strong class="font-semibold text-on-surface">{{ mix().shares.equipment }}</strong>
+            </li>
+          </ul>
+        </div>
+        @if (mix().total > 0) {
+          <div class="mt-1.5 flex h-2 gap-[2px] rounded-full overflow-hidden" aria-hidden="true">
+            @if (mix().consumables > 0) {
+              <span class="basis-0" [style.flex-grow]="mix().consumables" [style.background]="colors.consumables"></span>
             }
-          }
-          @for (point of series(); track point.key; let i = $index) {
-            <text [attr.x]="x(i)" y="238" text-anchor="middle" font-size="11" fill="#717782" font-family="Inter, IBM Plex Sans, sans-serif">{{ point.label }}</text>
-          }
-        </svg>
-        @if (chartEmpty()) {
-          <p class="absolute inset-0 flex items-center justify-center font-body-sm text-body-sm text-on-surface-variant">
-            Aucune commande sur les 12 derniers mois.
-          </p>
+            @if (mix().equipment > 0) {
+              <span class="basis-0" [style.flex-grow]="mix().equipment" [style.background]="colors.equipment"></span>
+            }
+          </div>
         }
       </div>
+
+      @if (chartView() === 'chart') {
+        <div class="mt-space-md">
+          <div class="flex gap-2">
+            <!-- Graduations : rondes, en milliers dès que l'axe dépasse 10 000 -->
+            <div class="relative w-10 shrink-0 h-60" aria-hidden="true">
+              <div class="absolute inset-x-0 bottom-0 top-6">
+                @for (tick of scale().ticks; track tick) {
+                  <span class="absolute right-0 translate-y-1/2 text-[11px] leading-none text-outline tabular-nums whitespace-nowrap"
+                        [style.bottom.%]="(tick / scale().max) * 100">{{ axisLabel(tick) }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="relative flex-1 min-w-0 h-60">
+              <div class="absolute inset-x-0 bottom-0 top-6">
+                <!-- Bande du mois survolé, sous la grille pour ne pas la masquer -->
+                @if (hovered() !== null && !chartEmpty()) {
+                  <div class="absolute inset-y-0 rounded-md bg-surface-container-low"
+                       [style.left.%]="(hovered()! / columns().length) * 100"
+                       [style.width.%]="100 / columns().length"></div>
+                }
+                @for (tick of scale().ticks; track tick) {
+                  <div class="absolute inset-x-0 border-t"
+                       [class.border-outline-variant]="tick === 0"
+                       [class.border-surface-container-high]="tick !== 0"
+                       [style.bottom.%]="(tick / scale().max) * 100"></div>
+                }
+
+                @if (chartEmpty()) {
+                  <p class="absolute inset-0 flex items-center justify-center font-body-sm text-body-sm text-on-surface-variant">
+                    Aucune commande sur les 12 derniers mois.
+                  </p>
+                } @else {
+                  <!-- Une colonne par mois : toute la hauteur du mois réagit au survol et au clavier -->
+                  <div class="absolute inset-0 grid grid-cols-12" role="group" aria-label="Chiffre d'affaires HT par mois"
+                       (mouseleave)="hovered.set(null)">
+                    @for (column of columns(); track column.key; let i = $index) {
+                      <button type="button"
+                              class="relative h-full flex flex-col justify-end items-center px-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                              [attr.aria-label]="columnDescription(column)"
+                              (mouseenter)="hovered.set(i)" (focus)="hovered.set(i)" (blur)="hovered.set(null)">
+                        @if (column.total > 0) {
+                          <span class="relative flex w-full max-w-6 flex-col-reverse gap-[2px]" [style.height.%]="column.heightPct">
+                            @for (segment of column.segments; track segment.series) {
+                              <span class="basis-0 min-h-px"
+                                    [style.flex-grow]="segment.value"
+                                    [style.background]="segment.color"
+                                    [style.border-radius]="segment.top ? '4px 4px 0 0' : null"></span>
+                            }
+                            @if (column.peak) {
+                              <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 text-[11px] leading-none font-semibold text-on-surface tabular-nums whitespace-nowrap">{{ peakLabel() }}</span>
+                            }
+                          </span>
+                        }
+                      </button>
+                    }
+                  </div>
+
+                  @if (hoveredColumn(); as column) {
+                    <div class="absolute top-0 z-10 w-52 pointer-events-none rounded-lg bg-surface-container-lowest ring-1 ring-surface-container-high shadow-lg p-space-sm font-body-sm text-body-sm"
+                         [style.left]="tooltipPosition(hovered()!).left"
+                         [style.right]="tooltipPosition(hovered()!).right">
+                      <div class="flex items-baseline justify-between gap-2">
+                        <span class="font-label-md text-label-md text-on-surface-variant">{{ column.longLabel }}</span>
+                        @if (column.current) {
+                          <span class="text-[11px] text-outline">en cours</span>
+                        }
+                      </div>
+                      @if (column.total > 0) {
+                        <div class="mt-0.5 font-label-lg text-label-lg font-bold text-on-surface">{{ column.total | dh: 'entier' }} DH HT</div>
+                        <div class="mt-1.5 flex flex-col gap-1">
+                          <div class="flex items-center gap-2">
+                            <span class="w-3 h-0.5 rounded-full shrink-0" [style.background]="colors.consumables"></span>
+                            <span class="font-semibold text-on-surface tabular-nums">{{ column.consumables | dh: 'entier' }}</span>
+                            <span class="text-on-surface-variant truncate">Consommables · {{ column.shares.consumables }}</span>
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <span class="w-3 h-0.5 rounded-full shrink-0" [style.background]="colors.equipment"></span>
+                            <span class="font-semibold text-on-surface tabular-nums">{{ column.equipment | dh: 'entier' }}</span>
+                            <span class="text-on-surface-variant truncate">Équipements · {{ column.shares.equipment }}</span>
+                          </div>
+                        </div>
+                        <div class="mt-1.5 text-outline">{{ column.orders }} commande(s)</div>
+                      } @else {
+                        <div class="mt-0.5 text-on-surface-variant">Aucune commande</div>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Mois : un sur deux sur mobile, le mois en cours toujours ; « invisible » garde la place de la colonne -->
+          <div class="flex gap-2 mt-1.5" aria-hidden="true">
+            <div class="w-10 shrink-0"></div>
+            <div class="flex-1 min-w-0 grid grid-cols-12">
+              @for (column of columns(); track column.key; let i = $index) {
+                <span class="block text-center text-[11px] leading-none whitespace-nowrap"
+                      [class]="((columns().length - 1 - i) % 2 === 1 ? 'invisible sm:visible' : '')
+                               + (column.current ? ' text-on-surface font-semibold' : ' text-outline')">{{ column.label }}</span>
+              }
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="mt-space-md overflow-x-auto">
+          <table class="w-full min-w-[560px] text-left font-body-sm text-body-sm">
+            <caption class="sr-only">Chiffre d'affaires HT par mois et par famille de produits, sur les 12 derniers mois</caption>
+            <thead>
+              <tr class="border-b border-surface-container-high">
+                <th scope="col" class="py-2 font-label-md text-label-md text-outline">Mois</th>
+                <th scope="col" class="py-2 font-label-md text-label-md text-outline text-right">Commandes</th>
+                <th scope="col" class="py-2 font-label-md text-label-md text-outline text-right">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" [style.background]="colors.consumables"></span>Consommables &amp; réactifs</span>
+                </th>
+                <th scope="col" class="py-2 font-label-md text-label-md text-outline text-right">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" [style.background]="colors.equipment"></span>Équipements &amp; mobilier</span>
+                </th>
+                <th scope="col" class="py-2 font-label-md text-label-md text-outline text-right">Total HT</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (column of columns(); track column.key) {
+                <tr class="border-b border-surface-container-low">
+                  <th scope="row" class="py-2 font-normal text-on-surface">
+                    {{ column.longLabel }}@if (column.current) { <span class="text-outline"> (en cours)</span> }
+                  </th>
+                  <td class="py-2 text-right tabular-nums text-on-surface-variant">{{ column.orders }}</td>
+                  <td class="py-2 text-right tabular-nums text-on-surface-variant">{{ column.consumables | dh: 'entier' }}</td>
+                  <td class="py-2 text-right tabular-nums text-on-surface-variant">{{ column.equipment | dh: 'entier' }}</td>
+                  <td class="py-2 text-right tabular-nums font-semibold text-on-surface">{{ column.total | dh: 'entier' }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" class="pt-2 font-semibold text-on-surface">Total 12 mois</th>
+                <td class="pt-2 text-right tabular-nums font-semibold text-on-surface">{{ mix().orders }}</td>
+                <td class="pt-2 text-right tabular-nums font-semibold text-on-surface">{{ mix().consumables | dh: 'entier' }} <span class="font-normal text-outline">({{ mix().shares.consumables }})</span></td>
+                <td class="pt-2 text-right tabular-nums font-semibold text-on-surface">{{ mix().equipment | dh: 'entier' }} <span class="font-normal text-outline">({{ mix().shares.equipment }})</span></td>
+                <td class="pt-2 text-right tabular-nums font-semibold text-on-surface">{{ mix().total | dh: 'entier' }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      }
     </div>
 
     <div class="bg-surface-container-lowest rounded-xl ring-1 ring-surface-container-high p-space-md flex flex-col">
